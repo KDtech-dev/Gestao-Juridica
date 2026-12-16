@@ -1,7 +1,14 @@
 "use client";
-import { createContext, useContext, useMemo, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import {
+  getLanguageSnapshot,
+  migrateLegacyPreferences,
+  saveLanguage,
+  subscribePreferences,
+  type Language,
+} from "@/utils/preferences";
 
-export type Language = "pt" | "en" | "es";
+export type { Language };
 
 type LanguageContextType = {
   language: Language;
@@ -11,7 +18,6 @@ type LanguageContextType = {
 const LanguageContext = createContext<LanguageContextType>(
   {} as LanguageContextType,
 );
-const validLanguages: Language[] = ["pt", "en", "es"];
 
 export const LanguageProvider = ({
   children,
@@ -20,23 +26,17 @@ export const LanguageProvider = ({
   children: React.ReactNode;
   initialLocale?: Language;
 }) => {
-  const [language, setLanguageState] = useState<Language>(initialLocale);
+  const language = useSyncExternalStore(
+    subscribePreferences,
+    getLanguageSnapshot,
+    () => initialLocale,
+  );
 
   useEffect(() => {
-    const saved = localStorage.getItem("idioma") as Language | null;
-    if (saved && validLanguages.includes(saved) && saved !== language) {
-      setLanguageState(saved);
-    }
+    migrateLegacyPreferences();
   }, []);
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem("idioma", lang);
-    document.cookie = `idioma=${lang}; path=/; max-age=31536000`;
-    document.documentElement.lang = lang;
-  };
-
-  const value = useMemo(() => ({ language, setLanguage }), [language]);
+  const value = useMemo(() => ({ language, setLanguage: saveLanguage }), [language]);
 
   return (
     <LanguageContext.Provider value={value}>

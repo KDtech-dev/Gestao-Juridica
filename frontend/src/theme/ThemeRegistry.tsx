@@ -9,17 +9,21 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { useServerInsertedHTML } from "next/navigation";
 import type { EmotionCache } from "@emotion/cache";
 import { ptBR } from "date-fns/locale/pt-BR";
+import {
+  getResolvedThemeSnapshot,
+  getThemeModeSnapshot,
+  rememberSystemTheme,
+  saveThemeMode,
+  subscribePreferences,
+  type ResolvedThemeMode,
+  type ThemeMode,
+} from "@/utils/preferences";
 
-export type ThemeMode = "light" | "dark" | "system";
-
-export type AppLanguage = "pt" | "en" | "es";
+export type { ThemeMode };
 
 type ThemeModeContextValue = {
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
-
-  language: AppLanguage;
-  setLanguage: (language: AppLanguage) => void;
 };
 
 const ThemeModeContext = React.createContext<ThemeModeContextValue | undefined>(
@@ -33,36 +37,28 @@ export function useThemeMode() {
     throw new Error("useThemeMode deve ser usado dentro de ThemeRegistry.");
   }
 
-  return {
-    themeMode: context.themeMode,
-    setThemeMode: context.setThemeMode,
-  };
-}
-
-export function useAppLanguage() {
-  const context = React.useContext(ThemeModeContext);
-
-  if (!context) {
-    throw new Error("useAppLanguage deve ser usado dentro de ThemeRegistry.");
-  }
-
-  return {
-    language: context.language,
-    setLanguage: context.setLanguage,
-  };
+  return context;
 }
 
 export default function ThemeRegistry({
   children,
+  initialThemeMode = "system",
+  initialResolvedMode = "light",
 }: {
   children: React.ReactNode;
+  initialThemeMode?: ThemeMode;
+  initialResolvedMode?: ResolvedThemeMode;
 }) {
-  const [themeMode, setThemeMode] = React.useState<ThemeMode>("system");
+  const themeMode = React.useSyncExternalStore(
+    subscribePreferences,
+    getThemeModeSnapshot,
+    () => initialThemeMode,
+  );
 
-  const [language, setLanguage] = React.useState<AppLanguage>("pt");
-
-  const [resolvedMode, setResolvedMode] = React.useState<"light" | "dark">(
-    "light",
+  const resolvedMode = React.useSyncExternalStore(
+    subscribePreferences,
+    getResolvedThemeSnapshot,
+    () => initialResolvedMode,
   );
 
   const [{ cache, inserted }] = React.useState(() => {
@@ -103,67 +99,15 @@ export default function ThemeRegistry({
   ));
 
   React.useEffect(() => {
-    const savedTheme = localStorage.getItem(
-      "lawmanager-theme-mode",
-    ) as ThemeMode | null;
-
-    const savedLanguage = localStorage.getItem(
-      "lawmanager-language",
-    ) as AppLanguage | null;
-
-    if (
-      savedTheme === "light" ||
-      savedTheme === "dark" ||
-      savedTheme === "system"
-    ) {
-      setThemeMode(savedTheme);
-    }
-
-    if (
-      savedLanguage === "pt" ||
-      savedLanguage === "en" ||
-      savedLanguage === "es"
-    ) {
-      setLanguage(savedLanguage);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    localStorage.setItem("lawmanager-theme-mode", themeMode);
-  }, [themeMode]);
-
-  React.useEffect(() => {
-    localStorage.setItem("lawmanager-language", language);
-
-    document.documentElement.lang = language;
-  }, [language]);
-
-  React.useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const updateTheme = () => {
-      if (themeMode === "system") {
-        setResolvedMode(mediaQuery.matches ? "dark" : "light");
-
-        return;
-      }
-
-      setResolvedMode(themeMode);
-    };
-
-    updateTheme();
-
-    mediaQuery.addEventListener("change", updateTheme);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateTheme);
-    };
-  }, [themeMode]);
-  React.useEffect(() => {
+    if (themeMode === "system") rememberSystemTheme(resolvedMode);
     document.documentElement.setAttribute("data-theme", resolvedMode);
-
     document.documentElement.classList.toggle("dark", resolvedMode === "dark");
-  }, [resolvedMode]);
+  }, [themeMode, resolvedMode]);
+
+  const contextValue = React.useMemo(
+    () => ({ themeMode, setThemeMode: saveThemeMode }),
+    [themeMode],
+  );
 
   const theme = React.useMemo(() => {
     const isDark = resolvedMode === "dark";
@@ -257,15 +201,7 @@ export default function ThemeRegistry({
 
   return (
     <CacheProvider value={cache}>
-      <ThemeModeContext.Provider
-        value={{
-          themeMode,
-          setThemeMode,
-
-          language,
-          setLanguage,
-        }}
-      >
+      <ThemeModeContext.Provider value={contextValue}>
         <ThemeProvider theme={theme}>
           <LocalizationProvider
             dateAdapter={AdapterDateFns}

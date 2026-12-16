@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Metadata } from "next";
 import { BRANDING, logoSrc } from "@/configs/branding";
 import { Inter, Poppins } from "next/font/google";
@@ -11,6 +11,15 @@ import AuthGate from "@/components/auth/AuthGate";
 import { LanguageProvider } from "@/context/LanguageContext";
 import ToastProvider from "@/components/ToastProvider";
 import { PublicI18nProvider } from "@/context/PublicI18nProvider";
+import {
+  SYSTEM_THEME_COOKIE,
+  THEME_COOKIE,
+  htmlLang,
+  parseLanguage,
+  parseResolvedThemeMode,
+  parseThemeMode,
+  resolveThemeMode,
+} from "@/utils/preferences";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,12 +49,22 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const headersList = await headers();
-  const locale = (headersList.get("x-locale") ?? "pt") as "pt" | "en" | "es";
+  const locale = parseLanguage(headersList.get("x-locale"));
+  const cookieStore = await cookies();
+  const themeMode = parseThemeMode(cookieStore.get(THEME_COOKIE)?.value);
+  const resolvedMode = resolveThemeMode(
+    themeMode,
+    parseResolvedThemeMode(cookieStore.get(SYSTEM_THEME_COOKIE)?.value),
+  );
 
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${poppins.variable}`}>
+    <html
+      lang={htmlLang(locale)}
+      data-theme={resolvedMode}
+      className={`${inter.variable} ${poppins.variable}${resolvedMode === "dark" ? " dark" : ""}`}
+    >
       <body style={{ margin: 0 }}>
-        <ThemeRegistry>
+        <ThemeRegistry initialThemeMode={themeMode} initialResolvedMode={resolvedMode}>
           <LanguageProvider initialLocale={locale}>
             <AuthProvider>
               <PublicI18nProvider>
