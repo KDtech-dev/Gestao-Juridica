@@ -32,7 +32,7 @@ class TestUsersSeeder extends Seeder
         $perfil = Advogado::updateOrCreate(
             ['user_id' => $advogado->id],
             [
-                'oab_numero'     => '123456',
+                'oab_numero'     => '999901',
                 'oab_uf'         => 'MG',
                 'celular'        => '38999990001',
                 'sexo'           => 'masculino',
@@ -70,7 +70,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '234567',
+                    'oab_numero'     => '999902',
                     'oab_uf'         => 'SP',
                     'celular'        => '11999990001',
                     'sexo'           => 'feminino',
@@ -86,7 +86,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '345678',
+                    'oab_numero'     => '999903',
                     'oab_uf'         => 'RJ',
                     'celular'        => '21999990002',
                     'sexo'           => 'masculino',
@@ -102,7 +102,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '456789',
+                    'oab_numero'     => '999904',
                     'oab_uf'         => 'MG',
                     'celular'        => '31999990003',
                     'sexo'           => 'feminino',
@@ -118,7 +118,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '567890',
+                    'oab_numero'     => '999905',
                     'oab_uf'         => 'RS',
                     'celular'        => '51999990004',
                     'sexo'           => 'masculino',
@@ -134,7 +134,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '678901',
+                    'oab_numero'     => '999906',
                     'oab_uf'         => 'BA',
                     'celular'        => '71999990005',
                     'sexo'           => 'feminino',
@@ -150,7 +150,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '789012',
+                    'oab_numero'     => '999907',
                     'oab_uf'         => 'DF',
                     'celular'        => '61999990006',
                     'sexo'           => 'masculino',
@@ -166,7 +166,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900001',
+                    'oab_numero'     => '999908',
                     'oab_uf'         => 'SP',
                     'celular'        => '11999991001',
                     'sexo'           => 'feminino',
@@ -182,7 +182,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900002',
+                    'oab_numero'     => '999909',
                     'oab_uf'         => 'RJ',
                     'celular'        => '21999991002',
                     'sexo'           => 'masculino',
@@ -198,7 +198,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900003',
+                    'oab_numero'     => '999910',
                     'oab_uf'         => 'MG',
                     'celular'        => '31999991003',
                     'sexo'           => 'feminino',
@@ -214,7 +214,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900004',
+                    'oab_numero'     => '999911',
                     'oab_uf'         => 'PR',
                     'celular'        => '41999991004',
                     'sexo'           => 'masculino',
@@ -230,7 +230,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900005',
+                    'oab_numero'     => '999912',
                     'oab_uf'         => 'BA',
                     'celular'        => '71999991005',
                     'sexo'           => 'feminino',
@@ -246,7 +246,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900006',
+                    'oab_numero'     => '999913',
                     'oab_uf'         => 'DF',
                     'celular'        => '61999991006',
                     'sexo'           => 'masculino',
@@ -262,7 +262,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900007',
+                    'oab_numero'     => '999914',
                     'oab_uf'         => 'SC',
                     'celular'        => '48999991007',
                     'sexo'           => 'feminino',
@@ -278,7 +278,7 @@ class TestUsersSeeder extends Seeder
                     'password' => Hash::make('123456'),
                 ],
                 'perfil' => [
-                    'oab_numero'     => '900008',
+                    'oab_numero'     => '999915',
                     'oab_uf'         => 'GO',
                     'celular'        => '62999991008',
                     'sexo'           => 'masculino',
@@ -325,7 +325,7 @@ class TestUsersSeeder extends Seeder
                 $perfil = Advogado::updateOrCreate(
                     ['user_id' => $user->id],
                     [
-                        'oab_numero' => 'D' . str_pad((string) $categoria->id, 6, '0', STR_PAD_LEFT),
+                        'oab_numero' => '9998' . str_pad((string) $categoria->id, 2, '0', STR_PAD_LEFT),
                         'oab_uf' => 'MG',
                         'resumo_pessoal' => "Perfil demonstrativo para a categoria {$categoria->nome}.",
                     ]
