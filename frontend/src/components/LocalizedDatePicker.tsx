@@ -134,8 +134,9 @@ export default function LocalizedDatePicker({
     setCalendarAnchor(null);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const input = inputRef.current;
+    if (!input || event.target !== input) return;
     const start = input.selectionStart ?? 0;
     const end = input.selectionEnd ?? start;
 
