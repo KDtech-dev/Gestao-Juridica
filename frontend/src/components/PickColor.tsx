@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Box, ButtonBase, CircularProgress, Popover, Tooltip, Typography } from "@mui/material";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { getAvailableProfileColors } from "@/api/ApiUsers";
 import { PROFILE_COLORS, profileColorName } from "@/constants/profileColors";
@@ -22,10 +22,10 @@ const PickColor = ({
   excludeUserId,
   textColor = "#fff",
 }: Props) => {
-  const { watch, setValue, getValues } = useFormContext();
+  const { setValue, getValues } = useFormContext();
   const locale = useLocale() as "pt" | "en" | "es";
   const t = useTranslations("internal.profile.colorPicker");
-  const watchedColor = watch(name) as string | null | undefined;
+  const watchedColor = useWatch({ name }) as string | null | undefined;
   const [colors, setColors] = useState<string[]>([...PROFILE_COLORS]);
   const [usedColors, setUsedColors] = useState<string[]>([]);
   const requestKey = `${scope}|${excludeUserId ?? ""}`;
