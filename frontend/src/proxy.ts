@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 const validLanguages = ["pt", "en", "es"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const locale = request.cookies.get("idioma")?.value;
   const validLocale = locale && validLanguages.includes(locale) ? locale : "pt";
 
