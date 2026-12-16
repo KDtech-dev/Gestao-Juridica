@@ -114,7 +114,7 @@ class NotificacaoService
     public function removerNotificacoesDoCompromisso(Compromisso $compromisso): void
     {
         $this->notificacoesDoCompromisso($compromisso)
-            ->each(fn(Notificacao $notificacao) => $notificacao->delete());
+            ->each(fn (Notificacao $notificacao) => $notificacao->delete());
     }
 
     private function criarSeNaoExiste(
@@ -172,7 +172,7 @@ class NotificacaoService
     ): void {
         $telefone = $this->resolverTelefone($compromisso->criador);
 
-        if (!$telefone) {
+        if (! $telefone) {
             $notificacao->update([
                 'whatsapp_status' => 'failed',
                 'whatsapp_erro' => 'O responsável pelo compromisso não tem celular cadastrado.',
@@ -181,7 +181,7 @@ class NotificacaoService
             return;
         }
 
-        if (!config('services.baileys.token')) {
+        if (! config('services.baileys.token')) {
             $notificacao->update([
                 'whatsapp_status' => 'failed',
                 'whatsapp_erro' => 'O serviço WhatsApp não está configurado.',
@@ -203,7 +203,7 @@ class NotificacaoService
                 'whatsapp_lido_em' => null,
             ]);
 
-        if (!$claimed) {
+        if (! $claimed) {
             return;
         }
 
@@ -248,7 +248,7 @@ class NotificacaoService
                 if ($status === 'failed') {
                     $erroCodigo = match (true) {
                         $desativado => 'user_inactive',
-                        !$telefone => 'missing_phone',
+                        ! $telefone => 'missing_phone',
                         $notificacao->whatsapp_erro === 'O serviço WhatsApp não está configurado.' => 'not_configured',
                         default => 'send_failed',
                     };
@@ -261,7 +261,7 @@ class NotificacaoService
                     'pode_reenviar' => $lembretesAtivos
                         && $status === 'failed'
                         && (bool) $telefone
-                        && !$desativado,
+                        && ! $desativado,
                     'status' => $status,
                     'erro_codigo' => $erroCodigo,
                     'criada_em' => $notificacao->created_at?->toISOString(),
@@ -278,7 +278,7 @@ class NotificacaoService
     public function reenviarWhatsApp(Notificacao $notificacao): bool
     {
         if (
-            !app(ConfiguracaoSistemaService::class)->lembretesWhatsappAtivos()
+            ! app(ConfiguracaoSistemaService::class)->lembretesWhatsappAtivos()
             || $notificacao->tipo !== 'COMPROMISSO_HOJE'
             || $notificacao->whatsapp_status !== 'failed'
         ) {
@@ -289,7 +289,7 @@ class NotificacaoService
             ->with('criador.funcionario', 'criador.advogado')
             ->first();
 
-        if (!$compromisso) {
+        if (! $compromisso) {
             $notificacao->update([
                 'whatsapp_erro' => 'O compromisso relacionado não existe mais.',
             ]);
@@ -328,7 +328,7 @@ class NotificacaoService
     {
         $this->notificacoesDoCompromisso($compromisso)
             ->whereIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO)
-            ->each(fn(Notificacao $notificacao) => $notificacao->delete());
+            ->each(fn (Notificacao $notificacao) => $notificacao->delete());
     }
 
     private function removerLembretesInvalidos(
@@ -345,13 +345,13 @@ class NotificacaoService
                 $compromisso = $notificacao->compromisso
                     ?? $this->buscarCompromissoLegado($notificacao);
 
-                if (!$compromisso || $compromisso->user_id !== $usuario->id) {
+                if (! $compromisso || $compromisso->user_id !== $usuario->id) {
                     $notificacao->delete();
 
                     return;
                 }
 
-                if (!$notificacao->compromisso_id) {
+                if (! $notificacao->compromisso_id) {
                     $notificacao->update([
                         'compromisso_id' => $compromisso->id,
                     ]);
@@ -404,7 +404,7 @@ class NotificacaoService
     {
         $compromissoId = ($notificacao->dados ?? [])['compromisso_id'] ?? null;
 
-        if (!$compromissoId) {
+        if (! $compromissoId) {
             return null;
         }
 
@@ -420,7 +420,7 @@ class NotificacaoService
             : null;
         $data = CarbonImmutable::parse($compromisso->data)->format('d/m/Y');
         $hora = $opcoesMensagem['incluir_hora'] && $compromisso->hora
-            ? ', às ' . substr((string) $compromisso->hora, 0, 5)
+            ? ', às '.substr((string) $compromisso->hora, 0, 5)
             : '';
         $tipo = match ($compromisso->tipo) {
             'LEMBRETE' => 'um lembrete',
@@ -429,7 +429,7 @@ class NotificacaoService
             'REUNIAO' => 'uma reunião',
             default => 'um compromisso',
         };
-        if (!$opcoesMensagem['incluir_tipo']) {
+        if (! $opcoesMensagem['incluir_tipo']) {
             $tipo = 'um compromisso';
         }
         $dataTexto = $opcoesMensagem['incluir_data'] ? ", {$data}" : '';

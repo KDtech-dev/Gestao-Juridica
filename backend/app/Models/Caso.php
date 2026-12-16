@@ -4,16 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Caso extends Model
 {
-    use HasUuids, SoftDeletes, HasFactory;
+    use HasFactory, HasUuids, SoftDeletes;
 
     public const STATUS_EM_ABERTO = ['aberto', 'em_andamento'];
 
@@ -29,7 +29,7 @@ class Caso extends Model
     ];
 
     protected $casts = [
-        'data_abertura'     => 'date',
+        'data_abertura' => 'date',
         'data_encerramento' => 'date',
     ];
 
@@ -48,6 +48,7 @@ class Caso extends Model
     {
         return $this->belongsToMany(Categoria::class, 'caso_categoria');
     }
+
     public function anexos(): MorphMany
     {
         return $this->morphMany(Anexo::class, 'anexavel');

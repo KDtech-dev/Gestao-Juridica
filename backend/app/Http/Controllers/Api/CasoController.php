@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCasoRequest;
-use App\Http\Requests\UpdateCasoRequest;
 use App\Http\Requests\SyncClientesCasoRequest;
+use App\Http\Requests\UpdateCasoRequest;
 use App\Http\Resources\CasoResource;
 use App\Models\Anexo;
 use App\Models\Caso;
@@ -37,18 +37,18 @@ class CasoController extends Controller
         );
 
         return response()->json([
-            'data'  => CasoResource::collection($casos),
-            'meta'  => [
+            'data' => CasoResource::collection($casos),
+            'meta' => [
                 'current_page' => $casos->currentPage(),
-                'per_page'     => $casos->perPage(),
-                'total'        => $casos->total(),
-                'last_page'    => $casos->lastPage(),
+                'per_page' => $casos->perPage(),
+                'total' => $casos->total(),
+                'last_page' => $casos->lastPage(),
             ],
             'links' => [
                 'first' => $casos->url(1),
-                'last'  => $casos->url($casos->lastPage()),
-                'prev'  => $casos->previousPageUrl(),
-                'next'  => $casos->nextPageUrl(),
+                'last' => $casos->url($casos->lastPage()),
+                'prev' => $casos->previousPageUrl(),
+                'next' => $casos->nextPageUrl(),
             ],
         ]);
     }

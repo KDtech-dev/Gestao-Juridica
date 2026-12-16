@@ -11,17 +11,18 @@ use Illuminate\Support\Facades\Storage;
 class Advogado extends Model
 {
     use HasUuids;
-protected $fillable = [
-    'user_id',
-    'data_nascimento',
-    'sexo',
-    'celular',
-    'resumo_pessoal',
-    'foto_perfil',
-    'oab_numero',
-    'oab_uf',
-    'endereco_id',
-];
+
+    protected $fillable = [
+        'user_id',
+        'data_nascimento',
+        'sexo',
+        'celular',
+        'resumo_pessoal',
+        'foto_perfil',
+        'oab_numero',
+        'oab_uf',
+        'endereco_id',
+    ];
 
     public function user()
     {
@@ -40,13 +41,14 @@ protected $fillable = [
             ->whereNotNull('email_verified_at'));
     }
 
-  protected function casts(): array
-{
-    return [
-        'data_nascimento' => 'date',
-    ];
-}
-  public function endereco()
+    protected function casts(): array
+    {
+        return [
+            'data_nascimento' => 'date',
+        ];
+    }
+
+    public function endereco()
     {
         return $this->belongsTo(Endereco::class);
     }
@@ -55,10 +57,11 @@ protected $fillable = [
     {
         return $this->belongsToMany(Categoria::class, 'advogado_categoria');
     }
+
     protected function fotoPerfilUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->foto_perfil
+            get: fn () => $this->foto_perfil
                 ? Storage::url($this->foto_perfil)
                 : null,
         );

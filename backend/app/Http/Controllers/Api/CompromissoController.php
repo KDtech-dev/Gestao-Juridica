@@ -4,15 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\StatusCompromisso;
 use App\Http\Controllers\Controller;
-use App\Models\Compromisso;
-use App\Models\User;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use App\Services\CompromissoService;
-use App\Http\Resources\CompromissoResource;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Http\Requests\StoreCompromissoRequest;
 use App\Http\Requests\UpdateCompromissoRequest;
+use App\Http\Resources\CompromissoResource;
+use App\Models\Compromisso;
+use App\Models\User;
+use App\Services\CompromissoService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -114,7 +114,7 @@ class CompromissoController extends Controller
 
         return Storage::disk('local')->response($path, $name, [
             'Content-Type' => $mime,
-            'Content-Disposition' => $disposition . '; filename="' . addslashes($name) . '"',
+            'Content-Disposition' => $disposition.'; filename="'.addslashes($name).'"',
         ]);
     }
 

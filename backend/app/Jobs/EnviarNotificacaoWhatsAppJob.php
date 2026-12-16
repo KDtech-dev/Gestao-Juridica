@@ -2,10 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Models\Notificacao;
 use App\Exceptions\WhatsAppEnvioFalhouException;
-use App\Services\WhatsAppService;
+use App\Models\Notificacao;
 use App\Services\ConfiguracaoSistemaService;
+use App\Services\WhatsAppService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -36,7 +36,7 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
     {
         $notificacao = Notificacao::query()->find($this->notificacaoId);
 
-        if (!$notificacao || $notificacao->whatsapp_enviado_em) {
+        if (! $notificacao || $notificacao->whatsapp_enviado_em) {
             return;
         }
 
@@ -44,7 +44,7 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
             return;
         }
 
-        if (!$configuracoes->lembretesWhatsappAtivos()) {
+        if (! $configuracoes->lembretesWhatsappAtivos()) {
             $notificacao->update([
                 'whatsapp_enfileirado_em' => null,
                 'whatsapp_erro' => null,
@@ -68,15 +68,16 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
         $telefone = $notificacao->usuario?->funcionario?->celular
             ?? $notificacao->usuario?->advogado?->celular;
 
-        if (!$telefone) {
+        if (! $telefone) {
             throw new WhatsAppEnvioFalhouException('O responsável pelo compromisso não tem celular cadastrado.', false);
         }
 
         try {
             $messageId = $whatsApp->enviar($telefone, $notificacao->mensagem);
         } catch (WhatsAppEnvioFalhouException $exception) {
-            if (!$exception->retryable) {
+            if (! $exception->retryable) {
                 $this->fail($exception);
+
                 return;
             }
 

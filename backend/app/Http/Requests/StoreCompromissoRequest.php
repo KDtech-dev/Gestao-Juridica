@@ -53,7 +53,7 @@ class StoreCompromissoRequest extends FormRequest
     {
         $startsAt = $this->input('starts_at', $this->input('startsAt'));
 
-        if (!$startsAt) {
+        if (! $startsAt) {
             return;
         }
 

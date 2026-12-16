@@ -111,7 +111,7 @@ class ComunicacaoDjenController extends Controller
                 ->data(new DjenSyncRunResource($run))
                 ->status($created ? 202 : 200)
                 ->send();
-        } catch (CasoSemNumeroProcessoException | DjenIndisponivelException $e) {
+        } catch (CasoSemNumeroProcessoException|DjenIndisponivelException $e) {
             return Response::error()
                 ->message($e->getMessage())
                 ->status(422)
@@ -138,7 +138,7 @@ class ComunicacaoDjenController extends Controller
                 ->data(new DjenSyncRunResource($run))
                 ->status($created ? 202 : 200)
                 ->send();
-        } catch (AdvogadoSemOabException | DjenIndisponivelException $e) {
+        } catch (AdvogadoSemOabException|DjenIndisponivelException $e) {
             return Response::error()
                 ->message($e->getMessage())
                 ->status(422)

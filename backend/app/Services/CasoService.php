@@ -18,42 +18,41 @@ class CasoService
             ->with(['clientes', 'advogado', 'categorias'])
             ->when(
                 $search !== '',
-                fn($q) => $q->where(function ($query) use ($search) {
+                fn ($q) => $q->where(function ($query) use ($search) {
                     $query->where('titulo', 'like', "%{$search}%")
                         ->orWhere('numero_processo', 'like', "%{$search}%")
-                        ->orWhereHas('categorias', fn($categoryQuery) =>
-                            $categoryQuery->where('nome', 'like', "%{$search}%")
+                        ->orWhereHas('categorias', fn ($categoryQuery) => $categoryQuery->where('nome', 'like', "%{$search}%")
                         );
                 })
             )
             ->when(
                 isset($filters['status']),
-                fn($q) => $q->where('status', $filters['status'])
+                fn ($q) => $q->where('status', $filters['status'])
             )
             ->when(
                 isset($filters['area_direito']),
-                fn($q) => $q->where('area_direito', $filters['area_direito'])
+                fn ($q) => $q->where('area_direito', $filters['area_direito'])
             )
             ->when(
                 isset($filters['categoria_id']),
-                fn($q) => $q->whereHas(
+                fn ($q) => $q->whereHas(
                     'categorias',
-                    fn($cq) => $cq->where('categorias.id', $filters['categoria_id'])
+                    fn ($cq) => $cq->where('categorias.id', $filters['categoria_id'])
                 )
             )
             ->when(
                 isset($filters['advogado_id']),
-                fn($q) => $q->where('advogado_id', $filters['advogado_id'])
+                fn ($q) => $q->where('advogado_id', $filters['advogado_id'])
             )
             ->when(
                 ! empty($filters['abertos']),
-                fn($q) => $q->whereIn('status', Caso::STATUS_EM_ABERTO)
+                fn ($q) => $q->whereIn('status', Caso::STATUS_EM_ABERTO)
             )
             ->when(
                 isset($filters['cliente_id']),
-                fn($q) => $q->whereHas(
+                fn ($q) => $q->whereHas(
                     'clientes',
-                    fn($cq) => $cq->where('clientes.id', $filters['cliente_id'])
+                    fn ($cq) => $cq->where('clientes.id', $filters['cliente_id'])
                 )
             )
             ->latest()
@@ -76,7 +75,7 @@ class CasoService
 
             $caso = Caso::create($data);
 
-            if (!empty($clientes)) {
+            if (! empty($clientes)) {
                 $this->syncClientes($caso, $clientes);
             }
 
@@ -84,7 +83,7 @@ class CasoService
                 $this->syncCategorias($caso, $categorias);
             }
 
-            if (!empty($anexos)) {
+            if (! empty($anexos)) {
                 $this->storeAnexos($caso, $anexos);
             }
 
@@ -107,11 +106,11 @@ class CasoService
                 $this->syncCategorias($caso, $categorias);
             }
 
-            if (!empty($anexosNovos)) {
+            if (! empty($anexosNovos)) {
                 $this->storeAnexos($caso, $anexosNovos);
             }
 
-            if (!empty($anexosRemover)) {
+            if (! empty($anexosRemover)) {
                 $this->removeAnexos($caso, $anexosRemover);
             }
 
@@ -121,12 +120,12 @@ class CasoService
 
     public function deleteCaso(Caso $caso): void
     {
-        DB::transaction(fn() => $caso->delete());
+        DB::transaction(fn () => $caso->delete());
     }
 
     public function syncClientes(Caso $caso, array $clientes): Caso
     {
-        $payload = collect($clientes)->mapWithKeys(fn($item) => [
+        $payload = collect($clientes)->mapWithKeys(fn ($item) => [
             $item['id'] => ['papel' => $item['papel'] ?? 'autor'],
         ])->toArray();
 
@@ -137,7 +136,7 @@ class CasoService
 
     public function attachClientes(Caso $caso, array $clientes): Caso
     {
-        $payload = collect($clientes)->mapWithKeys(fn($item) => [
+        $payload = collect($clientes)->mapWithKeys(fn ($item) => [
             $item['id'] => ['papel' => $item['papel'] ?? 'autor'],
         ])->toArray();
 
@@ -161,7 +160,7 @@ class CasoService
     private function storeAnexos(Caso $caso, array $anexos): void
     {
         foreach ($anexos as $anexo) {
-            if (!$anexo instanceof UploadedFile) {
+            if (! $anexo instanceof UploadedFile) {
                 continue;
             }
 
@@ -169,7 +168,7 @@ class CasoService
 
             $caso->anexos()->create([
                 'nome_arquivo' => $anexo->getClientOriginalName(),
-                'arquivo'      => $path,
+                'arquivo' => $path,
             ]);
         }
     }

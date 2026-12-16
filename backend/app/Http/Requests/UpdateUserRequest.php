@@ -3,10 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Enums\PermissionEnum;
+use App\Models\User;
 use App\Rules\Cpf;
+use App\Support\ProfileColors;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Support\ProfileColors;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -15,9 +16,13 @@ class UpdateUserRequest extends FormRequest
         $userAlvo = $this->route('user');
         $userLogado = $this->user();
 
-        if (!$userLogado) return false;
+        if (! $userLogado) {
+            return false;
+        }
 
-        if ($userLogado->hasRole('admin')) return true;
+        if ($userLogado->hasRole('admin')) {
+            return true;
+        }
 
         return $userLogado->id === $userAlvo->id;
     }
@@ -36,45 +41,45 @@ class UpdateUserRequest extends FormRequest
         $advogadoId = $user?->advogado?->id;
 
         return [
-            'name'     => ['sometimes', 'string', 'max:255'],
-            'email'    => ['sometimes', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', "unique:users,email,{$userId}"],
-            'cpf'      => ['sometimes', 'string', 'size:11', new Cpf, "unique:users,cpf,{$userId}"],
+            'name' => ['sometimes', 'string', 'max:255'],
+            'email' => ['sometimes', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', "unique:users,email,{$userId}"],
+            'cpf' => ['sometimes', 'string', 'size:11', new Cpf, "unique:users,cpf,{$userId}"],
             'password' => ['prohibited'],
-            'role'     => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
-            'permissions'   => ['sometimes', 'array'],
+            'role' => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
+            'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
             'cor_perfil' => ['sometimes', 'required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')->ignore($userId)],
 
-            'endereco'                  => ['sometimes', 'nullable', 'array'],
-            'endereco.logradouro'       => ['required_with:endereco', 'string', 'max:255'],
-            'endereco.numero'           => ['required_with:endereco', 'string', 'max:20'],
-            'endereco.complemento'      => ['nullable', 'string', 'max:100'],
-            'endereco.bairro'           => ['required_with:endereco', 'string', 'max:100'],
-            'endereco.cidade'           => ['required_with:endereco', 'string', 'max:100'],
-            'endereco.uf'               => ['required_with:endereco', 'string', 'size:2'],
-            'endereco.cep'              => ['required_with:endereco', 'string', 'size:8'],
+            'endereco' => ['sometimes', 'nullable', 'array'],
+            'endereco.logradouro' => ['required_with:endereco', 'string', 'max:255'],
+            'endereco.numero' => ['required_with:endereco', 'string', 'max:20'],
+            'endereco.complemento' => ['nullable', 'string', 'max:100'],
+            'endereco.bairro' => ['required_with:endereco', 'string', 'max:100'],
+            'endereco.cidade' => ['required_with:endereco', 'string', 'max:100'],
+            'endereco.uf' => ['required_with:endereco', 'string', 'size:2'],
+            'endereco.cep' => ['required_with:endereco', 'string', 'size:8'],
 
-            'funcionario'                   => ['sometimes', 'nullable', 'array'],
-            'funcionario.data_nascimento'   => ['sometimes', 'nullable', 'date', 'before:today'],
-            'funcionario.sexo'              => ['sometimes', 'nullable', 'in:masculino,feminino,outro,prefiro_nao_dizer'],
-            'funcionario.celular'           => ['sometimes', 'nullable', 'string', 'max:20'],
-            'funcionario.resumo_pessoal'    => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'funcionario.foto_perfil'       => ['sometimes', 'nullable', 'string', 'max:500'],
+            'funcionario' => ['sometimes', 'nullable', 'array'],
+            'funcionario.data_nascimento' => ['sometimes', 'nullable', 'date', 'before:today'],
+            'funcionario.sexo' => ['sometimes', 'nullable', 'in:masculino,feminino,outro,prefiro_nao_dizer'],
+            'funcionario.celular' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'funcionario.resumo_pessoal' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'funcionario.foto_perfil' => ['sometimes', 'nullable', 'string', 'max:500'],
 
-            'advogado'                      => ['sometimes', 'nullable', 'array'],
-            'advogado.data_nascimento'      => ['sometimes', 'nullable', 'date', 'before:today'],
-            'advogado.sexo'                 => ['sometimes', 'nullable', 'in:masculino,feminino,outro,prefiro_nao_dizer'],
-            'advogado.celular'              => ['sometimes', 'nullable', 'string', 'max:20'],
-            'advogado.resumo_pessoal'       => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'advogado.foto_perfil'          => ['sometimes', 'nullable', 'string', 'max:500'],
-            'advogado.oab_numero'           => ['sometimes', 'string', 'max:20', "unique:advogados,oab_numero,{$advogadoId}"],
-            'advogado.oab_uf'               => ['sometimes', 'string', 'size:2'],
-            'advogado.categorias'   => ['sometimes', 'nullable', 'array'],
+            'advogado' => ['sometimes', 'nullable', 'array'],
+            'advogado.data_nascimento' => ['sometimes', 'nullable', 'date', 'before:today'],
+            'advogado.sexo' => ['sometimes', 'nullable', 'in:masculino,feminino,outro,prefiro_nao_dizer'],
+            'advogado.celular' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'advogado.resumo_pessoal' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'advogado.foto_perfil' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'advogado.oab_numero' => ['sometimes', 'string', 'max:20', "unique:advogados,oab_numero,{$advogadoId}"],
+            'advogado.oab_uf' => ['sometimes', 'string', 'size:2'],
+            'advogado.categorias' => ['sometimes', 'nullable', 'array'],
             'advogado.categorias.*' => ['integer', 'exists:categorias,id'],
         ];
     }
 
-    protected function targetUser(): ?\App\Models\User
+    protected function targetUser(): ?User
     {
         return $this->route('user');
     }
@@ -86,10 +91,10 @@ class UpdateUserRequest extends FormRequest
             'email.unique' => 'validation.email.unique',
             'cor_perfil.in' => 'validation.cor_perfil.in',
             'cor_perfil.unique' => 'validation.cor_perfil.unique',
-            'role.in'                       => 'validation.role.in',
-            'cpf.size'                       => 'validation.cpf.size',
-            'endereco.uf.size'               => 'validation.uf.size',
-            'endereco.cep.size'              => 'validation.cep.size',
+            'role.in' => 'validation.role.in',
+            'cpf.size' => 'validation.cpf.size',
+            'endereco.uf.size' => 'validation.uf.size',
+            'endereco.cep.size' => 'validation.cep.size',
         ];
     }
 }

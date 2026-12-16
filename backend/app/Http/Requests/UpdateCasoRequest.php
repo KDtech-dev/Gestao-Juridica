@@ -26,18 +26,18 @@ class UpdateCasoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'titulo'            => 'sometimes|required|string|max:255',
-            'numero_processo'   => 'nullable|string|unique:casos,numero_processo,' . $this->caso->id,
-            'descricao'         => 'nullable|string',
-            'status'            => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
-            'data_abertura'     => 'sometimes|required|date',
+            'titulo' => 'sometimes|required|string|max:255',
+            'numero_processo' => 'nullable|string|unique:casos,numero_processo,'.$this->caso->id,
+            'descricao' => 'nullable|string',
+            'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
+            'data_abertura' => 'sometimes|required|date',
             'data_encerramento' => 'nullable|date|after_or_equal:data_abertura',
-            'advogado_id'       => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo($this->caso?->advogado_id)],
-            'categorias'        => 'nullable|array',
-            'categorias.*'      => 'integer|exists:categorias,id',
-            'anexos'            => 'nullable|array',
-            'anexos.*'          => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
-            'anexos_remover'   => 'nullable|array',
+            'advogado_id' => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo($this->caso?->advogado_id)],
+            'categorias' => 'nullable|array',
+            'categorias.*' => 'integer|exists:categorias,id',
+            'anexos' => 'nullable|array',
+            'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'anexos_remover' => 'nullable|array',
             'anexos_remover.*' => 'string|uuid|exists:anexos,uuid',
         ];
     }
@@ -82,7 +82,7 @@ class UpdateCasoRequest extends FormRequest
             'anexos.*.mimes' => 'validation.anexos.arquivo.mimes',
             'anexos.*.max' => 'validation.anexos.arquivo.max',
             'anexos_remover.array' => 'validation.anexos_remover.array',
-            'anexos_remover'   => 'nullable|array',
+            'anexos_remover' => 'nullable|array',
             'anexos_remover.*' => 'string|uuid|exists:anexos,uuid',
             'anexos_remover.*.exists' => 'validation.anexos_remover.exists',
         ];

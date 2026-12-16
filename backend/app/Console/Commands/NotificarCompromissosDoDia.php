@@ -11,6 +11,7 @@ use Illuminate\Console\Command;
 class NotificarCompromissosDoDia extends Command
 {
     protected $signature = 'compromissos:sincronizar-lembretes';
+
     protected $description = 'Sincroniza lembretes de compromissos (hoje/semana) e envia WhatsApp para os de hoje';
 
     public function handle(NotificacaoService $service, ConfiguracaoSistemaService $configuracoes): int
