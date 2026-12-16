@@ -38,7 +38,7 @@ class SincronizarDjenCommand extends Command
             }
         );
 
-        Advogado::query()->whereNotNull('oab_numero')->whereNotNull('oab_uf')->each(
+        Advogado::query()->comUsuario()->whereNotNull('oab_numero')->whereNotNull('oab_uf')->each(
             function (Advogado $advogado) use ($coordinator, &$enfileiradas, &$ignoradas): void {
                 try {
                     [$run, $created] = $coordinator->enqueue($advogado);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,11 @@ protected $fillable = [
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function scopeComUsuario(Builder $query): Builder
+    {
+        return $query->whereHas('user');
     }
 
   protected function casts(): array

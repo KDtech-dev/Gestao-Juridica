@@ -121,6 +121,8 @@ class ComunicacaoDjenController extends Controller
 
     public function sincronizarAdvogado(Advogado $advogado, Request $request)
     {
+        abort_unless($advogado->user()->exists(), 404);
+
         try {
             [$run, $created] = $this->syncCoordinator->enqueue($advogado, $request->user());
 

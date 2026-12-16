@@ -59,7 +59,16 @@ class SyncDjenRunJob implements ShouldQueue
                 $caso = Caso::query()->findOrFail($run->target_id);
                 $service->sincronizarCaso($caso, $from, $progress);
             } elseif ($run->target_type === 'advogado') {
-                $advogado = Advogado::query()->findOrFail($run->target_id);
+                $advogado = Advogado::query()->comUsuario()->find($run->target_id);
+                if (! $advogado) {
+                    $run->forceFill([
+                        'status' => DjenSyncRun::STATUS_FAILED,
+                        'completed_at' => now(),
+                        'last_error' => 'Advogado removido antes da sincronização.',
+                    ])->save();
+
+                    return;
+                }
                 $service->sincronizarAdvogado($advogado, $from, $progress);
             } else {
                 throw new \InvalidArgumentException('Tipo de sincronização DJEN inválido.');
