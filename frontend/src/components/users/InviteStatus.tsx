@@ -21,6 +21,7 @@ export default function InviteStatus({ user, canResend }: InviteStatusProps) {
   const [sending, setSending] = useState(false);
 
   const pendingInvite = user.convite_pendente ?? !user.email_verified_at;
+  const pendingConfirmation = pendingInvite && !!user.confirmacao_pendente;
   const pendingEmail = user.email_pendente ?? null;
 
   const handleResend = async () => {
@@ -42,11 +43,11 @@ export default function InviteStatus({ user, canResend }: InviteStatusProps) {
           <Chip
             size="small"
             color={pendingInvite ? "warning" : "success"}
-            label={pendingInvite ? t("pending") : t("verified")}
+            label={pendingConfirmation ? t("confirmationPending") : pendingInvite ? t("pending") : t("verified")}
           />
           {canResend && (pendingInvite || pendingEmail) && (
             <Button size="small" variant="outlined" onClick={handleResend} disabled={sending}>
-              {sending ? t("sending") : pendingInvite ? t("resendInvite") : t("resendEmailChange")}
+              {sending ? t("sending") : pendingConfirmation ? t("resendConfirmation") : pendingInvite ? t("resendInvite") : t("resendEmailChange")}
             </Button>
           )}
         </Stack>

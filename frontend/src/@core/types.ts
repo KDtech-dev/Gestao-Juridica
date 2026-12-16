@@ -168,6 +168,7 @@ export type UserType = {
   email_verified_at: string | null;
   email_pendente?: string | null;
   convite_pendente?: boolean;
+  confirmacao_pendente?: boolean;
   roles: RoleType[];
   permissions?: string[];
   permissions_extras: string[];

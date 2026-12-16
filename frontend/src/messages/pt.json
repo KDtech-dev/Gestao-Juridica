@@ -105,7 +105,11 @@
       "done": "Pronto! A partir de agora, entre com o novo e-mail.",
       "error": "Não foi possível confirmar o e-mail.",
       "invalidToken": "Este link é inválido, expirou ou já foi usado.",
-      "goToLogin": "Ir para o login"
+      "goToLogin": "Ir para o login",
+      "titleAccount": "Confirmar e-mail",
+      "subtitleAccount": "Clique no botão abaixo para confirmar o e-mail da sua conta.",
+      "doneAccount": "Pronto! Agora você já pode entrar com a senha informada pelo administrador.",
+      "accountConfirmed": "E-mail confirmado! Agora você já pode entrar."
     },
     "logout": {
       "success": "Você saiu da sua conta."
@@ -270,7 +274,8 @@
         "role_changed": "Papel alterado",
         "permissions_updated": "Permissões atualizadas",
         "permission_granted": "Permissão concedida",
-        "permission_revoked": "Permissão removida"
+        "permission_revoked": "Permissão removida",
+        "email_confirmed": "E-mail confirmado"
       },
       "errors": {
         "load": "Não foi possível carregar as movimentações."
@@ -775,6 +780,13 @@
           "permissions": "Não foi possível carregar as permissões.",
           "reviewFields": "Revise os campos destacados.",
           "rolePermissions": "Não foi possível carregar as permissões do papel."
+        },
+        "passwordMode": {
+          "label": "Acesso inicial",
+          "invite": "Enviar convite",
+          "inviteHelp": "A pessoa recebe um e-mail e cria a própria senha.",
+          "define": "Definir senha",
+          "defineHelp": "Você define a senha agora. A pessoa recebe um e-mail para confirmar o endereço e só consegue entrar depois de confirmar."
         }
       },
       "resetPasswordModal": {
@@ -797,11 +809,15 @@
         },
         "toast": {
           "reviewFields": "Revise os campos destacados.",
-          "success": "Senha do usuário atualizada com sucesso."
+          "success": "Senha do usuário atualizada com sucesso.",
+          "successConfirmationSent": "Senha alterada. Enviamos um e-mail de confirmação; o login fica liberado depois que a pessoa confirmar o endereço.",
+          "successConfirmationFailed": "Senha alterada, mas o e-mail de confirmação não foi enviado. Use \"Reenviar confirmação\" no cadastro do usuário."
         },
         "errors": {
-          "update": "Não foi possível atualizar a senha do usuário."
-        }
+          "update": "Não foi possível atualizar a senha do usuário.",
+          "adminPassword": "Senha do administrador incorreta."
+        },
+        "unverifiedNotice": "{name} ainda não confirmou o e-mail. Ao salvar, enviaremos um e-mail de confirmação para {email}; o login só funciona depois da confirmação."
       },
       "deleteDialog": {
         "title": "Excluir usuário?",
@@ -818,7 +834,9 @@
         "photoFailedUpdated": "Usuário salvo, mas a foto não foi enviada: {reason}",
         "photoUnknownReason": "erro desconhecido",
         "inviteFailed": "Usuário criado, mas o convite não foi enviado. Use \"Reenviar convite\".",
-        "emailChangePending": "Enviamos um link de confirmação para {email}. O e-mail só muda depois da confirmação."
+        "emailChangePending": "Enviamos um link de confirmação para {email}. O e-mail só muda depois da confirmação.",
+        "createdConfirmationSent": "Usuário criado. Enviamos um e-mail para {email} confirmar o endereço; o login fica liberado depois da confirmação.",
+        "confirmationFailed": "Usuário criado, mas o e-mail de confirmação não foi enviado. Use \"Reenviar confirmação\"."
       },
       "errors": {
         "load": "Erro ao carregar usuários.",
@@ -839,7 +857,10 @@
         "emailChangeResent": "Confirmação do novo e-mail reenviada.",
         "resendError": "Não foi possível reenviar.",
         "nothingPending": "Não há convite nem troca de e-mail pendente para este usuário.",
-        "emailChangePending": "Troca de e-mail aguardando confirmação: {email}. O e-mail atual continua valendo até lá."
+        "emailChangePending": "Troca de e-mail aguardando confirmação: {email}. O e-mail atual continua valendo até lá.",
+        "confirmationPending": "Confirmação de e-mail pendente",
+        "resendConfirmation": "Reenviar confirmação",
+        "confirmationResent": "E-mail de confirmação reenviado."
       }
     },
     "newUser": {
@@ -1678,6 +1699,9 @@
       "numbers": "O campo {field} deve conter números.",
       "symbols": "O campo {field} deve conter símbolos.",
       "uncompromised": "O campo {field} apareceu em vazamentos de dados; escolha outro."
+    },
+    "modo_senha": {
+      "in": "Escolha como a pessoa vai receber o acesso."
     }
   }
 }

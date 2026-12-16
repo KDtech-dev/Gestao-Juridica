@@ -115,7 +115,7 @@ const deleteFotoPerfil = async (id: string): Promise<ResponseType<UserType>> => 
 const resetUserPassword = async (
   id: string,
   data: { admin_password: string; new_password: string; new_password_confirmation: string },
-): Promise<{ message: string }> => {
+): Promise<{ message: string | null; meta?: { confirmacao_enviada?: boolean | null } | null }> => {
   const response = await getAxios().put(`/users/${id}/reset-password`, data);
   return response.data;
 };

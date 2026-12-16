@@ -105,7 +105,11 @@
       "done": "Done! From now on, sign in with the new email.",
       "error": "Could not confirm the email.",
       "invalidToken": "This link is invalid, expired or already used.",
-      "goToLogin": "Go to sign in"
+      "goToLogin": "Go to sign in",
+      "titleAccount": "Confirm email",
+      "subtitleAccount": "Click the button below to confirm your account email.",
+      "doneAccount": "All set! You can now sign in with the password given by the administrator.",
+      "accountConfirmed": "Email confirmed! You can now sign in."
     },
     "logout": {
       "success": "You have signed out."
@@ -270,7 +274,8 @@
         "role_changed": "Role changed",
         "permissions_updated": "Permissions updated",
         "permission_granted": "Permission granted",
-        "permission_revoked": "Permission revoked"
+        "permission_revoked": "Permission revoked",
+        "email_confirmed": "Email confirmed"
       },
       "errors": {
         "load": "Could not load activity records."
@@ -759,7 +764,14 @@
           "adminDescription": "The Administrator gets every permission from the role, and they cannot be removed."
         },
         "actions": { "save": "Save user", "saving": "Saving...", "cancel": "Cancel", "back": "Back", "edit": "Edit user" },
-        "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields.", "rolePermissions": "Unable to load the role permissions." }
+        "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields.", "rolePermissions": "Unable to load the role permissions." },
+        "passwordMode": {
+          "label": "Initial access",
+          "invite": "Send invitation",
+          "inviteHelp": "The person receives an email and creates their own password.",
+          "define": "Set password",
+          "defineHelp": "You set the password now. The person receives an email to confirm the address and can only sign in after confirming."
+        }
       },
       "resetPasswordModal": {
         "title": "Reset password for {name}",
@@ -781,11 +793,15 @@
         },
         "toast": {
           "reviewFields": "Review the highlighted fields.",
-          "success": "The user's password was updated successfully."
+          "success": "The user's password was updated successfully.",
+          "successConfirmationSent": "Password changed. We sent a confirmation email; sign-in is allowed after the person confirms the address.",
+          "successConfirmationFailed": "Password changed, but the confirmation email was not sent. Use \"Resend confirmation\" on the user's page."
         },
         "errors": {
-          "update": "Unable to update the user's password."
-        }
+          "update": "Unable to update the user's password.",
+          "adminPassword": "Incorrect administrator password."
+        },
+        "unverifiedNotice": "{name} has not confirmed the email yet. When you save, we will send a confirmation email to {email}; sign-in only works after confirmation."
       },
       "deleteDialog": {
         "title": "Delete user?",
@@ -802,7 +818,9 @@
         "photoFailedUpdated": "User saved, but the photo was not uploaded: {reason}",
         "photoUnknownReason": "unknown error",
         "inviteFailed": "User created, but the invitation was not sent. Use \"Resend invitation\".",
-        "emailChangePending": "We sent a confirmation link to {email}. The email only changes after it is confirmed."
+        "emailChangePending": "We sent a confirmation link to {email}. The email only changes after it is confirmed.",
+        "createdConfirmationSent": "User created. We sent an email to {email} to confirm the address; sign-in is allowed after confirmation.",
+        "confirmationFailed": "User created, but the confirmation email was not sent. Use \"Resend confirmation\"."
       },
       "errors": {
         "load": "Error loading users.",
@@ -823,7 +841,10 @@
         "emailChangeResent": "New email confirmation resent.",
         "resendError": "Could not resend.",
         "nothingPending": "There is no pending invitation or email change for this user.",
-        "emailChangePending": "Email change awaiting confirmation: {email}. The current email remains valid until then."
+        "emailChangePending": "Email change awaiting confirmation: {email}. The current email remains valid until then.",
+        "confirmationPending": "Email confirmation pending",
+        "resendConfirmation": "Resend confirmation",
+        "confirmationResent": "Confirmation email resent."
       }
     },
     "newUser": {
@@ -1662,6 +1683,9 @@
       "numbers": "{field} must contain numbers.",
       "symbols": "{field} must contain symbols.",
       "uncompromised": "{field} has appeared in a data leak; choose another."
+    },
+    "modo_senha": {
+      "in": "Choose how the person will receive access."
     }
   }
 }

@@ -123,6 +123,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(UserEmailToken::class);
     }
 
+    public function aguardaConfirmacaoDeEmail(): bool
+    {
+        return ! $this->hasVerifiedEmail()
+            && $this->emailTokens()->where('tipo', UserEmailToken::CONFIRMACAO)->exists();
+    }
+
     public function sendEmailVerificationNotification()
     {
         app(UserEmailVerificationService::class)->enviarConvite($this);

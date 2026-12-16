@@ -10,11 +10,15 @@ import {
   CircularProgress,
   Container,
   FormControl,
+  FormControlLabel,
   FormHelperText,
+  FormLabel,
   IconButton,
   InputLabel,
   MenuItem,
   Paper,
+  Radio,
+  RadioGroup,
   Select,
   Stack,
   TextField,
@@ -32,6 +36,7 @@ import { SidebarDashboard } from "@/components/Sidebar";
 import InputBasico from "@/components/InputBasico";
 import LocalizedDatePicker from "@/components/LocalizedDatePicker";
 import InviteStatus from "@/components/users/InviteStatus";
+import PasswordVisibilityAdornment from "@/components/PasswordVisibilityAdornment";
 import PickColor from "@/components/PickColor";
 import ExtraPermissionsModal from "@/components/modals/ExtraPermissionsModal";
 import { getPermissionCatalog, getRolePermissions, getUserById, postFotoPerfil, postUser, updateUser } from "@/api/ApiUsers";
@@ -71,6 +76,7 @@ export default function UserFormView({ mode, userId }: Props) {
   const messages = useRef({ tf, translateError });
   const [saving, setSaving] = useState(false);
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
+  const [visiblePasswords, setVisiblePasswords] = useState({ password: false, confirmation: false });
   const [permissionModalKey, setPermissionModalKey] = useState(0);
   const [permissionCatalog, setPermissionCatalog] = useState<PermissionCatalogEntry[]>([]);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
@@ -91,6 +97,7 @@ export default function UserFormView({ mode, userId }: Props) {
   const { reset } = methods;
   const role = useWatch({ control: methods.control, name: "role" }) as RoleType | undefined;
   const corPerfil = useWatch({ control: methods.control, name: "cor_perfil" });
+  const passwordMode = useWatch({ control: methods.control, name: "modo_senha" });
   const watchedPermissions = useWatch({ control: methods.control, name: "permissions" });
   const permissions = useMemo(() => watchedPermissions ?? [], [watchedPermissions]);
   const isAdminRole = role === "admin";
@@ -195,11 +202,13 @@ export default function UserFormView({ mode, userId }: Props) {
       };
       let saved: UserType;
       let inviteSent = true;
+      let confirmationSent: boolean | null = null;
 
       if (isCreate) {
         const response = await postUser(payload as CreateUserPayload);
         saved = response.data;
         inviteSent = response.meta?.convite_enviado !== false;
+        if ("modo_senha" in values && values.modo_senha === "definir") confirmationSent = response.meta?.confirmacao_enviada !== false;
       } else {
         const response = await updateUser(userId!, payload as UpdateUserPayload);
         saved = response.data;
@@ -216,9 +225,15 @@ export default function UserFormView({ mode, userId }: Props) {
         }
       }
 
-      if (isCreate && !inviteSent) {
-        toast.warning(t("toast.inviteFailed"));
+      if (isCreate && (!inviteSent || confirmationSent === false)) {
+        toast.warning(t(confirmationSent === false ? "toast.confirmationFailed" : "toast.inviteFailed"));
         router.push(`/users/${saved.id}/edit`);
+        return;
+      }
+
+      if (isCreate && confirmationSent) {
+        toast.success(t("toast.createdConfirmationSent", { email: saved.email }));
+        router.push("/users");
         return;
       }
 
@@ -341,6 +356,31 @@ export default function UserFormView({ mode, userId }: Props) {
                     <TextField {...field} fullWidth label={td("fields.cpf")} placeholder={td("fields.cpfPlaceholder")} required error={!!fieldState.error} helperText={fieldState.error?.message} inputProps={{ maxLength: 14 }} onChange={(event) => field.onChange(formatCpf(event.target.value))} />
                   )} />}
                   {!isCreate && <TextField fullWidth label={td("fields.cpf")} value={formatCpf(user?.cpf ?? "")} disabled />}
+                  {isCreate && <Controller name="modo_senha" control={methods.control} render={({ field, fieldState }) => (
+                    <FormControl sx={{ gridColumn: "1 / -1" }} error={!!fieldState.error}>
+                      <FormLabel>{tf("passwordMode.label")}</FormLabel>
+                      <RadioGroup row value={field.value ?? "convite"} onChange={(event) => {
+                        field.onChange(event.target.value);
+                        if (event.target.value !== "definir") {
+                          methods.setValue("password", "");
+                          methods.setValue("password_confirmation", "");
+                          methods.clearErrors(["password", "password_confirmation"]);
+                        }
+                      }}>
+                        <FormControlLabel value="convite" control={<Radio />} label={tf("passwordMode.invite")} />
+                        <FormControlLabel value="definir" control={<Radio />} label={tf("passwordMode.define")} />
+                      </RadioGroup>
+                      <FormHelperText>{fieldState.error?.message ?? (field.value === "definir" ? tf("passwordMode.defineHelp") : tf("passwordMode.inviteHelp"))}</FormHelperText>
+                    </FormControl>
+                  )} />}
+                  {isCreate && passwordMode === "definir" && <>
+                    <Controller name="password" control={methods.control} render={({ field, fieldState }) => (
+                      <TextField {...field} value={field.value ?? ""} fullWidth required type={visiblePasswords.password ? "text" : "password"} autoComplete="new-password" label={td("fields.password")} placeholder={td("fields.passwordPlaceholder")} error={!!fieldState.error} helperText={fieldState.error?.message} InputProps={{ endAdornment: <PasswordVisibilityAdornment visible={visiblePasswords.password} onToggle={() => setVisiblePasswords((prev) => ({ ...prev, password: !prev.password }))} showLabel={td("fields.showPassword")} hideLabel={td("fields.hidePassword")} /> }} />
+                    )} />
+                    <Controller name="password_confirmation" control={methods.control} render={({ field, fieldState }) => (
+                      <TextField {...field} value={field.value ?? ""} fullWidth required type={visiblePasswords.confirmation ? "text" : "password"} autoComplete="new-password" label={td("fields.confirmPassword")} placeholder={td("fields.confirmPasswordPlaceholder")} error={!!fieldState.error} helperText={fieldState.error?.message} InputProps={{ endAdornment: <PasswordVisibilityAdornment visible={visiblePasswords.confirmation} onToggle={() => setVisiblePasswords((prev) => ({ ...prev, confirmation: !prev.confirmation }))} showLabel={td("fields.showPassword")} hideLabel={td("fields.hidePassword")} /> }} />
+                    )} />
+                  </>}
                   {!isCreate && user && <InviteStatus user={user} canResend={canEditUser && !isView} />}
                   </Box>
                 </Box>
@@ -458,6 +498,7 @@ function defaults(user: UserType | null): Partial<CreateUserPayload | UpdateUser
     email: user?.email ?? "",
     cpf: user?.cpf ?? "",
     cor_perfil: profileColor,
+    ...(user ? {} : { modo_senha: "convite" as const, password: "", password_confirmation: "" }),
     permissions: user?.permissions_extras ?? [],
     funcionario: {
       celular: user?.funcionario?.celular ?? "",

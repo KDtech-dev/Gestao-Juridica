@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConfirmarEmailRequest;
 use App\Http\Requests\DefinirSenhaRequest;
+use App\Models\UserEmailToken;
 use App\Services\UserEmailVerificationService;
 use Illuminate\Http\JsonResponse;
 
@@ -24,11 +25,11 @@ class UserInviteController extends Controller
 
     public function confirmarEmail(ConfirmarEmailRequest $request): JsonResponse
     {
-        $this->emailVerification->confirmarTrocaEmail($request->validated('token'));
+        $tipo = $this->emailVerification->confirmarEmail($request->validated('token'));
 
         return response()->json([
             'success' => true,
-            'message' => 'auth.invite.emailConfirmed',
+            'message' => $tipo === UserEmailToken::CONFIRMACAO ? 'auth.confirmEmail.accountConfirmed' : 'auth.invite.emailConfirmed',
         ]);
     }
 }

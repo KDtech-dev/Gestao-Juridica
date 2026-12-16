@@ -14,6 +14,8 @@ class UserEmailToken extends Model
 
     public const TROCA_EMAIL = 'troca_email';
 
+    public const CONFIRMACAO = 'confirmacao';
+
     protected $fillable = ['user_id', 'tipo', 'email', 'token_hash', 'expires_at'];
 
     protected $casts = ['expires_at' => 'datetime'];

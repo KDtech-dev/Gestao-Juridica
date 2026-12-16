@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'email_pendente'    => $this->email_pendente,
             'convite_pendente'  => $this->email_verified_at === null,
+            'confirmacao_pendente' => $this->aguardaConfirmacaoDeEmail(),
             'roles'             => $this->getRoleNames(),
             'permissions'       => $this->getAllPermissions()->pluck('name')->values(),
             'permissions_extras' => $this->getDirectPermissions()->pluck('name')->values(),

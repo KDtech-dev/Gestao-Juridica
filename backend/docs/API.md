@@ -50,7 +50,7 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 | `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Como o link chega pelo e-mail, também marca o e-mail como confirmado. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/definir-senha` | Aceita o convite: corpo `token`, `password` e `password_confirmation`. Define a senha e confirma o e-mail. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
-| `POST` | `/api/auth/confirmar-email` | Confirma a troca de e-mail; corpo `token`. Só então o novo endereço substitui o atual. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/confirmar-email` | Confirma o e-mail; corpo `token`. Na troca de e-mail, só então o novo endereço substitui o atual (`message: auth.invite.emailConfirmed`). Na conta criada com senha definida pelo administrador, libera o primeiro login (`message: auth.confirmEmail.accountConfirmed`; o link do e-mail traz `tipo=conta`). O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
 | `GET` | `/api/advogados` | Lista dados públicos de advogados; filtro opcional `categoria`. |
 | `GET` | `/api/posts` | Lista publicações públicas. |
@@ -101,15 +101,15 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
 | `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). |
-| `POST` | `/api/users` | Cria usuário e envia o convite por e-mail para ele definir a própria senha (o administrador não define senha; `password` é recusado). Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel e `permissions` (extras; `usuarios.*` responde `422` com `validation.permissions.notExtra`). `meta.convite_enviado` indica se o e-mail saiu. |
+| `POST` | `/api/users` | Cria usuário. `modo_senha` escolhe o acesso inicial: `convite` (padrão) envia o convite por e-mail para a pessoa definir a própria senha e recusa `password`; `definir` exige `password` e `password_confirmation` (mínimo 8, letras e números), grava a senha e envia um e-mail para confirmar o endereço (`meta.confirmacao_enviada`). Nos dois modos o login só funciona depois da confirmação do e-mail. Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel e `permissions` (extras; `usuarios.*` responde `422` com `validation.permissions.notExtra`). `meta.convite_enviado` (modo `convite`) ou `meta.confirmacao_enviada` (modo `definir`) indica se o e-mail saiu. |
 | `GET` | `/api/users/{user}` | Detalhe de usuário. |
 | `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. Trocar o próprio papel devolve `403` com `error_code: self_role_change`. |
-| `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
+| `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente), a confirmação de e-mail (conta com senha definida pelo administrador e e-mail ainda não confirmado) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
 | `DELETE` | `/api/users/{user}` | Remove usuário. A própria conta devolve `403` com `error_code: self_deletion`; o último administrador devolve `422` com `error_code: last_admin`. |
 | `GET` | `/api/users/available-colors` | Paleta e cores usadas; query opcional `exclude_user_id`. |
 | `POST` | `/api/users/{user}/foto` | Atualiza foto de usuário (`foto_perfil`). |
 | `DELETE` | `/api/users/{user}/foto` | Remove foto de usuário. |
-| `PUT` | `/api/users/{user}/reset-password` | Administrador redefine senha; corpo validado por `ResetUserPasswordRequest`. |
+| `PUT` | `/api/users/{user}/reset-password` | Administrador redefine senha; corpo validado por `ResetUserPasswordRequest`. Encerra as sessões do usuário. Se o e-mail dele ainda não foi confirmado (por exemplo, convite pendente), o convite deixa de valer e um e-mail de confirmação é enviado; `meta.confirmacao_enviada` é `true`/`false` nesse caso e `null` quando o e-mail já estava confirmado. Senha do administrador errada responde `422` com `internal.users.resetPasswordModal.errors.adminPassword`. |
 
 ### Controle de acesso (`permissoes.gerenciar`)
 

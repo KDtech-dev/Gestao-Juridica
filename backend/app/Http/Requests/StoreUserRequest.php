@@ -6,6 +6,7 @@ use App\Enums\PermissionEnum;
 use App\Rules\Cpf;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use App\Support\ProfileColors;
 use Override;
 
@@ -70,13 +71,22 @@ class StoreUserRequest extends FormRequest
         return $date;
     }
 
+    private function definirSenha(): bool
+    {
+        return $this->input('modo_senha') === 'definir';
+    }
+
     public function rules(): array
     {
         return [
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:users,email'],
             'cpf'      => ['required', 'string', 'size:11', new Cpf, 'unique:users,cpf'],
-            'password' => ['prohibited'],
+            'modo_senha' => ['sometimes', 'string', Rule::in(['convite', 'definir'])],
+            'password' => $this->definirSenha()
+                ? ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()]
+                : ['prohibited'],
+            'password_confirmation' => $this->definirSenha() ? ['required'] : [],
             'role'     => ['required', 'string', 'in:funcionario,advogado,admin'],
             'permissions'   => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
@@ -114,6 +124,10 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'email.required' => 'validation.email.required',
+            'modo_senha.in' => 'validation.modo_senha.in',
+            'password.required' => 'validation.password.required',
+            'password.confirmed' => 'validation.password_confirmation.same',
+            'password_confirmation.required' => 'validation.password_confirmation.required',
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',
             'cor_perfil.in' => 'validation.cor_perfil.in',

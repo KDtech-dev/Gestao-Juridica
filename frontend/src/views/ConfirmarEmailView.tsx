@@ -18,6 +18,7 @@ export default function ConfirmarEmailView() {
   const t = useTranslations("auth.confirmEmail");
   const tRoot = useTranslations();
   const token = searchParams.get("token") ?? "";
+  const isAccount = searchParams.get("tipo") === "conta";
 
   const [loading, setLoading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -67,10 +68,10 @@ export default function ConfirmarEmailView() {
         <Stack spacing={2}>
           <Box>
             <Typography fontSize="1.35rem" fontWeight={700} color="text.primary">
-              {t("title")}
+              {t(isAccount ? "titleAccount" : "title")}
             </Typography>
             <Typography color="text.secondary" fontSize="0.88rem">
-              {!token ? t("invalidToken") : confirmed ? t("done") : t("subtitle")}
+              {!token ? t("invalidToken") : confirmed ? t(isAccount ? "doneAccount" : "done") : t(isAccount ? "subtitleAccount" : "subtitle")}
             </Typography>
           </Box>
 

@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Stack, TextField, Typography } from "@mui/material";
+import { Alert, Stack, TextField, Typography } from "@mui/material";
 import { BaseModal } from "@/components/modals/BaseModal";
 import { resetUserPassword } from "@/api/ApiUsers";
 import { z } from "zod";
-import { toast, formatToastErrorMessage } from "@/utils/toast";
+import { toast } from "@/utils/toast";
+import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import { useTranslations } from "next-intl";
 import PasswordVisibilityAdornment from "@/components/PasswordVisibilityAdornment";
 import type { UserType } from "@/@core/types";
@@ -18,6 +19,9 @@ type Props = {
 
 export function AdminResetPasswordModal({ open, onClose, targetUser }: Props) {
     const t = useTranslations("internal.users.resetPasswordModal");
+    const tRoot = useTranslations();
+    const translateError = useApiErrorTranslator();
+    const emailUnverified = !!targetUser && !targetUser.email_verified_at;
     const [adminPassword, setAdminPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -100,10 +104,15 @@ export function AdminResetPasswordModal({ open, onClose, targetUser }: Props) {
                 new_password: newPassword,
                 new_password_confirmation: confirmPassword,
             });
-            toast.success(response.message ?? t("toast.success"));
+            const message = response.message && tRoot.has(response.message) ? tRoot(response.message) : t("toast.success");
+            if (response.meta?.confirmacao_enviada === false) {
+                toast.warning(message);
+            } else {
+                toast.success(message);
+            }
             handleClose();
         } catch (err) {
-            toast.error(formatToastErrorMessage(err, t("errors.update")));
+            toast.error(translateError(err) || t("errors.update"));
         } finally {
             setSaving(false);
         }
@@ -123,6 +132,11 @@ export function AdminResetPasswordModal({ open, onClose, targetUser }: Props) {
                 <Typography color="text.secondary" fontSize="0.92rem">
                     {t("description", { name: targetUser?.name ?? "" })}
                 </Typography>
+                {emailUnverified && (
+                    <Alert severity="info">
+                        {t("unverifiedNotice", { name: targetUser?.name ?? "", email: targetUser?.email ?? "" })}
+                    </Alert>
+                )}
 
                 <TextField
                     label={t("fields.adminPassword")}

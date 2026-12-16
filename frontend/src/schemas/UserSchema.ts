@@ -58,6 +58,7 @@ const sexoEnum = z.enum([
   "prefiro_nao_dizer",
 ]);
 const roleEnum = z.enum(["funcionario", "advogado", "admin"]);
+export const PASSWORD_MODES = ["convite", "definir"] as const;
 
 const createEnderecoSchema = (t: TFunction) =>
   z.object({
@@ -149,6 +150,9 @@ export const createUserBaseSchema = (t: TFunction) =>
       .refine((val) => val.length !== 11 || isValidCpf(val), t("cpf.invalid")),
     role: z.enum(roleEnum.options, { message: t("role.in") }),
     cor_perfil: z.enum(PROFILE_COLORS, { message: t("cor_perfil.in") }),
+    modo_senha: z.enum(PASSWORD_MODES, { message: t("modo_senha.in") }),
+    password: z.string().optional(),
+    password_confirmation: z.string().optional(),
     permissions: z.array(z.string()).optional(),
     endereco: createEnderecoSchema(t).optional(),
     funcionario: createFuncionarioSchema(t).optional(),
@@ -182,6 +186,18 @@ export const createUserSchema = (t: TFunction) => {
   }).superRefine((data, ctx) => {
     if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
     if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
+
+    if (data.modo_senha === "definir") {
+      const password = passwordRules(t).safeParse(data.password ?? "");
+      if (!password.success) {
+        ctx.addIssue({ code: "custom", message: password.error.issues[0].message, path: ["password"] });
+      }
+      if (!data.password_confirmation) {
+        ctx.addIssue({ code: "custom", message: t("password_confirmation.required"), path: ["password_confirmation"] });
+      } else if (data.password_confirmation !== data.password) {
+        ctx.addIssue({ code: "custom", message: t("password_confirmation.same"), path: ["password_confirmation"] });
+      }
+    }
 
     if (data.role === "advogado") {
       const oabNumero = data.advogado?.oab_numero?.trim().toUpperCase();
@@ -220,6 +236,8 @@ export const createUserSchema = (t: TFunction) => {
     advogado?: z.output<typeof advogadoSchema>;
   } => ({
     ...data,
+    password: data.modo_senha === "definir" ? data.password : undefined,
+    password_confirmation: data.modo_senha === "definir" ? data.password_confirmation : undefined,
     funcionario: data.role === "funcionario" ? funcionarioSchema.parse(data.funcionario ?? {}) : undefined,
     advogado: data.role === "advogado" ? advogadoSchema.parse(data.advogado ?? {}) : undefined,
   }));

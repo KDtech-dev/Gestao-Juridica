@@ -105,7 +105,11 @@
       "done": "¡Listo! A partir de ahora, entre con el nuevo correo.",
       "error": "No fue posible confirmar el correo.",
       "invalidToken": "Este enlace no es válido, caducó o ya fue usado.",
-      "goToLogin": "Ir al inicio de sesión"
+      "goToLogin": "Ir al inicio de sesión",
+      "titleAccount": "Confirmar correo",
+      "subtitleAccount": "Haz clic en el botón de abajo para confirmar el correo de tu cuenta.",
+      "doneAccount": "¡Listo! Ya puedes entrar con la contraseña que te informó el administrador.",
+      "accountConfirmed": "¡Correo confirmado! Ya puedes entrar."
     },
     "logout": {
       "success": "Cerraste sesión."
@@ -270,7 +274,8 @@
         "role_changed": "Rol modificado",
         "permissions_updated": "Permisos actualizados",
         "permission_granted": "Permiso concedido",
-        "permission_revoked": "Permiso revocado"
+        "permission_revoked": "Permiso revocado",
+        "email_confirmed": "Correo confirmado"
       },
       "errors": {
         "load": "No fue posible cargar los movimientos."
@@ -759,7 +764,14 @@
           "adminDescription": "El Administrador recibe todos los permisos por el perfil, y no se pueden quitar."
         },
         "actions": { "save": "Guardar usuario", "saving": "Guardando...", "cancel": "Cancelar", "back": "Volver", "edit": "Editar usuario" },
-        "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." }
+        "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." },
+        "passwordMode": {
+          "label": "Acceso inicial",
+          "invite": "Enviar invitación",
+          "inviteHelp": "La persona recibe un correo y crea su propia contraseña.",
+          "define": "Definir contraseña",
+          "defineHelp": "Tú defines la contraseña ahora. La persona recibe un correo para confirmar la dirección y solo puede entrar después de confirmarla."
+        }
       },
       "resetPasswordModal": {
         "title": "Restablecer contraseña de {name}",
@@ -781,11 +793,15 @@
         },
         "toast": {
           "reviewFields": "Revisa los campos resaltados.",
-          "success": "La contraseña del usuario se actualizó correctamente."
+          "success": "La contraseña del usuario se actualizó correctamente.",
+          "successConfirmationSent": "Contraseña cambiada. Enviamos un correo de confirmación; el inicio de sesión se habilita después de que la persona confirme la dirección.",
+          "successConfirmationFailed": "Contraseña cambiada, pero el correo de confirmación no se envió. Usa \"Reenviar confirmación\" en el registro del usuario."
         },
         "errors": {
-          "update": "No se pudo actualizar la contraseña del usuario."
-        }
+          "update": "No se pudo actualizar la contraseña del usuario.",
+          "adminPassword": "Contraseña del administrador incorrecta."
+        },
+        "unverifiedNotice": "{name} todavía no confirmó el correo. Al guardar, enviaremos un correo de confirmación a {email}; el inicio de sesión solo funciona después de la confirmación."
       },
       "deleteDialog": {
         "title": "¿Eliminar usuario?",
@@ -802,7 +818,9 @@
         "photoFailedUpdated": "Usuario guardado, pero la foto no se envió: {reason}",
         "photoUnknownReason": "error desconocido",
         "inviteFailed": "Usuario creado, pero la invitación no se envió. Use \"Reenviar invitación\".",
-        "emailChangePending": "Enviamos un enlace de confirmación a {email}. El correo solo cambia después de la confirmación."
+        "emailChangePending": "Enviamos un enlace de confirmación a {email}. El correo solo cambia después de la confirmación.",
+        "createdConfirmationSent": "Usuario creado. Enviamos un correo a {email} para confirmar la dirección; el inicio de sesión se habilita después de la confirmación.",
+        "confirmationFailed": "Usuario creado, pero el correo de confirmación no se envió. Usa \"Reenviar confirmación\"."
       },
       "errors": {
         "load": "Error al cargar usuarios.",
@@ -823,7 +841,10 @@
         "emailChangeResent": "Confirmación del nuevo correo reenviada.",
         "resendError": "No fue posible reenviar.",
         "nothingPending": "No hay invitación ni cambio de correo pendiente para este usuario.",
-        "emailChangePending": "Cambio de correo pendiente de confirmación: {email}. El correo actual sigue vigente hasta entonces."
+        "emailChangePending": "Cambio de correo pendiente de confirmación: {email}. El correo actual sigue vigente hasta entonces.",
+        "confirmationPending": "Confirmación de correo pendiente",
+        "resendConfirmation": "Reenviar confirmación",
+        "confirmationResent": "Correo de confirmación reenviado."
       }
     },
     "newUser": {
@@ -1662,6 +1683,9 @@
       "numbers": "El campo {field} debe contener números.",
       "symbols": "El campo {field} debe contener símbolos.",
       "uncompromised": "El campo {field} apareció en una filtración de datos; elige otro."
+    },
+    "modo_senha": {
+      "in": "Elige cómo la persona recibirá el acceso."
     }
   }
 }

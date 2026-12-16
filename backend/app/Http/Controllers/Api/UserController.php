@@ -68,10 +68,12 @@ class UserController extends Controller
     {
         $this->ensureCanManagePermissions($request);
         $user = $this->userService->criar($request->validated());
-        $conviteEnviado = $this->emailVerification->enviarConviteSemFalhar($user);
+        $meta = $request->validated('modo_senha') === 'definir'
+            ? ['confirmacao_enviada' => $this->emailVerification->enviarConfirmacaoSemFalhar($user)]
+            : ['convite_enviado' => $this->emailVerification->enviarConviteSemFalhar($user)];
 
         return (new UserResource($user))
-            ->additional(['meta' => ['convite_enviado' => $conviteEnviado]])
+            ->additional(['meta' => $meta])
             ->response()
             ->setStatusCode(201);
     }
@@ -82,7 +84,11 @@ class UserController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $tipo === UserEmailToken::CONVITE ? 'internal.users.invite.resent' : 'internal.users.invite.emailChangeResent',
+            'message' => match ($tipo) {
+                UserEmailToken::CONVITE => 'internal.users.invite.resent',
+                UserEmailToken::CONFIRMACAO => 'internal.users.invite.confirmationResent',
+                default => 'internal.users.invite.emailChangeResent',
+            },
         ]);
     }
 
@@ -148,7 +154,7 @@ class UserController extends Controller
     public function resetPassword(ResetUserPasswordRequest $request, User $user): JsonResponse
     {
         try {
-            $this->userService->resetarSenhaComoAdmin(
+            $confirmacaoEnviada = $this->userService->resetarSenhaComoAdmin(
                 Auth::user(),
                 $user,
                 $request->validated('admin_password'),
@@ -156,7 +162,13 @@ class UserController extends Controller
             );
 
             return response()->json([
-                'message' => 'Senha do usuário atualizada com sucesso.',
+                'message' => match ($confirmacaoEnviada) {
+                    null => 'internal.users.resetPasswordModal.toast.success',
+                    true => 'internal.users.resetPasswordModal.toast.successConfirmationSent',
+                    false => 'internal.users.resetPasswordModal.toast.successConfirmationFailed',
+                },
+                'data' => null,
+                'meta' => ['confirmacao_enviada' => $confirmacaoEnviada],
             ]);
         } catch (InvalidCurrentPasswordException $e) {
             return response()->json([

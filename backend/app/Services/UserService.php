@@ -42,7 +42,7 @@ class UserService
                 'name'     => $dados['name'],
                 'email'    => $dados['email'],
                 'cpf'      => $dados['cpf'],
-                'password' => Hash::make(Str::random(64)),
+                'password' => Hash::make(($dados['modo_senha'] ?? 'convite') === 'definir' ? $dados['password'] : Str::random(64)),
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
                 'locale'   => Locales::normalize(request()?->attributes->get('locale')) ?? Locales::DEFAULT,
             ]);
@@ -356,15 +356,21 @@ class UserService
         });
     }
 
-    public function resetarSenhaComoAdmin(User $admin, User $alvo, string $senhaAdmin, string $novaSenha): void
+    public function resetarSenhaComoAdmin(User $admin, User $alvo, string $senhaAdmin, string $novaSenha): ?bool
     {
         if (! Hash::check($senhaAdmin, $admin->password)) {
-            throw new InvalidCurrentPasswordException('Senha do administrador incorreta.');
+            throw new InvalidCurrentPasswordException('internal.users.resetPasswordModal.errors.adminPassword');
         }
 
         $alvo->update([
             'password' => Hash::make($novaSenha),
         ]);
         $alvo->tokens()->delete();
+
+        if ($alvo->hasVerifiedEmail()) {
+            return null;
+        }
+
+        return $this->emailVerification->enviarConfirmacaoSemFalhar($alvo);
     }
 }

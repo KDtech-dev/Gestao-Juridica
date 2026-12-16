@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\UserEmailToken;
 use App\Notifications\EmailChangeNotification;
+use App\Notifications\UserEmailConfirmationNotification;
 use App\Notifications\UserInviteNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,12 +33,28 @@ class UserEmailVerificationService
         return $this->semFalhar(fn () => $this->enviarConvite($user));
     }
 
+    public function enviarConfirmacao(User $user): void
+    {
+        $user->emailTokens()->where('tipo', UserEmailToken::CONVITE)->delete();
+        $token = $this->emitirToken($user, UserEmailToken::CONFIRMACAO, $user->email);
+
+        $user->notify(
+            (new UserEmailConfirmationNotification($this->url('confirmar-email', $token, ['tipo' => 'conta']), $this->horas()))
+                ->locale($user->preferredLocale())
+        );
+    }
+
+    public function enviarConfirmacaoSemFalhar(User $user): bool
+    {
+        return $this->semFalhar(fn () => $this->enviarConfirmacao($user));
+    }
+
     public function alterarEmail(User $user, string $novoEmail): void
     {
         if (! $user->hasVerifiedEmail()) {
             if ($novoEmail !== $user->email) {
                 $user->forceFill(['email' => $novoEmail])->save();
-                DB::afterCommit(fn () => $this->enviarConviteSemFalhar($user->fresh()));
+                DB::afterCommit(fn () => $this->enviarPendenciaSemFalhar($user->fresh()));
             }
 
             return;
@@ -66,6 +83,12 @@ class UserEmailVerificationService
     public function reenviar(User $user): string
     {
         if (! $user->hasVerifiedEmail()) {
+            if ($user->aguardaConfirmacaoDeEmail()) {
+                $this->enviarConfirmacao($user);
+
+                return UserEmailToken::CONFIRMACAO;
+            }
+
             $this->enviarConvite($user);
 
             return UserEmailToken::CONVITE;
@@ -102,34 +125,64 @@ class UserEmailVerificationService
         });
     }
 
-    public function confirmarTrocaEmail(string $token): User
+    public function confirmarEmail(string $token): string
     {
         return DB::transaction(function () use ($token) {
-            $registro = $this->consumirToken($token, UserEmailToken::TROCA_EMAIL);
-            $user = $registro->user;
+            $registro = $this->consumirToken($token, [UserEmailToken::TROCA_EMAIL, UserEmailToken::CONFIRMACAO]);
 
-            if ($user->email_pendente !== $registro->email) {
-                throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+            if ($registro->tipo === UserEmailToken::CONFIRMACAO) {
+                $this->confirmarConta($registro);
+            } else {
+                $this->confirmarTrocaEmail($registro);
             }
 
-            if (User::where('email', $registro->email)->whereKeyNot($user->id)->exists()) {
-                throw ValidationException::withMessages(['token' => 'validation.email.unique']);
-            }
-
-            $emailAnterior = $user->email;
-
-            $user->forceFill([
-                'email' => $registro->email,
-                'email_pendente' => null,
-                'email_verified_at' => now(),
-            ])->save();
-
-            DB::table(config('auth.passwords.users.table'))->where('email', $emailAnterior)->delete();
-
-            $this->activityLogger->record('email_changed', 'auth', $user, ['email'], actor: $user);
-
-            return $user;
+            return $registro->tipo;
         });
+    }
+
+    private function confirmarConta(UserEmailToken $registro): void
+    {
+        $user = $registro->user;
+
+        if ($user->hasVerifiedEmail() || $user->email !== $registro->email) {
+            throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+        }
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        $this->activityLogger->record('email_confirmed', 'auth', $user, actor: $user);
+    }
+
+    private function confirmarTrocaEmail(UserEmailToken $registro): void
+    {
+        $user = $registro->user;
+
+        if ($user->email_pendente !== $registro->email) {
+            throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+        }
+
+        if (User::where('email', $registro->email)->whereKeyNot($user->id)->exists()) {
+            throw ValidationException::withMessages(['token' => 'validation.email.unique']);
+        }
+
+        $emailAnterior = $user->email;
+
+        $user->forceFill([
+            'email' => $registro->email,
+            'email_pendente' => null,
+            'email_verified_at' => now(),
+        ])->save();
+
+        DB::table(config('auth.passwords.users.table'))->where('email', $emailAnterior)->delete();
+
+        $this->activityLogger->record('email_changed', 'auth', $user, ['email'], actor: $user);
+    }
+
+    private function enviarPendenciaSemFalhar(User $user): bool
+    {
+        return $user->aguardaConfirmacaoDeEmail()
+            ? $this->enviarConfirmacaoSemFalhar($user)
+            : $this->enviarConviteSemFalhar($user);
     }
 
     private function semFalhar(callable $envio): bool
@@ -170,11 +223,11 @@ class UserEmailVerificationService
         return $token;
     }
 
-    private function consumirToken(string $token, string $tipo): UserEmailToken
+    private function consumirToken(string $token, string|array $tipos): UserEmailToken
     {
         $registro = UserEmailToken::query()
             ->where('token_hash', hash('sha256', $token))
-            ->where('tipo', $tipo)
+            ->whereIn('tipo', (array) $tipos)
             ->lockForUpdate()
             ->first();
 
@@ -187,9 +240,9 @@ class UserEmailVerificationService
         return $registro;
     }
 
-    private function url(string $pagina, string $token): string
+    private function url(string $pagina, string $token, array $parametros = []): string
     {
-        return rtrim((string) config('app.frontend_url'), '/').'/'.$pagina.'?token='.$token;
+        return rtrim((string) config('app.frontend_url'), '/').'/'.$pagina.'?'.http_build_query(['token' => $token] + $parametros);
     }
 
     private function horas(): int
