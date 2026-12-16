@@ -108,6 +108,7 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Se a última
 ## Produção: origens e proxy
 
 - `FRONTEND_ALLOWED_ORIGINS`: lista, separada por vírgula, das origens do frontend que podem chamar a API (aceita curinga, como `https://*.dominio.com`). Os valores são lidos da configuração, então valem também com `php artisan config:cache`.
+- `SANCTUM_EXPIRATION`: validade dos tokens de acesso, em minutos (padrão `10080`, 7 dias). Depois disso o usuário precisa entrar de novo.
 - `TRUSTED_PROXIES`: endereços dos proxies reversos cujos cabeçalhos `X-Forwarded-*` são aceitos. O padrão `127.0.0.1,::1` serve para nginx ou Apache na mesma máquina. Se o proxy ou balanceador estiver em outra máquina, informe o IP ou a faixa dele (por exemplo `10.0.0.0/8`). Evite `*`: com ele, qualquer cliente pode forjar o próprio IP e escapar dos limites de tentativas de login e de redefinição de senha.
 
 ## Produção: fila e agendador
@@ -119,6 +120,7 @@ Em produção, dois processos precisam ficar ativos além do PHP-FPM: o worker d
 | Sincronização DJEN: `djen:sincronizar` (diário, 07:00) e os botões de sincronizar caso ou advogado | Só o comando diário | Sim: jobs `SyncDjenRunJob` (fila `djen`) |
 | Lembretes de compromisso: `compromissos:sincronizar-lembretes` (a cada minuto; envia só no horário configurado) | Sim | Sim: jobs `EnviarNotificacaoWhatsAppJob` (fila `whatsapp`) |
 | `whatsapp:limpar-historico` (diário, 03:30) | Sim | Não |
+| `sanctum:prune-expired --hours=24` (diário, 03:45): apaga tokens de acesso vencidos | Sim | Não |
 | E-mail de redefinição de senha | Não | Não: o envio é síncrono, na própria requisição |
 
 A sincronização DJEN agendada só enfileira jobs com `DJEN_SYNC_ENABLED=true`. O padrão é `false`, para que ambientes de desenvolvimento e teste não consultem o DJEN nem gravem comunicações reais. Ative a variável apenas em produção.

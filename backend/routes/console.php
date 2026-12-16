@@ -22,3 +22,8 @@ Schedule::command('whatsapp:limpar-historico')
     ->dailyAt('03:30')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
+
+Schedule::command('sanctum:prune-expired --hours=24')
+    ->dailyAt('03:45')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();
