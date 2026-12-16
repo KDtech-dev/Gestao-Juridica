@@ -36,6 +36,13 @@ const getPermissionCatalog = async (): Promise<PermissionCatalogEntry[]> => {
   return response.data.data;
 };
 
+const getRolePermissions = async (role: string): Promise<string[]> => {
+  const response = await getAxios().get<{ data: { permissions: PermissionCatalogEntry[] } }>(
+    `/access-control/roles/${encodeURIComponent(role)}/permissions`,
+  );
+  return response.data.data.permissions.map((permission) => permission.name);
+};
+
 export type GetUsersParams = {
   page?: number;
   per_page?: number;
@@ -122,6 +129,7 @@ const syncUserPermissions = async (
 
 export {
   getPermissionCatalog,
+  getRolePermissions,
   getAvailableProfileColors,
   getUsers,
   getUserById,

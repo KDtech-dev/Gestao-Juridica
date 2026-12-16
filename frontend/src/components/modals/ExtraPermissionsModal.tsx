@@ -18,6 +18,7 @@ type Props = {
   open: boolean;
   catalog: PermissionCatalogEntry[];
   selected: string[];
+  rolePermissions: string[];
   onClose: () => void;
   onSave: (permissions: string[]) => void;
 };
@@ -26,11 +27,14 @@ export default function ExtraPermissionsModal({
   open,
   catalog,
   selected,
+  rolePermissions,
   onClose,
   onSave,
 }: Props) {
   const t = useTranslations("internal.users.form");
-  const [draft, setDraft] = useState(selected);
+  const [draft, setDraft] = useState(() =>
+    selected.filter((permission) => !rolePermissions.includes(permission)),
+  );
   const [search, setSearch] = useState("");
 
   const labelFor = (name: string) => {
@@ -96,9 +100,10 @@ export default function ExtraPermissionsModal({
                     {permissions.map((permission) => (
                       <FormControlLabel
                         key={permission.name}
+                        disabled={rolePermissions.includes(permission.name)}
                         control={
                           <Checkbox
-                            checked={draft.includes(permission.name)}
+                            checked={rolePermissions.includes(permission.name) || draft.includes(permission.name)}
                             onChange={(event) =>
                               togglePermission(permission.name, event.target.checked)
                             }

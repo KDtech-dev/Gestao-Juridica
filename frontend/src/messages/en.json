@@ -718,7 +718,7 @@
           "cancel": "Cancel"
         },
         "actions": { "save": "Save user", "saving": "Saving...", "cancel": "Cancel", "back": "Back", "edit": "Edit user" },
-        "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields." }
+        "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields.", "rolePermissions": "Unable to load the role permissions." }
       },
       "resetPasswordModal": {
         "title": "Reset password for {name}",

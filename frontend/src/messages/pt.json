@@ -732,7 +732,8 @@
           "load": "Não foi possível carregar o usuário.",
           "save": "Não foi possível salvar o usuário.",
           "permissions": "Não foi possível carregar as permissões.",
-          "reviewFields": "Revise os campos destacados."
+          "reviewFields": "Revise os campos destacados.",
+          "rolePermissions": "Não foi possível carregar as permissões do papel."
         }
       },
       "resetPasswordModal": {

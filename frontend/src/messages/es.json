@@ -718,7 +718,7 @@
           "cancel": "Cancelar"
         },
         "actions": { "save": "Guardar usuario", "saving": "Guardando...", "cancel": "Cancelar", "back": "Volver", "edit": "Editar usuario" },
-        "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados." }
+        "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." }
       },
       "resetPasswordModal": {
         "title": "Restablecer contraseña de {name}",

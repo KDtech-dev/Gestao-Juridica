@@ -34,7 +34,7 @@ import LocalizedDatePicker from "@/components/LocalizedDatePicker";
 import PasswordVisibilityAdornment from "@/components/PasswordVisibilityAdornment";
 import PickColor from "@/components/PickColor";
 import ExtraPermissionsModal from "@/components/modals/ExtraPermissionsModal";
-import { getPermissionCatalog, getUserById, postFotoPerfil, postUser, syncUserPermissions, updateUser } from "@/api/ApiUsers";
+import { getPermissionCatalog, getRolePermissions, getUserById, postFotoPerfil, postUser, syncUserPermissions, updateUser } from "@/api/ApiUsers";
 import { getCategorias } from "@/api/ApiCategorias";
 import type { CategoriaType, RoleType, UserType } from "@/@core/types";
 import type { PermissionCatalogEntry } from "@/api/ApiUsers";
@@ -91,6 +91,28 @@ export default function UserFormView({ mode, userId }: Props) {
   const { reset } = methods;
   const role = useWatch({ control: methods.control, name: "role" }) as RoleType | undefined;
   const permissions = methods.watch("permissions") ?? [];
+  const roleWithExtras = canManagePermissions && (role === "advogado" || role === "funcionario") ? role : null;
+  const [rolePermissionsState, setRolePermissionsState] = useState<{ role: string; names: string[]; failed: boolean } | null>(null);
+  const rolePermissionsLoaded = !!roleWithExtras && rolePermissionsState?.role === roleWithExtras;
+  const rolePermissions = rolePermissionsLoaded ? rolePermissionsState.names : [];
+  const rolePermissionsFailed = rolePermissionsLoaded && rolePermissionsState.failed;
+
+  useEffect(() => {
+    if (!roleWithExtras) return;
+    let ativo = true;
+
+    getRolePermissions(roleWithExtras)
+      .then((names) => {
+        if (ativo) setRolePermissionsState({ role: roleWithExtras, names, failed: false });
+      })
+      .catch(() => {
+        if (ativo) setRolePermissionsState({ role: roleWithExtras, names: [], failed: true });
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [roleWithExtras]);
 
   useEffect(() => {
     if (canManagePermissions) {
@@ -341,8 +363,9 @@ export default function UserFormView({ mode, userId }: Props) {
                       <Stack direction="row" flexWrap="wrap" gap={0.75} mt={1.5}>
                         {permissions.length ? permissions.map((permission) => <Chip key={permission} size="small" label={permissionLabel(permissionCatalog, permission)} />) : <Typography variant="body2" color="text.secondary">{tf("permissions.none")}</Typography>}
                       </Stack>
+                      {rolePermissionsFailed && <Typography variant="body2" color="error" mt={1}>{tf("errors.rolePermissions")}</Typography>}
                     </Box>
-                    {!isView && canManagePermissions && <Button variant="outlined" startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => { setPermissionModalKey((key) => key + 1); setPermissionModalOpen(true); }}>{tf("permissions.open")}</Button>}
+                    {!isView && canManagePermissions && <Button variant="outlined" disabled={!!roleWithExtras && !rolePermissionsLoaded} startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => { setPermissionModalKey((key) => key + 1); setPermissionModalOpen(true); }}>{tf("permissions.open")}</Button>}
                   </Stack>
                 </Paper>
               )}
@@ -365,6 +388,7 @@ export default function UserFormView({ mode, userId }: Props) {
         open={permissionModalOpen}
         catalog={permissionCatalog}
         selected={permissions}
+        rolePermissions={rolePermissions}
         onClose={() => setPermissionModalOpen(false)}
         onSave={(selected) => {
           methods.setValue("permissions", selected, { shouldDirty: true });
