@@ -64,7 +64,7 @@ Não foram adicionados campos públicos, endpoints Laravel, dependências ou mig
 Utilizar o ambiente Node/Next do projeto; esta rota é dinâmica e precisa do servidor Next (`npm run start`), não de exportação estática.
 
 ```bash
-cd /home/diego/advocacia-gestao/frontend
+cd frontend
 npm ci
 npm run build
 npm run start
