@@ -47,6 +47,7 @@ return [
         'retention_days' => (int) env('WHATSAPP_RETENTION_DAYS', 90),
     ],
     'djen' => [
+        'sync_enabled' => (bool) env('DJEN_SYNC_ENABLED', false),
         'base_url' => env('DJEN_BASE_URL', 'https://comunicaapi.pje.jus.br/api/v1'),
         'timeout' => env('DJEN_TIMEOUT', 20),
         'per_page' => (int) env('DJEN_PER_PAGE', 50),

@@ -15,6 +15,12 @@ class SincronizarDjenCommand extends Command
 
     public function handle(DjenSyncCoordinator $coordinator): int
     {
+        if (! config('services.djen.sync_enabled')) {
+            $this->warn('Sincronização DJEN desligada (DJEN_SYNC_ENABLED=false). Nenhum job foi enfileirado.');
+
+            return self::SUCCESS;
+        }
+
         $enfileiradas = 0;
         $ignoradas = 0;
 
