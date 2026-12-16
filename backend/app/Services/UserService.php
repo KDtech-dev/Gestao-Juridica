@@ -3,26 +3,25 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidCurrentPasswordException;
-use Illuminate\Support\Facades\Auth;
 use App\Exceptions\LastAdminException;
 use App\Exceptions\SelfDeletionException;
 use App\Exceptions\SelfRoleChangeException;
-use App\Models\User;
-use App\Models\Funcionario;
 use App\Models\Advogado;
 use App\Models\Endereco;
+use App\Models\Funcionario;
+use App\Models\User;
+use App\Support\Locales;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Support\Locales;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class UserService
 {
-
     public function __construct(
         private readonly ImageManagerInterface $imageManager,
         private readonly ActivityLogger $activityLogger,
@@ -34,25 +33,24 @@ class UserService
     {
         return DB::transaction(function () use ($dados) {
             $enderecoId = null;
-            if (!empty($dados['endereco'])) {
+            if (! empty($dados['endereco'])) {
                 $enderecoId = Endereco::create($dados['endereco'])->id;
             }
 
             $user = User::create([
-                'name'     => $dados['name'],
-                'email'    => $dados['email'],
-                'cpf'      => $dados['cpf'],
+                'name' => $dados['name'],
+                'email' => $dados['email'],
+                'cpf' => $dados['cpf'],
                 'password' => Hash::make(($dados['modo_senha'] ?? 'convite') === 'definir' ? $dados['password'] : Str::random(64)),
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
-                'locale'   => Locales::normalize(request()?->attributes->get('locale')) ?? Locales::DEFAULT,
+                'locale' => Locales::normalize(request()?->attributes->get('locale')) ?? Locales::DEFAULT,
             ]);
 
             $this->criarPerfil($user, $dados['role'], $dados, $enderecoId);
 
-            if (!empty($dados['foto_perfil']) && $dados['foto_perfil'] instanceof UploadedFile) {
+            if (! empty($dados['foto_perfil']) && $dados['foto_perfil'] instanceof UploadedFile) {
                 $this->atualizarFotoPerfil($user, $dados['foto_perfil']);
             }
-
 
             $user->assignRole($dados['role']);
             $this->activityLogger->record(
@@ -75,30 +73,31 @@ class UserService
     {
         if ($role === 'funcionario') {
             Funcionario::create([
-                'user_id'         => $user->id,
+                'user_id' => $user->id,
                 'data_nascimento' => $dados['funcionario']['data_nascimento'] ?? null,
-                'sexo'            => $dados['funcionario']['sexo'] ?? null,
-                'celular'         => $dados['funcionario']['celular'] ?? null,
-                'resumo_pessoal'  => $dados['funcionario']['resumo_pessoal'] ?? null,
-                'foto_perfil'     => $dados['funcionario']['foto_perfil'] ?? null,
-                'endereco_id'     => $enderecoId,
+                'sexo' => $dados['funcionario']['sexo'] ?? null,
+                'celular' => $dados['funcionario']['celular'] ?? null,
+                'resumo_pessoal' => $dados['funcionario']['resumo_pessoal'] ?? null,
+                'foto_perfil' => $dados['funcionario']['foto_perfil'] ?? null,
+                'endereco_id' => $enderecoId,
             ]);
+
             return;
         }
 
         if ($role === 'advogado') {
             $advogado = Advogado::create([
-                'user_id'        => $user->id,
-                'sexo'           => $dados['advogado']['sexo'] ?? null,
-                'celular'        => $dados['advogado']['celular'] ?? null,
+                'user_id' => $user->id,
+                'sexo' => $dados['advogado']['sexo'] ?? null,
+                'celular' => $dados['advogado']['celular'] ?? null,
                 'resumo_pessoal' => $dados['advogado']['resumo_pessoal'] ?? null,
-                'foto_perfil'    => $dados['advogado']['foto_perfil'] ?? null,
-                'oab_numero'     => $dados['advogado']['oab_numero'],
-                'oab_uf'         => $dados['advogado']['oab_uf'],
-                'endereco_id'    => $enderecoId,
+                'foto_perfil' => $dados['advogado']['foto_perfil'] ?? null,
+                'oab_numero' => $dados['advogado']['oab_numero'],
+                'oab_uf' => $dados['advogado']['oab_uf'],
+                'endereco_id' => $enderecoId,
             ]);
 
-            if (!empty($dados['advogado']['categorias'])) {
+            if (! empty($dados['advogado']['categorias'])) {
                 $advogado->categorias()->sync($dados['advogado']['categorias']);
             }
         }
@@ -110,26 +109,26 @@ class UserService
             if (
                 $user->id === Auth::id()
                 && isset($dados['role'])
-                && !$user->hasRole($dados['role'])
+                && ! $user->hasRole($dados['role'])
             ) {
-                throw new SelfRoleChangeException();
+                throw new SelfRoleChangeException;
             }
 
             $novoEmail = $dados['email'] ?? null;
             $dadosUser = array_filter([
-                'name'  => $dados['name'] ?? null,
-                'cpf'   => $dados['cpf'] ?? null,
+                'name' => $dados['name'] ?? null,
+                'cpf' => $dados['cpf'] ?? null,
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
             ]);
 
-            if (!empty($dados['password'])) {
+            if (! empty($dados['password'])) {
                 $dadosUser['password'] = Hash::make($dados['password']);
             }
 
-            if (!empty($dadosUser)) {
+            if (! empty($dadosUser)) {
                 $user->update($dadosUser);
             }
-            if (!empty($dados['foto_perfil']) && $dados['foto_perfil'] instanceof UploadedFile) {
+            if (! empty($dados['foto_perfil']) && $dados['foto_perfil'] instanceof UploadedFile) {
                 $this->atualizarFotoPerfil($user, $dados['foto_perfil']);
             }
 
@@ -140,7 +139,7 @@ class UserService
             $roleAlvo = $dados['role'] ?? $user->getRoleNames()->first();
             $this->atualizarPerfil($user, $roleAlvo, $dados);
 
-            if (isset($dados['role']) && !$user->hasRole($dados['role'])) {
+            if (isset($dados['role']) && ! $user->hasRole($dados['role'])) {
                 $user->syncRoles([$dados['role']]);
                 $this->activityLogger->record(
                     'role_changed',
@@ -167,10 +166,11 @@ class UserService
     {
         match ($role) {
             'funcionario' => $this->atualizarFuncionario($user, $dados['funcionario'] ?? []),
-            'advogado'    => $this->atualizarAdvogado($user, $dados['advogado'] ?? []),
-            default       => null,
+            'advogado' => $this->atualizarAdvogado($user, $dados['advogado'] ?? []),
+            default => null,
         };
     }
+
     public function atualizarFotoPerfil(User $user, UploadedFile $foto): User
     {
         if ($user->foto_perfil) {
@@ -203,7 +203,6 @@ class UserService
         return $user->fresh();
     }
 
-
     private function atualizarFuncionario(User $user, array $dados): void
     {
         if (empty($dados)) {
@@ -212,11 +211,11 @@ class UserService
 
         $campos = array_filter([
             'data_nascimento' => $dados['data_nascimento'] ?? null,
-            'sexo'            => $dados['sexo'] ?? null,
-            'celular'         => $dados['celular'] ?? null,
-            'resumo_pessoal'  => $dados['resumo_pessoal'] ?? null,
-            'foto_perfil'     => $dados['foto_perfil'] ?? null,
-        ], fn($v) => $v !== null);
+            'sexo' => $dados['sexo'] ?? null,
+            'celular' => $dados['celular'] ?? null,
+            'resumo_pessoal' => $dados['resumo_pessoal'] ?? null,
+            'foto_perfil' => $dados['foto_perfil'] ?? null,
+        ], fn ($v) => $v !== null);
 
         $user->funcionario()->updateOrCreate(
             ['user_id' => $user->id],
@@ -226,16 +225,18 @@ class UserService
 
     private function atualizarAdvogado(User $user, array $dados): void
     {
-        if (empty($dados)) return;
+        if (empty($dados)) {
+            return;
+        }
 
         $campos = array_filter([
-            'sexo'           => $dados['sexo'] ?? null,
-            'celular'        => $dados['celular'] ?? null,
+            'sexo' => $dados['sexo'] ?? null,
+            'celular' => $dados['celular'] ?? null,
             'resumo_pessoal' => $dados['resumo_pessoal'] ?? null,
-            'foto_perfil'    => $dados['foto_perfil'] ?? null,
-            'oab_numero'     => $dados['oab_numero'] ?? null,
-            'oab_uf'         => $dados['oab_uf'] ?? null,
-        ], fn($v) => $v !== null);
+            'foto_perfil' => $dados['foto_perfil'] ?? null,
+            'oab_numero' => $dados['oab_numero'] ?? null,
+            'oab_uf' => $dados['oab_uf'] ?? null,
+        ], fn ($v) => $v !== null);
 
         $advogado = $user->advogado()->updateOrCreate(
             ['user_id' => $user->id],
@@ -246,10 +247,12 @@ class UserService
             $advogado->categorias()->sync($dados['categorias'] ?? []);
         }
     }
+
     private function sincronizarEndereco(User $user, ?array $dadosEndereco): void
     {
         if (is_null($dadosEndereco)) {
             $this->desvincularEndereco($user);
+
             return;
         }
 
@@ -282,8 +285,7 @@ class UserService
         int $porPagina = 15,
         int|string|null $excluirUsuarioId = null,
         array $filters = [],
-    )
-    {
+    ) {
         $search = trim((string) ($filters['search'] ?? ''));
         $cpfSearch = preg_replace('/\D/', '', $search);
 
@@ -297,15 +299,14 @@ class UserService
                     $query->orWhere('cpf', 'like', "%{$cpfSearch}%");
                 }
             }))
-            ->when($filters['role'] ?? null, fn ($query, $role) =>
-                $query->whereHas('roles', fn ($roleQuery) => $roleQuery->where('name', $role))
+            ->when($filters['role'] ?? null, fn ($query, $role) => $query->whereHas('roles', fn ($roleQuery) => $roleQuery->where('name', $role))
             )
             ->with([
-            'funcionario.endereco',
-            'advogado.endereco',
-            'advogado.categorias',
-            'roles.permissions',
-            'permissions',
+                'funcionario.endereco',
+                'advogado.endereco',
+                'advogado.categorias',
+                'roles.permissions',
+                'permissions',
             ])
             ->orderBy('name')
             ->orderBy('id')
@@ -330,18 +331,17 @@ class UserService
         ]);
     }
 
-
     public function deletar(User $user): void
     {
         if ($user->id === Auth::id()) {
-            throw new SelfDeletionException();
+            throw new SelfDeletionException;
         }
 
         if ($user->hasRole('admin')) {
             $totalAdmins = User::role('admin')->count();
 
             if ($totalAdmins <= 1) {
-                throw new LastAdminException();
+                throw new LastAdminException;
             }
         }
 

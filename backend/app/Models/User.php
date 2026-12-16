@@ -5,16 +5,16 @@ namespace App\Models;
 use App\Enums\RoleEnum;
 use App\Notifications\ResetPasswordNotification;
 use App\Services\ProfileColorService;
-use App\Support\Locales;
 use App\Services\UserEmailVerificationService;
+use App\Support\Locales;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -36,7 +36,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         });
 
         static::creating(function (User $user) {
-            if (!$user->cor_perfil) {
+            if (! $user->cor_perfil) {
                 $user->cor_perfil = app(ProfileColorService::class)->nextAvailable()
                     ?? throw new \RuntimeException('Não há cores de perfil disponíveis.');
             }
@@ -77,22 +77,25 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         $roleName = $this->getRoleNames()->first();
 
         return match ($roleName) {
-            'admin'       => RoleEnum::ADMIN,
+            'admin' => RoleEnum::ADMIN,
             'funcionario' => RoleEnum::FUNCIONARIO,
-            'advogado'    => RoleEnum::ADVOGADO,
-            default       => null,
+            'advogado' => RoleEnum::ADVOGADO,
+            default => null,
         };
     }
+
     public function getFotoPerfilUrlAttribute(): ?string
     {
         return $this->foto_perfil
             ? Storage::disk('public')->url($this->foto_perfil)
             : null;
     }
+
     public function funcionario()
     {
         return $this->hasOne(Funcionario::class);
     }
+
     public function advogado()
     {
         return $this->hasOne(Advogado::class);
@@ -145,6 +148,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
         $this->notify((new ResetPasswordNotification($token))->locale($locale));
     }
+
     public function compromissos()
     {
         return $this->hasMany(Compromisso::class, 'user_id');

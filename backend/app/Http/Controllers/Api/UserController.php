@@ -10,17 +10,17 @@ use App\Exceptions\SelfRoleChangeException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ResetUserPasswordRequest;
 use App\Http\Requests\StoreUserRequest;
-use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdateFotoPerfilRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\UserEmailToken;
+use App\Services\ProfileColorService;
 use App\Services\UserEmailVerificationService;
 use App\Services\UserService;
-use App\Services\ProfileColorService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 
@@ -50,7 +50,7 @@ class UserController extends Controller
         return UserResource::collection($users);
     }
 
-    public function availableColors(\Illuminate\Http\Request $request, ProfileColorService $colors): JsonResponse
+    public function availableColors(Request $request, ProfileColorService $colors): JsonResponse
     {
         return response()->json([
             'data' => $colors->choices($request->query('exclude_user_id')),
