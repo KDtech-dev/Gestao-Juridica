@@ -52,6 +52,7 @@ export default function ResetPasswordView() {
   const searchParams = useSearchParams();
 
   const t = useTranslations("auth.resetPassword");
+  const tRoot = useTranslations();
   const tLogin = useTranslations("auth.login");
   const headerT = useTranslations("public.header");
   const { language, setLanguage } = useLanguage();
@@ -116,7 +117,9 @@ export default function ResetPasswordView() {
     );
 
     if (error) {
-      toast.error(formatToastErrorMessage(error, t("error")));
+      toast.error(
+        tRoot.has(error) ? tRoot(error) : formatToastErrorMessage(error, t("error")),
+      );
 
       setLoading(false);
       return;

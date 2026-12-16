@@ -79,7 +79,9 @@
       "validation": {
         "passwordMinLength": "A senha deve ter pelo menos 8 caracteres.",
         "passwordMismatch": "As senhas não coincidem."
-      }
+      },
+      "invalidUser": "Não encontramos uma conta com esse e-mail.",
+      "throttled": "Aguarde um momento antes de tentar novamente."
     }
   },
   "dashboard": {
