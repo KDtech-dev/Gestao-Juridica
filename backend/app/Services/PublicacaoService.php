@@ -272,7 +272,7 @@ class PublicacaoService
 
     private function deleteImagemAtual(Publicacao $publicacao): void
     {
-        if ($publicacao->imagem_caminho) {
+        if ($publicacao->temBannerProprio()) {
             Storage::disk('public')->delete($publicacao->imagem_caminho);
         }
     }

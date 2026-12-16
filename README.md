@@ -166,11 +166,9 @@ Depois rode as migrations e os seeders. Os seeders criam só os papéis/permiss�
 ```bash
 php artisan migrate --seed
 php artisan storage:link
-mkdir -p storage/app/public/publicacoes
-cp database/seeders/assets/default-publication.png storage/app/public/publicacoes/
 ```
 
-A imagem copiada é o banner padrão das publicações sem imagem própria.
+O banner padrão das publicações sem imagem própria já vem no repositório (`backend/public/images/publicacao-default.jpg` e `frontend/public/images/publicacao-default.jpg`); não há arquivo para copiar. Instalações antigas que copiaram `storage/app/public/publicacoes/default-publication.png` podem manter a cópia: publicações que ainda apontam para esse caminho passam a usar o banner padrão, e trocar ou excluir uma delas não apaga o arquivo compartilhado.
 
 Crie o primeiro administrador (o e-mail já fica verificado e a senha é pedida sem aparecer na tela):
 

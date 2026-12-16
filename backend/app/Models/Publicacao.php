@@ -13,6 +13,10 @@ class Publicacao extends Model
 {
     use HasFactory, HasUuids;
 
+    public const BANNER_PADRAO = 'images/publicacao-default.jpg';
+
+    public const BANNER_PADRAO_LEGADO = 'publicacoes/default-publication.png';
+
     protected $table = 'publicacoes';
 
     protected $fillable = [
@@ -53,9 +57,15 @@ class Publicacao extends Model
     protected function imagemUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->imagem_caminho
+            get: fn () => $this->temBannerProprio()
                 ? Storage::disk('public')->url($this->imagem_caminho)
-                : asset('images/publicacao-default.jpg'),
+                : asset(self::BANNER_PADRAO),
         );
+    }
+
+    public function temBannerProprio(): bool
+    {
+        return filled($this->imagem_caminho)
+            && $this->imagem_caminho !== self::BANNER_PADRAO_LEGADO;
     }
 }

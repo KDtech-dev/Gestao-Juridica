@@ -22,7 +22,7 @@ class PublicacaoFactory extends Factory
             'user_id'        => User::inRandomOrder()->value('id'),
             'titulo'         => $this->faker->sentence(6),
             'categoria_id'   => Categoria::inRandomOrder()->value('id'),
-            'imagem_caminho' => 'publicacoes/default-publication.png',
+            'imagem_caminho' => null,
 
             'autor'          => $this->faker->name(),
             'resumo'         => $this->faker->paragraph(2),

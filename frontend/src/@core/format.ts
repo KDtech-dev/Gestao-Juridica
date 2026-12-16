@@ -208,6 +208,17 @@
     return `/storage/${caminho}`;
   };
 
+  export const DEFAULT_PUBLICATION_BANNER = "/images/publicacao-default.jpg";
+
+  const LEGACY_PUBLICATION_BANNER_PATH = "publicacoes/default-publication.png";
+
+  export const publicationBannerPreview = (
+    caminho: string | null | undefined,
+  ): string | null =>
+    caminho === LEGACY_PUBLICATION_BANNER_PATH
+      ? DEFAULT_PUBLICATION_BANNER
+      : storageUrl(caminho);
+
   export function formatDateByLocale(
     date: string | Date,
     locale: string,

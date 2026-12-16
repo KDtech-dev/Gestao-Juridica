@@ -40,8 +40,8 @@ import {
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
+  publicationBannerPreview,
   slugifyPublicacao,
-  storageUrl,
 } from "@/@core/format";
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -130,7 +130,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
         reset({
           titulo: publicacao.titulo ?? "",
           categoria_id: String(publicacao.categoria_id ?? ""),
-          imagem_caminho: storageUrl(publicacao.imagem_caminho) ?? "", 
+          imagem_caminho: publicationBannerPreview(publicacao.imagem_caminho) ?? "",
           imagem: null,
           autor: publicacao.autor ?? "",
           resumo: publicacao.resumo ?? "",

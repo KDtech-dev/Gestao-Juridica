@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PublicacaoType } from "@/@core/types";
 import {
+  DEFAULT_PUBLICATION_BANNER,
   formatDateByLocale,
   slugifyPublicacao,
   stripHtml,
@@ -82,9 +83,7 @@ export function PublicacoesHeroSlider({
     activeSlide.id,
   );
 
-  const activeBanner =
-    activeSlide.imagem_url ??
-    "/storage/publicacoes/default-publication.png";
+  const activeBanner = activeSlide.imagem_url ?? DEFAULT_PUBLICATION_BANNER;
 
   const goToPrevious = () => {
     setActiveIndex(
