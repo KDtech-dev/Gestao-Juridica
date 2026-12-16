@@ -57,6 +57,21 @@ class Caso extends Model
             $limpo = $caso->numero_processo ? preg_replace('/\D/', '', $caso->numero_processo) : null;
             $caso->numero_processo_limpo = ($limpo && strlen($limpo) === 20) ? $limpo : null;
         });
+
+        static::saved(function (Caso $caso) {
+            if (! $caso->numero_processo_limpo) {
+                return;
+            }
+
+            if (! $caso->wasRecentlyCreated && ! $caso->wasChanged('numero_processo_limpo')) {
+                return;
+            }
+
+            ComunicacaoDjen::withTrashed()
+                ->whereNull('caso_id')
+                ->where('numero_processo', $caso->numero_processo_limpo)
+                ->update(['caso_id' => $caso->id]);
+        });
     }
 
     public function comunicacoesDjen(): HasMany

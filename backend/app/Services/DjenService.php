@@ -83,10 +83,14 @@ class DjenService
     {
         $dados = $this->mapear($item);
 
-        $dados['caso_id'] = $caso?->id
+        $casoId = $caso?->id
             ?? ($dados['numero_processo']
                 ? Caso::where('numero_processo_limpo', $dados['numero_processo'])->value('id')
                 : null);
+
+        if ($casoId) {
+            $dados['caso_id'] = $casoId;
+        }
 
 
         return ComunicacaoDjen::withTrashed()->updateOrCreate(
