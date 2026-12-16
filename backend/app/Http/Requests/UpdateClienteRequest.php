@@ -16,13 +16,19 @@ class UpdateClienteRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'cpf_cnpj' => $this->cpf_cnpj
-                ? preg_replace('/\D/', '', $this->cpf_cnpj)
-                : null,
+        $dados = [];
 
-            'data_nascimento' => $this->data_nascimento ?: null,
-        ]);
+        if ($this->has('cpf_cnpj')) {
+            $dados['cpf_cnpj'] = $this->cpf_cnpj
+                ? preg_replace('/\D/', '', $this->cpf_cnpj)
+                : null;
+        }
+
+        if ($this->has('data_nascimento')) {
+            $dados['data_nascimento'] = $this->data_nascimento ?: null;
+        }
+
+        $this->merge($dados);
     }
 
     public function rules(): array
