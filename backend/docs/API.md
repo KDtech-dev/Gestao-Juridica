@@ -52,7 +52,7 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 | `POST` | `/api/auth/definir-senha` | Aceita o convite: corpo `token`, `password` e `password_confirmation`. Define a senha e confirma o e-mail. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/confirmar-email` | Confirma o e-mail; corpo `token`. Na troca de e-mail, só então o novo endereço substitui o atual (`message: auth.invite.emailConfirmed`). Na conta criada com senha definida pelo administrador, libera o primeiro login (`message: auth.confirmEmail.accountConfirmed`; o link do e-mail traz `tipo=conta`). O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
-| `GET` | `/api/advogados` | Lista dados públicos de advogados com usuário ativo; filtro opcional `categoria`. |
+| `GET` | `/api/advogados` | Lista dados públicos de advogados com usuário ativo e e-mail confirmado (convite ou confirmação pendente ficam de fora); filtro opcional `categoria`. A página `/advogados/{slug}` usa esta lista e responde 404 para quem não aparece nela. |
 | `GET` | `/api/posts` | Lista publicações públicas. |
 | `GET` | `/api/posts/{post}` | Detalhe de publicação pública. |
 | `GET` | `/api/posts/{post}/anexos/{anexo}` | Visualiza anexo de publicação publicada. |

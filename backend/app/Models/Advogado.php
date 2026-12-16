@@ -33,6 +33,13 @@ protected $fillable = [
         return $query->whereHas('user', fn (Builder $user) => $user->whereNull('desativado_em'));
     }
 
+    public function scopeVisivelNoSite(Builder $query): Builder
+    {
+        return $query->whereHas('user', fn (Builder $user) => $user
+            ->whereNull('desativado_em')
+            ->whereNotNull('email_verified_at'));
+    }
+
   protected function casts(): array
 {
     return [
