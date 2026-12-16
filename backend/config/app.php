@@ -67,6 +67,8 @@ return [
 
     'email_dns_check' => (bool) env('EMAIL_DNS_CHECK', true),
 
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,::1'),
+
     'frontend_allowed_origins' => env(
         'FRONTEND_ALLOWED_ORIGINS',
         'http://localhost:3000,http://127.0.0.1:3000,https://*.devtunnels.ms'

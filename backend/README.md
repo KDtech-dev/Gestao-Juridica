@@ -105,6 +105,11 @@ O comando agendado `php artisan djen:sincronizar` cria uma execução por caso a
 
 O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Se a última página vier cheia, a execução fica `failed`, mostra o limite em `last_error` e preserva o checkpoint para que a sincronização não aparente sucesso parcial. Ajuste o limite conforme o volume esperado. `DB_QUEUE_RETRY_AFTER` deve ficar acima do timeout do worker.
 
+## Produção: origens e proxy
+
+- `FRONTEND_ALLOWED_ORIGINS`: lista, separada por vírgula, das origens do frontend que podem chamar a API (aceita curinga, como `https://*.dominio.com`). Os valores são lidos da configuração, então valem também com `php artisan config:cache`.
+- `TRUSTED_PROXIES`: endereços dos proxies reversos cujos cabeçalhos `X-Forwarded-*` são aceitos. O padrão `127.0.0.1,::1` serve para nginx ou Apache na mesma máquina. Se o proxy ou balanceador estiver em outra máquina, informe o IP ou a faixa dele (por exemplo `10.0.0.0/8`). Evite `*`: com ele, qualquer cliente pode forjar o próprio IP e escapar dos limites de tentativas de login e de redefinição de senha.
+
 ## Produção: fila e agendador
 
 Em produção, dois processos precisam ficar ativos além do PHP-FPM: o worker da fila e o cron do Laravel Scheduler.

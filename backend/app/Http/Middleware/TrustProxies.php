@@ -13,7 +13,7 @@ class TrustProxies
      */
     public function handle(Request $request, Closure $next)
     {
-        $trusted = env('TRUSTED_PROXIES', '*');
+        $trusted = trim((string) config('app.trusted_proxies', ''));
 
         // Determine header set constant compatibly across Symfony versions using Reflection
         $ref = new \ReflectionClass(SymfonyRequest::class);
@@ -38,13 +38,13 @@ class TrustProxies
             }
         }
 
-        if ($trusted === '*' || $trusted === '') {
+        if ($trusted === '*') {
             SymfonyRequest::setTrustedProxies([
                 '0.0.0.0/0',
                 '::/0',
             ], $trustedHeaderSet);
         } else {
-            $proxies = array_map('trim', explode(',', $trusted));
+            $proxies = array_values(array_filter(array_map('trim', explode(',', $trusted))));
             SymfonyRequest::setTrustedProxies($proxies, $trustedHeaderSet);
         }
 
