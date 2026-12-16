@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateCasoRequest extends FormRequest
 {
@@ -37,6 +39,30 @@ class UpdateCasoRequest extends FormRequest
             'anexos_remover'   => 'nullable|array',
             'anexos_remover.*' => 'string|uuid|exists:anexos,uuid',
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->hasAny(['data_abertura', 'data_encerramento'])) {
+                return;
+            }
+
+            $abertura = $this->has('data_abertura')
+                ? $this->input('data_abertura')
+                : $this->caso->data_abertura?->toDateString();
+            $encerramento = $this->has('data_encerramento')
+                ? $this->input('data_encerramento')
+                : $this->caso->data_encerramento?->toDateString();
+
+            if (! $abertura || ! $encerramento) {
+                return;
+            }
+
+            if (CarbonImmutable::parse($encerramento)->startOfDay()->lt(CarbonImmutable::parse($abertura)->startOfDay())) {
+                $validator->errors()->add('data_encerramento', 'validation.data_encerramento.after_or_equal');
+            }
+        });
     }
 
     public function messages(): array
