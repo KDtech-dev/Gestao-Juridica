@@ -46,6 +46,10 @@ class CasoService
                 fn($q) => $q->where('advogado_id', $filters['advogado_id'])
             )
             ->when(
+                ! empty($filters['abertos']),
+                fn($q) => $q->whereIn('status', Caso::STATUS_EM_ABERTO)
+            )
+            ->when(
                 isset($filters['cliente_id']),
                 fn($q) => $q->whereHas(
                     'clientes',

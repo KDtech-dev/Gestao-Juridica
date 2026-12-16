@@ -25,7 +25,7 @@ import { Icon } from "@/components/AppIcon";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useNotifications } from "@/context/NotificationsContext";
 import { NewCompromissoModal } from "@/components/modals/NewCompromissoModal";
 import { EditCompromissoModal } from "@/components/modals/EditCompromissoModal";
@@ -49,6 +49,7 @@ import { getApiErrorMessage } from "@/configs/ApiError";
 import { BaseModal } from "@/components/modals/BaseModal";
 import { useAuthContext } from "@/context/AuthContext";
 import ConfirmDialog from "@/components/users/ConfirmDialog";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   compromissoDate,
@@ -59,7 +60,8 @@ import {
   tipoLabel,
 } from "@/utils/compromisso";
 
-type AgendaPeriod = "today" | "week" | "month";
+type AgendaPeriod = "today" | "week" | "month" | "upcoming";
+const AGENDA_PERIODS: AgendaPeriod[] = ["today", "week", "month", "upcoming"];
 type StatusFilter = CompromissoStatus | "todos";
 type TipoFilter = CompromissoTipo | "todos";
 type BulkDeleteTarget = "selected" | "all" | null;
@@ -67,6 +69,8 @@ type BulkDeleteTarget = "selected" | "all" | null;
 export default function CompromissoListView() {
   const { t, language } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const responsavelId = searchParams.get("responsavel");
   const { isAuthenticated, loading: authLoading, hasPermission } = useAuthContext();
   const canCreate = hasPermission("compromissos.criar");
   const canEdit = hasPermission("compromissos.editar");
@@ -74,12 +78,18 @@ export default function CompromissoListView() {
   const { addNotification } = useNotifications();
 
   const [visao, setVisao] = useState<CompromissoVisao>("publica");
-  const [agendaPeriod, setAgendaPeriod] = useState<AgendaPeriod>("today");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("todos");
+  const [agendaPeriod, setAgendaPeriod] = useState<AgendaPeriod>(() => {
+    const periodo = searchParams.get("periodo");
+    return AGENDA_PERIODS.find((value) => value === periodo) ?? "today";
+  });
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(() => {
+    const status = searchParams.get("status");
+    return COMPROMISSO_STATUS.find((value) => value === status) ?? "todos";
+  });
   const [tipoFilter, setTipoFilter] = useState<TipoFilter>("todos");
 
   const [compromissos, setCompromissos] = useState<Compromisso[]>([]);
-  const requestKey = `${visao}|${agendaPeriod}`;
+  const requestKey = `${visao}|${agendaPeriod}|${responsavelId ?? ""}`;
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
   const loading = settledKey !== requestKey || reloading;
@@ -105,7 +115,7 @@ export default function CompromissoListView() {
   const fetchCompromissos = useCallback(() => {
     const request = ++latestRequest.current;
 
-    return listCompromissos(visao, { periodo: agendaPeriod })
+    return listCompromissos(visao, { periodo: agendaPeriod, responsavelId })
       .then((data) => {
         if (request !== latestRequest.current) return;
         setCompromissos(data);
@@ -119,7 +129,7 @@ export default function CompromissoListView() {
         setSettledKey(requestKey);
         setReloading(false);
       });
-  }, [agendaPeriod, requestKey, visao]);
+  }, [agendaPeriod, requestKey, responsavelId, visao]);
 
   const loadCompromissos = useCallback(() => {
     if (authLoading || !isAuthenticated) return Promise.resolve();
@@ -144,6 +154,13 @@ export default function CompromissoListView() {
           (a, b) => compromissoDate(a).getTime() - compromissoDate(b).getTime(),
         ),
     [compromissos],
+  );
+
+  const responsavelNome = useMemo(
+    () =>
+      compromissos.find((event) => String(event.criador.id) === responsavelId)
+        ?.criador.nome ?? null,
+    [compromissos, responsavelId],
   );
 
   const filteredCompromissos = useMemo(() => {
@@ -456,9 +473,28 @@ export default function CompromissoListView() {
                 <ToggleButton value="month">
                   {t("agenda.periods.month")}
                 </ToggleButton>
+                <ToggleButton value="upcoming">
+                  {t("agenda.periods.upcoming")}
+                </ToggleButton>
               </ToggleButtonGroup>
 
               <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">
+                {responsavelId && (
+                  <Tooltip title={t("agenda.list.filters.clear")}>
+                    <Chip
+                      label={
+                        responsavelNome
+                          ? `${t("agenda.list.filters.responsible")}: ${responsavelNome}`
+                          : t("agenda.list.filters.responsible")
+                      }
+                      onDelete={() => {
+                        resetPagination();
+                        router.replace("/compromissos");
+                      }}
+                      sx={{ fontWeight: 600 }}
+                    />
+                  </Tooltip>
+                )}
                 <FormControl size="small" sx={{ minWidth: 140 }}>
                   <Select
                     value={statusFilter}
@@ -685,6 +721,19 @@ export default function CompromissoListView() {
                           {tipoLabel(event.tipo, t)}
                           {event.descricao ? ` · ${event.descricao}` : ""}
                         </Typography>
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          gap={0.6}
+                          mt={0.4}
+                          color="text.secondary"
+                        >
+                          <Icon icon="mdi:account-outline" width={15} />
+                          <Typography fontSize="0.8rem">
+                            {event.criador.nome || t("agenda.creatorUnknown")}
+                          </Typography>
+                          {event.criador.desativado && <DeactivatedChip />}
+                        </Stack>
                       </Box>
 
                       <Stack
@@ -835,6 +884,7 @@ export default function CompromissoListView() {
                 <Typography fontSize="0.9rem">
                   {viewEvent.criador.nome || t("agenda.creatorUnknown")}
                 </Typography>
+                {viewEvent.criador.desativado && <DeactivatedChip />}
               </Stack>
               <Stack direction="row" gap={1} alignItems="center">
                 <Icon icon="mdi:flag-outline" width={18} />

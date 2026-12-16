@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\StatusCompromisso;
 use App\Http\Controllers\Controller;
 use App\Models\Compromisso;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Http\Requests\StoreCompromissoRequest;
 use App\Http\Requests\UpdateCompromissoRequest;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CompromissoController extends Controller
@@ -25,28 +27,39 @@ class CompromissoController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $filtros = $request->validate([
+            'responsavel_id' => ['sometimes', 'nullable', 'uuid'],
+            'status' => ['sometimes', 'nullable', Rule::enum(StatusCompromisso::class)],
+        ]);
         $somenteDoUsuario = $request->query('visao') === 'pessoal';
         $periodo = $request->query('periodo');
-        $periodo = in_array($periodo, ['today', 'week', 'month'], true)
+        $periodo = in_array($periodo, ['today', 'week', 'month', 'upcoming'], true)
             ? $periodo
             : null;
 
         return response()->json([
             'success' => true,
             'data' => CompromissoResource::collection(
-                $this->service->listar($somenteDoUsuario, $periodo)
+                $this->service->listar($somenteDoUsuario, $periodo, $filtros)
             ),
         ]);
     }
 
-    public function responsaveis(): JsonResponse
+    public function responsaveis(Request $request): JsonResponse
     {
+        $incluir = $request->validate([
+            'incluir' => ['sometimes', 'nullable', 'uuid'],
+        ])['incluir'] ?? null;
+
         return response()->json([
             'success' => true,
             'data' => User::query()
+                ->where(fn ($query) => $query->whereNull('desativado_em')->when($incluir, fn ($query) => $query->orWhere('id', $incluir)))
                 ->orderBy('name')
-                ->get(['id', 'name'])
-                ->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name])
+                ->get(['id', 'name', 'desativado_em'])
+                ->map(fn (User $user) => $user->estaDesativado()
+                    ? ['id' => $user->id, 'name' => $user->name, 'desativado' => true]
+                    : ['id' => $user->id, 'name' => $user->name])
                 ->values(),
         ]);
     }

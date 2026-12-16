@@ -29,7 +29,8 @@
         "description": "Sign in again to continue using the system.",
         "login": "Sign in again"
       }
-    }
+    },
+    "deactivated": "Deactivated"
   },
   "branding": {
     "appName": "Central Jurídico",
@@ -156,6 +157,9 @@
         "linking": "Linking...",
         "linkSuccess": "Communication linked to the case.",
         "linkError": "Could not link the communication to the case."
+      },
+      "errors": {
+        "lawyerInactive": "This lawyer's user is deactivated."
       }
     },
     "whatsapp": {
@@ -275,7 +279,9 @@
         "permissions_updated": "Permissions updated",
         "permission_granted": "Permission granted",
         "permission_revoked": "Permission revoked",
-        "email_confirmed": "Email confirmed"
+        "email_confirmed": "Email confirmed",
+        "user_deactivated": "User deactivated",
+        "user_reactivated": "User reactivated"
       },
       "errors": {
         "load": "Could not load activity records."
@@ -522,7 +528,8 @@
         "status": "Status",
         "area": "Area",
         "openingDate": "Opening Date",
-        "actions": "Actions"
+        "actions": "Actions",
+        "responsible": "Lawyer"
       },
       "empty": {
         "title": "No cases found",
@@ -648,6 +655,11 @@
           "markReadError": "Could not mark this communication as read."
         },
         "downloadError": "Unable to download the attachment."
+      },
+      "filters": {
+        "responsible": "Lawyer",
+        "openOnly": "Open",
+        "clear": "Clear filters"
       }
     },
     "users": {
@@ -829,7 +841,8 @@
         "delete": "Error removing user.",
         "lastAdmin": "This user is the only administrator of the system and cannot be removed.",
         "selfDeletion": "You cannot delete your own account.",
-        "selfRoleChange": "You cannot change your own role."
+        "selfRoleChange": "You cannot change your own role.",
+        "hasData": "This user has linked records (appointments, cases, publications or history) and cannot be deleted. Deactivate them to block access."
       },
       "invite": {
         "pending": "Invitation pending",
@@ -845,6 +858,40 @@
         "confirmationPending": "Email confirmation pending",
         "resendConfirmation": "Resend confirmation",
         "confirmationResent": "Confirmation email resent."
+      },
+      "deactivation": {
+        "showInactive": "Show deactivated",
+        "actions": {
+          "deactivate": "Deactivate",
+          "reactivate": "Reactivate"
+        },
+        "dialog": {
+          "title": "Deactivate {name}?",
+          "description": "This person will no longer be able to sign in, open sessions will be ended and pending links (invitation, e-mail confirmation and password reset) will stop working. If they are a lawyer, their OAB leaves the DJEN sync and the public website. History and records keep their name.",
+          "responsibilities": "Pending responsibilities",
+          "loading": "Loading responsibilities...",
+          "appointments": "Pending appointments from today on: {count}",
+          "cases": "Open cases: {count}",
+          "viewList": "View list",
+          "notReassigned": "Nothing is reassigned automatically. If needed, reassign from the lists.",
+          "loadError": "Could not load the responsibilities.",
+          "confirm": "Deactivate"
+        },
+        "reactivateDialog": {
+          "title": "Reactivate {name}?",
+          "description": "This person will be able to sign in again with their current password. Links sent before the deactivation remain invalid; resend the invitation or confirmation if needed.",
+          "confirm": "Reactivate"
+        },
+        "toast": {
+          "deactivated": "User deactivated.",
+          "reactivated": "User reactivated."
+        },
+        "errors": {
+          "self": "You cannot deactivate your own account.",
+          "inactive": "This user is deactivated. Reactivate them before continuing.",
+          "deactivate": "Error deactivating user.",
+          "reactivate": "Error reactivating user."
+        }
       }
     },
     "newUser": {
@@ -1286,7 +1333,8 @@
     "periods": {
       "today": "Today",
       "week": "Week",
-      "month": "Month"
+      "month": "Month",
+      "upcoming": "Upcoming"
     },
     "summary": {
       "todayTitle": "Today's Calendar",
@@ -1311,7 +1359,9 @@
       "subtitle": "Complete list of all appointments",
       "filters": {
         "allTypes": "All types",
-        "allStatus": "All statuses"
+        "allStatus": "All statuses",
+        "responsible": "Person in charge",
+        "clear": "Clear filter"
       },
       "actions": {
         "markCompleted": "Mark as completed",
@@ -1686,6 +1736,12 @@
     },
     "modo_senha": {
       "in": "Choose how the person will receive access."
+    },
+    "user_id": {
+      "inactive": "The selected person in charge is deactivated."
+    },
+    "advogado_id": {
+      "inactive": "The selected lawyer is deactivated."
     }
   }
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { resendUserInvite } from "@/api/ApiUsers";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import type { UserType } from "@/@core/types";
 import { toast } from "@/utils/toast";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
@@ -23,6 +24,7 @@ export default function InviteStatus({ user, canResend }: InviteStatusProps) {
   const pendingInvite = user.convite_pendente ?? !user.email_verified_at;
   const pendingConfirmation = pendingInvite && !!user.confirmacao_pendente;
   const pendingEmail = user.email_pendente ?? null;
+  const deactivated = !!user.desativado_em;
 
   const handleResend = async () => {
     setSending(true);
@@ -45,7 +47,8 @@ export default function InviteStatus({ user, canResend }: InviteStatusProps) {
             color={pendingInvite ? "warning" : "success"}
             label={pendingConfirmation ? t("confirmationPending") : pendingInvite ? t("pending") : t("verified")}
           />
-          {canResend && (pendingInvite || pendingEmail) && (
+          {deactivated && <DeactivatedChip />}
+          {canResend && !deactivated && (pendingInvite || pendingEmail) && (
             <Button size="small" variant="outlined" onClick={handleResend} disabled={sending}>
               {sending ? t("sending") : pendingConfirmation ? t("resendConfirmation") : pendingInvite ? t("resendInvite") : t("resendEmailChange")}
             </Button>

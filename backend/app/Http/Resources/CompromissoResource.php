@@ -24,6 +24,7 @@ class CompromissoResource extends JsonResource
                 'id' => $this->criador?->id,
                 'nome' => $this->criador?->name,
                 'cor_perfil' => $this->criador?->cor_perfil,
+                'desativado' => (bool) $this->criador?->estaDesativado(),
             ],
 
             'can' => [

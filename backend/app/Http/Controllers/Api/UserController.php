@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Enums\PermissionEnum;
 use App\Exceptions\InvalidCurrentPasswordException;
 use App\Exceptions\LastAdminException;
+use App\Exceptions\SelfDeactivationException;
 use App\Exceptions\SelfDeletionException;
 use App\Exceptions\SelfRoleChangeException;
+use App\Exceptions\UserDeactivatedException;
+use App\Exceptions\UserHasDataException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ResetUserPasswordRequest;
 use App\Http\Requests\StoreUserRequest;
@@ -38,6 +41,7 @@ class UserController extends Controller
         $filters = $request->validate([
             'search' => ['sometimes', 'nullable', 'string', 'max:255'],
             'role' => ['sometimes', 'nullable', 'in:admin,advogado,funcionario'],
+            'desativados' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
@@ -148,7 +152,42 @@ class UserController extends Controller
             return response()->json([
                 'error_code' => 'last_admin',
             ], 422);
+        } catch (UserHasDataException $e) {
+            return response()->json([
+                'error_code' => 'user_has_data',
+                'message' => $e->getMessage(),
+            ], 422);
         }
+    }
+
+    public function desativar(User $user): JsonResponse
+    {
+        try {
+            $user = $this->userService->desativar($user);
+        } catch (SelfDeactivationException $e) {
+            return response()->json([
+                'error_code' => 'self_deactivation',
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return (new UserResource($user))
+            ->additional(['message' => 'internal.users.deactivation.toast.deactivated'])
+            ->response();
+    }
+
+    public function reativar(User $user): JsonResponse
+    {
+        return (new UserResource($this->userService->reativar($user)))
+            ->additional(['message' => 'internal.users.deactivation.toast.reactivated'])
+            ->response();
+    }
+
+    public function responsabilidades(User $user): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->userService->responsabilidades($user),
+        ]);
     }
 
     public function resetPassword(ResetUserPasswordRequest $request, User $user): JsonResponse
@@ -172,6 +211,11 @@ class UserController extends Controller
             ]);
         } catch (InvalidCurrentPasswordException $e) {
             return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (UserDeactivatedException $e) {
+            return response()->json([
+                'error_code' => 'user_deactivated',
                 'message' => $e->getMessage(),
             ], 422);
         }

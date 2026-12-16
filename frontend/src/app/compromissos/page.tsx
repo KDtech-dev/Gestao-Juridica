@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import CompromissoListView from "@/views/Compromissos";
 
 export default function CompromissosPage() {
-  return <CompromissoListView />;
+  return (
+    <Suspense fallback={null}>
+      <CompromissoListView />
+    </Suspense>
+  );
 }

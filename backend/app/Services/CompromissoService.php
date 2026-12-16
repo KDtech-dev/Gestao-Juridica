@@ -12,7 +12,8 @@ class CompromissoService
 {
     public function listar(
         bool $somenteDoUsuario = false,
-        ?string $periodo = null
+        ?string $periodo = null,
+        array $filtros = [],
     ) {
         $hoje = CarbonImmutable::today();
         $query = Compromisso::query()
@@ -22,6 +23,14 @@ class CompromissoService
 
         if ($somenteDoUsuario) {
             $query->where('user_id', Auth::id());
+        }
+
+        if (! empty($filtros['responsavel_id'])) {
+            $query->where('user_id', $filtros['responsavel_id']);
+        }
+
+        if (! empty($filtros['status'])) {
+            $query->where('status', $filtros['status']);
         }
 
         if ($periodo) {
@@ -59,6 +68,12 @@ class CompromissoService
                 $hoje->toDateString(),
                 $hoje->endOfMonth()->toDateString(),
             ]);
+
+            return;
+        }
+
+        if ($periodo === 'upcoming') {
+            $query->whereDate('data', '>=', $hoje->toDateString());
         }
     }
 

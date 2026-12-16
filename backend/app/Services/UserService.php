@@ -4,11 +4,18 @@ namespace App\Services;
 
 use App\Exceptions\InvalidCurrentPasswordException;
 use App\Exceptions\LastAdminException;
+use App\Exceptions\SelfDeactivationException;
 use App\Exceptions\SelfDeletionException;
 use App\Exceptions\SelfRoleChangeException;
+use App\Exceptions\UserDeactivatedException;
+use App\Exceptions\UserHasDataException;
+use App\Models\ActivityLog;
 use App\Models\Advogado;
+use App\Models\Caso;
+use App\Models\DjenSyncRun;
 use App\Models\Endereco;
 use App\Models\Funcionario;
+use App\Models\Publicacao;
 use App\Models\User;
 use App\Support\Locales;
 use Illuminate\Http\UploadedFile;
@@ -291,6 +298,7 @@ class UserService
 
         return User::query()
             ->when($excluirUsuarioId, fn ($query) => $query->whereKeyNot($excluirUsuarioId))
+            ->when(empty($filters['desativados']), fn ($query) => $query->ativos())
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search, $cpfSearch) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
@@ -345,6 +353,10 @@ class UserService
             }
         }
 
+        if ($this->possuiDadosVinculados($user)) {
+            throw new UserHasDataException;
+        }
+
         DB::transaction(function () use ($user) {
             $perfil = $user->funcionario ?? $user->advogado;
 
@@ -356,8 +368,67 @@ class UserService
         });
     }
 
+    public function desativar(User $user): User
+    {
+        if ($user->id === Auth::id()) {
+            throw new SelfDeactivationException;
+        }
+
+        if ($user->estaDesativado()) {
+            return $this->carregarRelacoes($user);
+        }
+
+        return DB::transaction(function () use ($user) {
+            $user->forceFill(['desativado_em' => now()])->save();
+            $user->tokens()->delete();
+            $this->emailVerification->invalidarLinks($user);
+            $this->activityLogger->record('user_deactivated', 'users', $user);
+
+            return $this->carregarRelacoes($user->fresh());
+        });
+    }
+
+    public function reativar(User $user): User
+    {
+        if (! $user->estaDesativado()) {
+            return $this->carregarRelacoes($user);
+        }
+
+        $user->forceFill(['desativado_em' => null])->save();
+        $this->activityLogger->record('user_reactivated', 'users', $user);
+
+        return $this->carregarRelacoes($user->fresh());
+    }
+
+    public function responsabilidades(User $user): array
+    {
+        return [
+            'compromissos_futuros' => $user->compromissos()
+                ->where('status', 'PENDENTE')
+                ->whereDate('data', '>=', today()->toDateString())
+                ->count(),
+            'casos_abertos' => Caso::query()
+                ->where('advogado_id', $user->id)
+                ->whereIn('status', Caso::STATUS_EM_ABERTO)
+                ->count(),
+        ];
+    }
+
+    private function possuiDadosVinculados(User $user): bool
+    {
+        return $user->compromissos()->exists()
+            || Publicacao::query()->where('user_id', $user->id)->exists()
+            || Caso::withTrashed()->where('advogado_id', $user->id)->exists()
+            || ActivityLog::query()->where('actor_id', $user->id)->exists()
+            || DjenSyncRun::query()->where('initiated_by', $user->id)->exists();
+    }
+
     public function resetarSenhaComoAdmin(User $admin, User $alvo, string $senhaAdmin, string $novaSenha): ?bool
     {
+        if ($alvo->estaDesativado()) {
+            throw new UserDeactivatedException;
+        }
+
         if (! Hash::check($senhaAdmin, $admin->password)) {
             throw new InvalidCurrentPasswordException('internal.users.resetPasswordModal.errors.adminPassword');
         }

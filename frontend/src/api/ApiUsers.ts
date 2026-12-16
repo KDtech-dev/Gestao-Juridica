@@ -49,6 +49,12 @@ export type GetUsersParams = {
   per_page?: number;
   search?: string;
   role?: RoleType;
+  desativados?: 1;
+};
+
+export type UserResponsabilidades = {
+  compromissos_futuros: number;
+  casos_abertos: number;
 };
 
 type RoleType = "admin" | "advogado" | "funcionario";
@@ -91,6 +97,23 @@ const deleteUser = async (id: string): Promise<void> => {
   await getAxios().delete(`/users/${id}`);
 };
 
+const deactivateUser = async (id: string): Promise<ResponseType<UserType>> => {
+  const response = await getAxios().post(`/users/${id}/desativar`);
+  return response.data;
+};
+
+const reactivateUser = async (id: string): Promise<ResponseType<UserType>> => {
+  const response = await getAxios().post(`/users/${id}/reativar`);
+  return response.data;
+};
+
+const getUserResponsabilidades = async (id: string): Promise<UserResponsabilidades> => {
+  const response = await getAxios().get<{ data: UserResponsabilidades }>(
+    `/users/${id}/responsabilidades`,
+  );
+  return response.data.data;
+};
+
 const postFotoPerfil = async (
   id: string,
   foto: File,
@@ -129,6 +152,9 @@ export {
   postUser,
   updateUser,
   deleteUser,
+  deactivateUser,
+  reactivateUser,
+  getUserResponsabilidades,
   postFotoPerfil,
   deleteFotoPerfil,
   resetUserPassword,

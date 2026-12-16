@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -31,7 +32,7 @@ class UpdateCasoRequest extends FormRequest
             'status'            => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura'     => 'sometimes|required|date',
             'data_encerramento' => 'nullable|date|after_or_equal:data_abertura',
-            'advogado_id'       => 'nullable|uuid|exists:users,id',
+            'advogado_id'       => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo($this->caso?->advogado_id)],
             'categorias'        => 'nullable|array',
             'categorias.*'      => 'integer|exists:categorias,id',
             'anexos'            => 'nullable|array',

@@ -17,7 +17,7 @@ class AdvogadoPublicoController extends Controller
     public function index(Request $request)
     {
         $query = Advogado::with(['user', 'categorias'])
-            ->whereHas('user');
+            ->comUsuario();
 
         if ($request->filled('categoria')) {
             $query->whereHas('categorias', function ($q) use ($request) {

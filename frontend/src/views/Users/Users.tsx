@@ -8,12 +8,15 @@ import {
   Button,
   Chip,
   Container,
+  FormControlLabel,
   IconButton,
   InputAdornment,
   MenuItem,
   Paper,
   Stack,
+  Switch,
   TextField,
+  Tooltip,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -23,13 +26,21 @@ import { SidebarDashboard } from "@/components/Sidebar";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { getUsers, deleteUser } from "@/api/ApiUsers";
+import {
+  getUsers,
+  deleteUser,
+  deactivateUser,
+  reactivateUser,
+} from "@/api/ApiUsers";
 import { formatToastErrorMessage, toast } from "@/utils/toast";
 import { UserType, RoleType } from "@/@core/types";
 import { DataGrid, GridColDef, GridPaginationModel } from "@mui/x-data-grid";
 import ConfirmDialog from "@/components/users/ConfirmDialog";
 import usePermission from "@/@core/hooks/custom/usePermission";
 import AdminResetPasswordModal from "@/components/modals/AdminResetPasswordModal";
+import DeactivateUserDialog from "@/components/users/DeactivateUserDialog";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
+import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 
 const ROLE_COLOR: Record<RoleType, "error" | "primary" | "default"> = {
   admin: "error",
@@ -66,6 +77,11 @@ export default function UsersView() {
   });
   const [total, setTotal] = useState(0);
   const [deleting, setDeleting] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
+  const [deactivateTarget, setDeactivateTarget] = useState<UserType | null>(null);
+  const [reactivateTarget, setReactivateTarget] = useState<UserType | null>(null);
+  const [statusChanging, setStatusChanging] = useState(false);
+  const translateError = useApiErrorTranslator();
 
   const loadUsers = useCallback(
     async (page = 1, perPage = 10) => {
@@ -76,6 +92,7 @@ export default function UsersView() {
           per_page: perPage,
           search: search.trim() || undefined,
           role: roleFilter === "all" ? undefined : roleFilter,
+          desativados: showInactive ? 1 : undefined,
         });
         setUsers(response.data);
         setTotal(response.meta.total);
@@ -85,7 +102,7 @@ export default function UsersView() {
         setLoading(false);
       }
     },
-    [roleFilter, search, t],
+    [roleFilter, search, showInactive, t],
   );
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -95,6 +112,53 @@ export default function UsersView() {
     return () => window.clearTimeout(timeout);
   }, [paginationModel, loadUsers]);
 
+  const reloadAfterRowLeaves = () => {
+    if (users.length === 1 && paginationModel.page > 0) {
+      setPaginationModel((current) => ({
+        ...current,
+        page: current.page - 1,
+      }));
+    } else {
+      loadUsers(paginationModel.page + 1, paginationModel.pageSize);
+    }
+  };
+
+  const handleDeactivate = async () => {
+    if (!canEdit || !deactivateTarget) return;
+
+    setStatusChanging(true);
+    try {
+      await deactivateUser(deactivateTarget.id);
+      toast.success(t("deactivation.toast.deactivated"));
+      setDeactivateTarget(null);
+      if (showInactive) {
+        loadUsers(paginationModel.page + 1, paginationModel.pageSize);
+      } else {
+        reloadAfterRowLeaves();
+      }
+    } catch (err: unknown) {
+      toast.error(translateError(err) || t("deactivation.errors.deactivate"));
+    } finally {
+      setStatusChanging(false);
+    }
+  };
+
+  const handleReactivate = async () => {
+    if (!canEdit || !reactivateTarget) return;
+
+    setStatusChanging(true);
+    try {
+      await reactivateUser(reactivateTarget.id);
+      toast.success(t("deactivation.toast.reactivated"));
+      setReactivateTarget(null);
+      loadUsers(paginationModel.page + 1, paginationModel.pageSize);
+    } catch (err: unknown) {
+      toast.error(translateError(err) || t("deactivation.errors.reactivate"));
+    } finally {
+      setStatusChanging(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!canDelete || !deleteTarget) return;
 
@@ -102,14 +166,7 @@ export default function UsersView() {
     try {
       await deleteUser(deleteTarget.id);
       toast.success(t("toast.deleted"));
-      if (users.length === 1 && paginationModel.page > 0) {
-        setPaginationModel((current) => ({
-          ...current,
-          page: current.page - 1,
-        }));
-      } else {
-        loadUsers(paginationModel.page + 1, paginationModel.pageSize);
-      }
+      reloadAfterRowLeaves();
       setDeleteTarget(null);
     } catch (err: unknown) {
       const errorCode = isAxiosError<{ error_code?: string }>(err)
@@ -121,6 +178,9 @@ export default function UsersView() {
         setDeleteTarget(null);
       } else if (errorCode === "self_deletion") {
         toast.error(t("errors.selfDeletion"));
+        setDeleteTarget(null);
+      } else if (errorCode === "user_has_data") {
+        toast.error(t("errors.hasData"));
         setDeleteTarget(null);
       } else {
         toast.error(formatToastErrorMessage(err, t("errors.delete")));
@@ -170,7 +230,10 @@ export default function UsersView() {
       flex: 1,
       minWidth: 220,
       renderCell: ({ row }) => (
-        <Typography fontWeight={700}>{row.name}</Typography>
+        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+          <Typography fontWeight={700}>{row.name}</Typography>
+          {row.desativado_em && <DeactivatedChip />}
+        </Stack>
       ),
     },
     {
@@ -239,7 +302,7 @@ export default function UsersView() {
     {
       field: "actions",
       headerName: t("table.actions"),
-      width: 160,
+      width: 200,
       sortable: false,
       filterable: false,
       headerAlign: "center",
@@ -265,7 +328,7 @@ export default function UsersView() {
           >
             <Icon icon="mdi:pencil-outline" width={20} />
           </IconButton>}
-          {canEdit && <IconButton
+          {canEdit && !row.desativado_em && <IconButton
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -274,6 +337,41 @@ export default function UsersView() {
           >
             <Icon icon="mdi:key-outline" width={20} />
           </IconButton>}
+          {canEdit && (
+            <Tooltip
+              title={t(
+                row.desativado_em
+                  ? "deactivation.actions.reactivate"
+                  : "deactivation.actions.deactivate",
+              )}
+            >
+              <IconButton
+                size="small"
+                aria-label={t(
+                  row.desativado_em
+                    ? "deactivation.actions.reactivate"
+                    : "deactivation.actions.deactivate",
+                )}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (row.desativado_em) {
+                    setReactivateTarget(row);
+                  } else {
+                    setDeactivateTarget(row);
+                  }
+                }}
+              >
+                <Icon
+                  icon={
+                    row.desativado_em
+                      ? "mdi:account-check-outline"
+                      : "mdi:account-off-outline"
+                  }
+                  width={20}
+                />
+              </IconButton>
+            </Tooltip>
+          )}
           {canDelete && <IconButton
             size="small"
             onClick={(e) => {
@@ -427,6 +525,20 @@ export default function UsersView() {
                     {t("roles.funcionario")}
                   </MenuItem>
                 </TextField>
+
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={showInactive}
+                      onChange={(e) => {
+                        setShowInactive(e.target.checked);
+                        setPaginationModel((current) => ({ ...current, page: 0 }));
+                      }}
+                    />
+                  }
+                  label={t("deactivation.showInactive")}
+                  sx={{ ml: { xs: 0, sm: 0.5 } }}
+                />
               </Stack>
 
               <Chip
@@ -445,6 +557,9 @@ export default function UsersView() {
               columns={columns}
               loading={loading}
               getRowId={(row) => row.id}
+              getRowClassName={({ row }) =>
+                row.desativado_em ? "row-inactive" : ""
+              }
               autoHeight
               getRowHeight={() => "auto"}
               paginationModel={paginationModel}
@@ -478,6 +593,10 @@ export default function UsersView() {
                   borderColor: theme.palette.divider,
                   alignItems: "center",
                   py: 1,
+                },
+
+                "& .row-inactive .MuiDataGrid-cell:not([data-field='actions'])": {
+                  opacity: 0.55,
                 },
               }}
               slots={{
@@ -522,6 +641,39 @@ export default function UsersView() {
         open={canEdit && Boolean(resetPasswordTarget)}
         targetUser={resetPasswordTarget}
         onClose={() => setResetPasswordTarget(null)}
+      />
+      {canEdit && deactivateTarget && (
+        <DeactivateUserDialog
+          key={deactivateTarget.id}
+          user={deactivateTarget}
+          loading={statusChanging}
+          onConfirm={handleDeactivate}
+          onClose={() => {
+            if (statusChanging) return;
+            setDeactivateTarget(null);
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={canEdit && Boolean(reactivateTarget)}
+        title={
+          reactivateTarget
+            ? t("deactivation.reactivateDialog.title", {
+                name: reactivateTarget.name,
+              })
+            : ""
+        }
+        description={t("deactivation.reactivateDialog.description")}
+        confirmText={t("deactivation.reactivateDialog.confirm")}
+        cancelText={tCommon("cancel")}
+        confirmIcon="mdi:account-check-outline"
+        confirmColor="primary"
+        loading={statusChanging}
+        onConfirm={handleReactivate}
+        onClose={() => {
+          if (statusChanging) return;
+          setReactivateTarget(null);
+        }}
       />
       <ConfirmDialog
         open={canDelete && Boolean(deleteTarget)}

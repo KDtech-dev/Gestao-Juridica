@@ -14,6 +14,7 @@ export type GetCasosParams = {
   categoria_id?: string;
   advogado_id?: string;
   cliente_id?: string;
+  abertos?: 1;
 };
 
 const MAX_PER_PAGE = 100;

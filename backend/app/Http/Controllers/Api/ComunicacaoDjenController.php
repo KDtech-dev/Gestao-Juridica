@@ -123,6 +123,13 @@ class ComunicacaoDjenController extends Controller
     {
         abort_unless($advogado->user()->exists(), 404);
 
+        if ($advogado->user->estaDesativado()) {
+            return Response::error()
+                ->message('internal.djen.errors.lawyerInactive')
+                ->status(422)
+                ->send();
+        }
+
         try {
             [$run, $created] = $this->syncCoordinator->enqueue($advogado, $request->user());
 

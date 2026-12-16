@@ -11,6 +11,7 @@ import {
   Paper,
   Stack,
   TextField,
+  Tooltip,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -20,13 +21,14 @@ import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/utils/toast";
 import { CasoType, StatusCaso } from "@/@core/types";
 import { deleteCaso, getCasos } from "@/api/apiCasos";
 import { formatNumeroProcesso } from "@/@core/format";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import ConfirmDialog from "@/components/users/ConfirmDialog";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import usePermission from "@/@core/hooks/custom/usePermission";
 
 const STATUS_COLOR: Record<
@@ -48,6 +50,9 @@ export default function CasosView() {
   const tCommon = useTranslations("common");
   const theme = useTheme();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const advogadoFiltro = searchParams.get("advogado") || undefined;
+  const somenteAbertos = searchParams.get("abertos") === "1";
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const [casos, setCasos] = useState<CasoType[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<CasoType | null>(null);
@@ -69,6 +74,8 @@ export default function CasosView() {
           page,
           per_page: perPage,
           search: search.trim() || undefined,
+          advogado_id: advogadoFiltro,
+          abertos: somenteAbertos ? 1 : undefined,
         });
         setCasos(response.data);
         setTotal(response.meta.total);
@@ -78,7 +85,7 @@ export default function CasosView() {
         setLoading(false);
       }
     },
-    [search, t],
+    [advogadoFiltro, search, somenteAbertos, t],
   );
 
   useEffect(() => {
@@ -170,6 +177,21 @@ export default function CasosView() {
           </Typography>
         );
       },
+    },
+    {
+      flex: 0.6,
+      minWidth: 170,
+      field: "advogado",
+      headerName: t("table.responsible"),
+      sortable: false,
+      renderCell: ({ row }) => (
+        <Stack direction="row" alignItems="center" gap={0.8} flexWrap="wrap">
+          <Typography variant="body2" color="text.secondary">
+            {row.advogado?.name || "-"}
+          </Typography>
+          {row.advogado?.desativado && <DeactivatedChip />}
+        </Stack>
+      ),
     },
     {
       flex: 0.5,
@@ -334,16 +356,40 @@ export default function CasosView() {
                   ),
                 }}
               />
-              <Chip
-                label={t("registeredCount", { count: total })}
-                size="small"
-                variant="outlined"
-                sx={{
-                  borderRadius: "12px",
-                  height: 32,
-                  "& .MuiChip-label": { px: 1.5 },
-                }}
-              />
+              <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
+                {(advogadoFiltro || somenteAbertos) && (
+                  <Tooltip title={t("filters.clear")}>
+                    <Chip
+                      label={[
+                        advogadoFiltro
+                          ? `${t("filters.responsible")}: ${
+                              casos.find((caso) => caso.advogado?.id === advogadoFiltro)
+                                ?.advogado?.name ?? "…"
+                            }`
+                          : null,
+                        somenteAbertos ? t("filters.openOnly") : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      onDelete={() => {
+                        setPaginationModel((current) => ({ ...current, page: 0 }));
+                        router.replace("/casos");
+                      }}
+                      sx={{ fontWeight: 600 }}
+                    />
+                  </Tooltip>
+                )}
+                <Chip
+                  label={t("registeredCount", { count: total })}
+                  size="small"
+                  variant="outlined"
+                  sx={{
+                    borderRadius: "12px",
+                    height: 32,
+                    "& .MuiChip-label": { px: 1.5 },
+                  }}
+                />
+              </Stack>
             </Stack>
 
             <DataGrid

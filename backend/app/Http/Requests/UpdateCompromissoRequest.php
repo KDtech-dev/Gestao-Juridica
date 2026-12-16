@@ -6,6 +6,7 @@ use App\Enums\StatusCompromisso;
 use App\Enums\TipoCompromisso;
 use App\Http\Requests\Concerns\ValidatesCompromissoNotInPast;
 use App\Models\Compromisso;
+use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class UpdateCompromissoRequest extends FormRequest
             'tipo' => ['sometimes', Rule::enum(TipoCompromisso::class)],
             'status' => ['sometimes', Rule::enum(StatusCompromisso::class)],
             'anexo' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
-            'user_id' => ['sometimes', 'string', 'uuid', 'exists:users,id'],
+            'user_id' => ['sometimes', 'string', 'uuid', 'exists:users,id', new UsuarioAtivo($this->route('compromisso')?->user_id)],
         ];
     }
 

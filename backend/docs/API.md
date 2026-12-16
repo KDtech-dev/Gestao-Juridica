@@ -46,13 +46,13 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 
 | Método | Caminho | Descrição e parâmetros |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Conta com e-mail ainda não confirmado recebe `422` com `auth.login.emailNotVerified`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
-| `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Conta desativada recebe `422` com `auth.login.inactive`; conta com e-mail ainda não confirmado recebe `422` com `auth.login.emailNotVerified`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
+| `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail; conta desativada não recebe e-mail. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Como o link chega pelo e-mail, também marca o e-mail como confirmado. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/definir-senha` | Aceita o convite: corpo `token`, `password` e `password_confirmation`. Define a senha e confirma o e-mail. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/confirmar-email` | Confirma o e-mail; corpo `token`. Na troca de e-mail, só então o novo endereço substitui o atual (`message: auth.invite.emailConfirmed`). Na conta criada com senha definida pelo administrador, libera o primeiro login (`message: auth.confirmEmail.accountConfirmed`; o link do e-mail traz `tipo=conta`). O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
-| `GET` | `/api/advogados` | Lista dados públicos de advogados; filtro opcional `categoria`. |
+| `GET` | `/api/advogados` | Lista dados públicos de advogados com usuário ativo; filtro opcional `categoria`. |
 | `GET` | `/api/posts` | Lista publicações públicas. |
 | `GET` | `/api/posts/{post}` | Detalhe de publicação pública. |
 | `GET` | `/api/posts/{post}/anexos/{anexo}` | Visualiza anexo de publicação publicada. |
@@ -100,16 +100,19 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). |
+| `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). Usuários desativados ficam de fora, a menos que se envie `desativados=1`; cada item traz `desativado_em`. |
 | `POST` | `/api/users` | Cria usuário. `modo_senha` escolhe o acesso inicial: `convite` (padrão) envia o convite por e-mail para a pessoa definir a própria senha e recusa `password`; `definir` exige `password` e `password_confirmation` (mínimo 8, letras e números), grava a senha e envia um e-mail para confirmar o endereço (`meta.confirmacao_enviada`). Nos dois modos o login só funciona depois da confirmação do e-mail. Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel e `permissions` (extras; `usuarios.*` responde `422` com `validation.permissions.notExtra`). `meta.convite_enviado` (modo `convite`) ou `meta.confirmacao_enviada` (modo `definir`) indica se o e-mail saiu. |
 | `GET` | `/api/users/{user}` | Detalhe de usuário. |
 | `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. Trocar o próprio papel devolve `403` com `error_code: self_role_change`. |
-| `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente), a confirmação de e-mail (conta com senha definida pelo administrador e e-mail ainda não confirmado) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
-| `DELETE` | `/api/users/{user}` | Remove usuário. A própria conta devolve `403` com `error_code: self_deletion`; o último administrador devolve `422` com `error_code: last_admin`. |
+| `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente), a confirmação de e-mail (conta com senha definida pelo administrador e e-mail ainda não confirmado) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente ou se o usuário estiver desativado (`internal.users.deactivation.errors.inactive`). Limite: 1 por minuto por usuário (`429`). |
+| `DELETE` | `/api/users/{user}` | Remove usuário. A própria conta devolve `403` com `error_code: self_deletion`; o último administrador devolve `422` com `error_code: last_admin`. Quem tem dados vinculados (compromissos, publicações, casos como advogado, histórico como autor ou sincronizações do DJEN iniciadas) devolve `422` com `error_code: user_has_data` e `message: internal.users.errors.hasData`; nesse caso, desative. |
+| `POST` | `/api/users/{user}/desativar` | Desativa o usuário: bloqueia o login, encerra as sessões, invalida convite, confirmação, troca de e-mail e redefinição de senha pendentes e registra `user_deactivated` no histórico. Nada é apagado nem reatribuído. A própria conta devolve `422` com `error_code: self_deactivation`. |
+| `POST` | `/api/users/{user}/reativar` | Reativa o usuário e registra `user_reactivated`. Links enviados antes da desativação continuam inválidos. |
+| `GET` | `/api/users/{user}/responsabilidades` | `data.compromissos_futuros` (pendentes de hoje em diante, como responsável) e `data.casos_abertos` (status `aberto` ou `em_andamento`, como advogado). |
 | `GET` | `/api/users/available-colors` | Paleta e cores usadas; query opcional `exclude_user_id`. |
 | `POST` | `/api/users/{user}/foto` | Atualiza foto de usuário (`foto_perfil`). |
 | `DELETE` | `/api/users/{user}/foto` | Remove foto de usuário. |
-| `PUT` | `/api/users/{user}/reset-password` | Administrador redefine senha; corpo validado por `ResetUserPasswordRequest`. Encerra as sessões do usuário. Se o e-mail dele ainda não foi confirmado (por exemplo, convite pendente), o convite deixa de valer e um e-mail de confirmação é enviado; `meta.confirmacao_enviada` é `true`/`false` nesse caso e `null` quando o e-mail já estava confirmado. Senha do administrador errada responde `422` com `internal.users.resetPasswordModal.errors.adminPassword`. |
+| `PUT` | `/api/users/{user}/reset-password` | Administrador redefine senha; corpo validado por `ResetUserPasswordRequest`. Encerra as sessões do usuário. Se o e-mail dele ainda não foi confirmado (por exemplo, convite pendente), o convite deixa de valer e um e-mail de confirmação é enviado; `meta.confirmacao_enviada` é `true`/`false` nesse caso e `null` quando o e-mail já estava confirmado. Senha do administrador errada responde `422` com `internal.users.resetPasswordModal.errors.adminPassword`; usuário desativado responde `422` com `error_code: user_deactivated`. |
 
 ### Controle de acesso (`permissoes.gerenciar`)
 
@@ -140,8 +143,8 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `area_direito`, `categoria_id`, `advogado_id`. |
-| `POST` | `/api/casos` | `casos.criar`; campos em `StoreCasoRequest`. Para anexos use multipart `anexos[]`; pode incluir `categorias[]` e `clientes[index][id/papel]`. |
+| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `area_direito`, `categoria_id`, `advogado_id` e `abertos=1` (status `aberto` ou `em_andamento`). Cada item traz `advogado.desativado`. |
+| `POST` | `/api/casos` | `casos.criar`; campos em `StoreCasoRequest`; `advogado_id` de usuário desativado responde `422` com `validation.advogado_id.inactive` (na edição, manter o valor atual é aceito). Para anexos use multipart `anexos[]`; pode incluir `categorias[]` e `clientes[index][id/papel]`. |
 | `GET` | `/api/casos/{caso}` | `casos.visualizar`. |
 | `PUT` | `/api/casos/{caso}` | `casos.editar`; aceita os campos de atualização, `anexos[]` e `anexos_remover[]`. |
 | `DELETE` | `/api/casos/{caso}` | `casos.excluir`. |
@@ -158,8 +161,9 @@ Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. Papéis de c
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/compromissos` | `compromissos.visualizar`; aceita `visao=pessoal` e `periodo=today|week|month`. |
-| `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id`, `anexo` (PDF, DOC, DOCX, JPG, JPEG ou PNG, até 10 MB) ou `starts_at`. |
+| `GET` | `/api/compromissos` | `compromissos.visualizar`; aceita `visao=pessoal`, `periodo=today|week|month|upcoming` (`upcoming`: de hoje em diante), `responsavel_id` e `status`. `criador.desativado` marca responsável desativado. |
+| `GET` | `/api/compromissos/responsaveis` | `compromissos.criar` ou `compromissos.editar`; lista `id` e `name` dos usuários ativos. `incluir={id}` acrescenta esse usuário mesmo desativado, com `desativado: true`. |
+| `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id` (responsável desativado responde `422` com `validation.user_id.inactive`; na edição, manter o atual é aceito), `anexo` (PDF, DOC, DOCX, JPG, JPEG ou PNG, até 10 MB) ou `starts_at`. |
 | `GET` | `/api/compromissos/{compromisso}` | `compromissos.visualizar`. |
 | `PUT` | `/api/compromissos/{compromisso}` | `compromissos.editar`; campos parciais equivalentes ao cadastro. |
 | `DELETE` | `/api/compromissos/{compromisso}` | `compromissos.excluir`. |
@@ -220,7 +224,7 @@ O processo Baileys envia confirmações de status para `POST /api/internal/whats
 | `PATCH` | `/api/comunicacoes-djen/{comunicacaoDjen}/lida` | `djen.visualizar`; marca como lida. |
 | `POST` | `/api/comunicacoes-djen/{comunicacaoDjen}/vincular` | `djen.vincular`; corpo `caso_id` UUID existente. |
 | `POST` | `/api/casos/{caso}/sincronizar-djen` | `djen.sincronizar`; enfileira a sincronização do caso e retorna HTTP `202` com a execução criada. Uma execução pendente/em andamento existente é retornada com HTTP `200`. |
-| `POST` | `/api/advogados/{advogado}/sincronizar-djen` | `djen.sincronizar`; enfileira a sincronização do advogado; limita a 6 solicitações por minuto. |
+| `POST` | `/api/advogados/{advogado}/sincronizar-djen` | `djen.sincronizar`; enfileira a sincronização do advogado; advogado com usuário desativado responde `422` com `internal.djen.errors.lawyerInactive`; limita a 6 solicitações por minuto. |
 | `GET` | `/api/djen-sync-runs/{djenSyncRun}` | `djen.visualizar` ou `djen.sincronizar`; consulta progresso e resultado da execução. Somente o iniciador ou um administrador pode consultar. |
 
 Listagem DJEN retorna `data.items` e `data.pagination` (`current_page`, `per_page`, `last_page`, `total`).

@@ -11,6 +11,7 @@ import {
   DialogTitle,
   Theme,
 } from "@mui/material";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/AppIcon";
 
@@ -71,6 +72,10 @@ type Props = {
   confirmText?: string;
   cancelText?: string;
   loading?: boolean;
+  confirmDisabled?: boolean;
+  confirmIcon?: string;
+  confirmColor?: "error" | "primary";
+  children?: ReactNode;
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
 };
@@ -82,6 +87,10 @@ export function ConfirmDialog({
   confirmText,
   cancelText,
   loading = false,
+  confirmDisabled = false,
+  confirmIcon = "mdi:trash-can-outline",
+  confirmColor = "error",
+  children,
   onConfirm,
   onClose,
 }: Props) {
@@ -139,6 +148,10 @@ export function ConfirmDialog({
         </DialogContent>
       )}
 
+      {children && (
+        <DialogContent sx={{ px: 3, pt: 2, pb: 0 }}>{children}</DialogContent>
+      )}
+
       <DialogActions
         sx={{
           px: 3,
@@ -159,14 +172,14 @@ export function ConfirmDialog({
 
         <Button
           variant="contained"
-          color="error"
+          color={confirmColor}
           onClick={onConfirm}
-          disabled={loading}
+          disabled={loading || confirmDisabled}
           startIcon={
             loading ? (
               <CircularProgress color="inherit" size={15} thickness={5} />
             ) : (
-              <Icon icon="mdi:trash-can-outline" width={17} />
+              <Icon icon={confirmIcon} width={17} />
             )
           }
           sx={confirmButtonSx}

@@ -20,6 +20,7 @@ class CasoResource extends JsonResource
             'advogado'          => $this->whenLoaded('advogado', fn() => [
                 'id'   => $this->advogado->id,
                 'name' => $this->advogado->name,
+                'desativado' => $this->advogado->estaDesativado(),
             ]),
             'categorias'        => $this->whenLoaded(
                 'categorias',

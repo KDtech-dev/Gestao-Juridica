@@ -10,7 +10,7 @@ export type CompromissoTipo =
   | "PRAZO"
   | "REUNIAO";
 export type CompromissoVisao = "publica" | "pessoal";
-export type CompromissoPeriodo = "today" | "week" | "month";
+export type CompromissoPeriodo = "today" | "week" | "month" | "upcoming";
 
 export type Compromisso = {
   id: number | string;
@@ -25,6 +25,7 @@ export type Compromisso = {
     id?: number | string | null;
     nome?: string | null;
     cor_perfil?: string | null;
+    desativado?: boolean;
   };
   can?: {
     update?: boolean;
@@ -117,6 +118,7 @@ function normalizeCompromisso(raw: unknown): Compromisso {
           : null,
       nome: asOptionalString(criador.nome),
       cor_perfil: asOptionalString(criador.cor_perfil),
+      desativado: criador.desativado === true,
     },
     can: {
       update: can.update !== false,
@@ -138,6 +140,7 @@ function normalizeList(raw: unknown): Compromisso[] {
 
 type ListCompromissosOptions = {
   periodo?: CompromissoPeriodo;
+  responsavelId?: string | null;
 };
 
 export async function listCompromissos(
@@ -147,6 +150,7 @@ export async function listCompromissos(
   const params = {
     ...(visao === "pessoal" ? { visao: "pessoal" } : {}),
     ...(options.periodo ? { periodo: options.periodo } : {}),
+    ...(options.responsavelId ? { responsavel_id: options.responsavelId } : {}),
   };
 
   const res = await api.get("/compromissos", {
@@ -189,10 +193,15 @@ export async function updateCompromissoStatus(
 export type CompromissoResponsavel = {
   id: string;
   name: string;
+  desativado?: boolean;
 };
 
-export async function getCompromissoResponsaveis(): Promise<CompromissoResponsavel[]> {
-  const response = await getAxios().get("/compromissos/responsaveis");
+export async function getCompromissoResponsaveis(
+  incluir?: string | null,
+): Promise<CompromissoResponsavel[]> {
+  const response = await getAxios().get("/compromissos/responsaveis", {
+    params: incluir ? { incluir } : undefined,
+  });
 
   return Array.isArray(response.data?.data) ? response.data.data : [];
 }

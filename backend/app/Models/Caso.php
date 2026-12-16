@@ -15,6 +15,8 @@ class Caso extends Model
 {
     use HasUuids, SoftDeletes, HasFactory;
 
+    public const STATUS_EM_ABERTO = ['aberto', 'em_andamento'];
+
     protected $fillable = [
         'numero_processo',
         'titulo',

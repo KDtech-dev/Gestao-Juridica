@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\StatusCompromisso;
 use App\Enums\TipoCompromisso;
 use App\Http\Requests\Concerns\ValidatesCompromissoNotInPast;
+use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ class StoreCompromissoRequest extends FormRequest
             'tipo' => ['required', Rule::enum(TipoCompromisso::class)],
             'status' => ['sometimes', Rule::enum(StatusCompromisso::class)],
             'anexo' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
-            'user_id' => ['nullable', 'string', 'uuid', 'exists:users,id'],
+            'user_id' => ['nullable', 'string', 'uuid', 'exists:users,id', new UsuarioAtivo],
         ];
     }
 

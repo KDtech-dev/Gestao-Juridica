@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\UsuarioAtivo;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCasoRequest extends FormRequest
@@ -29,7 +30,7 @@ class StoreCasoRequest extends FormRequest
             'status'            => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura'     => 'required|date',
             'data_encerramento' => 'nullable|date|after_or_equal:data_abertura',
-            'advogado_id'       => 'nullable|uuid|exists:users,id',
+            'advogado_id'       => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo],
             'categorias'        => 'nullable|array',
             'categorias.*'      => 'integer|exists:categorias,id',
             'clientes'          => 'nullable|array',

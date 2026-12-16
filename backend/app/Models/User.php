@@ -10,6 +10,7 @@ use App\Support\Locales;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -68,7 +69,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_active' => 'boolean',
+            'desativado_em' => 'datetime',
         ];
     }
 
@@ -99,6 +100,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function advogado()
     {
         return $this->hasOne(Advogado::class);
+    }
+
+    public function scopeAtivos(Builder $query): Builder
+    {
+        return $query->whereNull('desativado_em');
+    }
+
+    public function estaDesativado(): bool
+    {
+        return $this->desativado_em !== null;
     }
 
     public function isAdmin(): bool

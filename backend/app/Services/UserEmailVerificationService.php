@@ -54,7 +54,10 @@ class UserEmailVerificationService
         if (! $user->hasVerifiedEmail()) {
             if ($novoEmail !== $user->email) {
                 $user->forceFill(['email' => $novoEmail])->save();
-                DB::afterCommit(fn () => $this->enviarPendenciaSemFalhar($user->fresh()));
+
+                if (! $user->estaDesativado()) {
+                    DB::afterCommit(fn () => $this->enviarPendenciaSemFalhar($user->fresh()));
+                }
             }
 
             return;
@@ -70,7 +73,10 @@ class UserEmailVerificationService
 
         if ($novoEmail !== $user->email_pendente) {
             $user->forceFill(['email_pendente' => $novoEmail])->save();
-            DB::afterCommit(fn () => $this->semFalhar(fn () => $this->enviarConfirmacaoTroca($user->fresh())));
+
+            if (! $user->estaDesativado()) {
+                DB::afterCommit(fn () => $this->semFalhar(fn () => $this->enviarConfirmacaoTroca($user->fresh())));
+            }
         }
     }
 
@@ -82,6 +88,10 @@ class UserEmailVerificationService
 
     public function reenviar(User $user): string
     {
+        if ($user->estaDesativado()) {
+            throw ValidationException::withMessages(['email' => 'internal.users.deactivation.errors.inactive']);
+        }
+
         if (! $user->hasVerifiedEmail()) {
             if ($user->aguardaConfirmacaoDeEmail()) {
                 $this->enviarConfirmacao($user);
@@ -101,6 +111,12 @@ class UserEmailVerificationService
         }
 
         throw ValidationException::withMessages(['email' => 'internal.users.invite.nothingPending']);
+    }
+
+    public function invalidarLinks(User $user): void
+    {
+        $user->emailTokens()->update(['expires_at' => now()->subSecond()]);
+        DB::table(config('auth.passwords.users.table'))->where('email', $user->email)->delete();
     }
 
     public function definirSenha(string $token, string $senha): User
@@ -231,7 +247,7 @@ class UserEmailVerificationService
             ->lockForUpdate()
             ->first();
 
-        if (! $registro || $registro->expires_at->isPast()) {
+        if (! $registro || $registro->expires_at->isPast() || $registro->user?->estaDesativado()) {
             throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
         }
 

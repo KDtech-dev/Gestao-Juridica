@@ -3,6 +3,7 @@ import { Box, Divider, Stack, Typography } from "@mui/material";
 import type { Compromisso } from "@/api/apiCompromissos";
 import { Icon } from "@/components/AppIcon";
 import { BaseModal } from "@/components/modals/BaseModal";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   compromissoDate,
@@ -78,9 +79,13 @@ export function EventViewModal({ open, event, onClose, onEdit, canEdit }: EventV
               {compromissoDate(event).toLocaleDateString(language)}{" "}
               {t("agenda.viewModal.at")} {formatTime(event)}
             </InfoRow>
-            <InfoRow icon="mdi:account-outline">
-              {event.criador.nome || t("agenda.creatorUnknown")}
-            </InfoRow>
+            <Stack direction="row" gap={1} alignItems="center">
+              <Icon icon="mdi:account-outline" width={18} />
+              <Typography fontSize="0.9rem">
+                {event.criador.nome || t("agenda.creatorUnknown")}
+              </Typography>
+              {event.criador.desativado && <DeactivatedChip />}
+            </Stack>
             <InfoRow icon="mdi:flag-outline">
               {statusChip(event.status, t).label}
             </InfoRow>

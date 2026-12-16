@@ -50,7 +50,7 @@ class DjenAdvogadoRemovidoTest extends TestCase
         $this->assertFalse($advogado->fresh()->user()->exists());
     }
 
-    public function test_deleting_the_user_removes_the_lawyer_and_keeps_cases_and_communications(): void
+    public function test_deleting_a_lawyer_with_cases_is_blocked_and_keeps_cases_and_communications(): void
     {
         $admin = User::factory()->create(['cor_perfil' => ProfileColors::OPTIONS[0]]);
         $admin->syncRoles(['admin']);
@@ -58,11 +58,25 @@ class DjenAdvogadoRemovidoTest extends TestCase
         $caso = Caso::factory()->create(['advogado_id' => $advogado->user_id, 'numero_processo' => '5001234-56.2026.8.13.0024']);
         $comunicacao = ComunicacaoDjen::create(['djen_id' => 'djen-1', 'caso_id' => $caso->id, 'numero_processo' => $caso->numero_processo]);
 
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/users/{$advogado->user_id}")
+            ->assertUnprocessable()
+            ->assertJsonPath('error_code', 'user_has_data');
+
+        $this->assertDatabaseHas('advogados', ['id' => $advogado->id]);
+        $this->assertSame($advogado->user_id, $caso->fresh()->advogado_id);
+        $this->assertSame($caso->id, $comunicacao->fresh()->caso_id);
+    }
+
+    public function test_deleting_a_lawyer_without_linked_data_removes_the_lawyer_profile(): void
+    {
+        $admin = User::factory()->create(['cor_perfil' => ProfileColors::OPTIONS[0]]);
+        $admin->syncRoles(['admin']);
+        $advogado = $this->advogado('999901', 1);
+
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/users/{$advogado->user_id}")->assertSuccessful();
 
         $this->assertDatabaseMissing('advogados', ['id' => $advogado->id]);
-        $this->assertNull($caso->fresh()->advogado_id);
-        $this->assertSame($caso->id, $comunicacao->fresh()->caso_id);
     }
 
     public function test_scheduled_sync_skips_lawyers_whose_user_no_longer_exists(): void

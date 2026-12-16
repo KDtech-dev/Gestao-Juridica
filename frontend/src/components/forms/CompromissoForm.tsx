@@ -15,15 +15,18 @@ import {
   createCompromissoSchema,
   CompromissoFormValues,
 } from "@/schemas/CompromissoSchema";
-import { CompromissoPayload, getCompromissoResponsaveis } from "@/api/apiCompromissos";
+import {
+  CompromissoPayload,
+  CompromissoResponsavel,
+  getCompromissoResponsaveis,
+} from "@/api/apiCompromissos";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/hooks/useAuth";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
-import type { UserType } from "@/@core/types";
 
 export type { CompromissoFormValues };
 
-type UsuarioOption = Pick<UserType, "id" | "name">;
+type UsuarioOption = CompromissoResponsavel;
 
 type Props = {
   id: string;
@@ -100,10 +103,12 @@ export function CompromissoForm({
     ? translateError(falhaUsuarios.error) || t("agenda.form.responsibleLoadError")
     : null;
 
+  const responsavelAtual = initialValues?.userId || null;
+
   useEffect(() => {
     let ativo = true;
 
-    getCompromissoResponsaveis()
+    getCompromissoResponsaveis(responsavelAtual)
       .then((responsaveis) => {
         if (ativo) setUsuarios(responsaveis);
       })
@@ -117,7 +122,7 @@ export function CompromissoForm({
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [responsavelAtual]);
 
   const { control, handleSubmit } = useForm<CompromissoFormValues>({
     defaultValues: {
@@ -189,7 +194,11 @@ export function CompromissoForm({
               <Autocomplete
                 options={usuarios}
                 loading={loadingUsuarios}
-                getOptionLabel={(option) => option.name}
+                getOptionLabel={(option) =>
+                  option.desativado
+                    ? `${option.name} (${t("common.deactivated")})`
+                    : option.name
+                }
                 isOptionEqualToValue={(option, value) =>
                   String(option.id) === String(value.id)
                 }

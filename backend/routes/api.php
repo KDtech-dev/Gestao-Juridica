@@ -195,6 +195,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{user}', [UserController::class, 'destroy']);
         Route::post('/{user}/reenviar-convite', [UserController::class, 'reenviarConvite'])
             ->middleware('throttle:user-invite-resend');
+        Route::post('/{user}/desativar', [UserController::class, 'desativar']);
+        Route::post('/{user}/reativar', [UserController::class, 'reativar']);
+        Route::get('/{user}/responsabilidades', [UserController::class, 'responsabilidades']);
 
         Route::post('{user}/foto', [UserController::class, 'atualizarFoto']);
         Route::delete('{user}/foto', [UserController::class, 'removerFoto']);

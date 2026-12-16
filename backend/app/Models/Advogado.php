@@ -30,7 +30,7 @@ protected $fillable = [
 
     public function scopeComUsuario(Builder $query): Builder
     {
-        return $query->whereHas('user');
+        return $query->whereHas('user', fn (Builder $user) => $user->whereNull('desativado_em'));
     }
 
   protected function casts(): array

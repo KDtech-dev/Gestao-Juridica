@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -15,7 +16,9 @@ class PasswordResetController extends Controller
     public function sendResetLink(ForgotPasswordRequest $request)
     {
         try {
-            Password::sendResetLink($request->only('email'));
+            if (! User::where('email', $request->input('email'))->first()?->estaDesativado()) {
+                Password::sendResetLink($request->only('email'));
+            }
         } catch (Throwable $exception) {
             report($exception);
         }
@@ -28,6 +31,13 @@ class PasswordResetController extends Controller
 
     public function reset(ResetPasswordRequest $request)
     {
+        if (User::where('email', $request->input('email'))->first()?->estaDesativado()) {
+            return response()->json([
+                'success' => false,
+                'message' => $this->mapStatusToKey(Password::INVALID_TOKEN),
+            ], 400);
+        }
+
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user) use ($request) {

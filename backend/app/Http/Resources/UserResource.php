@@ -20,6 +20,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'cpf' => $this->cpf,
             'email_verified_at' => $this->email_verified_at,
+            'desativado_em' => $this->desativado_em,
             'email_pendente' => $this->email_pendente,
             'convite_pendente' => $this->email_verified_at === null,
             'confirmacao_pendente' => $this->aguardaConfirmacaoDeEmail(),

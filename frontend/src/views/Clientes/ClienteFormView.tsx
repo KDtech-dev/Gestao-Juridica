@@ -26,6 +26,7 @@ import { CreateClientePayload } from "@/schemas/ClienteSchema";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { Icon } from "@/components/AppIcon";
 import { SidebarDashboard } from "@/components/Sidebar";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import { getApiErrorMessage } from "@/configs/ApiError";
 import { toast } from "@/utils/toast";
 import LocalizedDatePicker from "@/components/LocalizedDatePicker";
@@ -308,10 +309,13 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
                             {caso.categorias?.map((c) => c.nome).join(", ") ||
                               "-"}
                           </Typography>
-                          <Typography fontSize="0.86rem">
-                            {t("detail.cases.lawyer")}:{" "}
-                            {detailValue(caso.advogado?.name)}
-                          </Typography>
+                          <Stack direction="row" alignItems="center" gap={0.8}>
+                            <Typography fontSize="0.86rem">
+                              {t("detail.cases.lawyer")}:{" "}
+                              {detailValue(caso.advogado?.name)}
+                            </Typography>
+                            {caso.advogado?.desativado && <DeactivatedChip />}
+                          </Stack>
                         </Stack>
                       </Stack>
 

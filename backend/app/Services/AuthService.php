@@ -32,15 +32,15 @@ class AuthService implements IAuthService
             ]);
         }
 
-        if (! $user->hasVerifiedEmail()) {
+        if ($user->estaDesativado()) {
             throw ValidationException::withMessages([
-                'login' => 'auth.login.emailNotVerified',
+                'login' => 'auth.login.inactive',
             ]);
         }
 
-        if ($user->is_active === false) {
+        if (! $user->hasVerifiedEmail()) {
             throw ValidationException::withMessages([
-                'login' => 'auth.login.inactive',
+                'login' => 'auth.login.emailNotVerified',
             ]);
         }
 

@@ -12,6 +12,7 @@ import {
   tipoLabel,
 } from "@/utils/compromisso";
 import { ActionIconButton } from "./ActionIconButton";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 
 interface TimelineItemProps {
   event: Compromisso;
@@ -150,6 +151,7 @@ export const TimelineItem = memo(function TimelineItem({
             <Typography fontSize="0.83rem">
               {event.criador.nome || t("agenda.creatorUnknown")}
             </Typography>
+            {event.criador.desativado && <DeactivatedChip />}
           </Stack>
           <Stack direction="row" alignItems="center" gap={0.6}>
             <Icon icon="mdi:calendar" width={16} />

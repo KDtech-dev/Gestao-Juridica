@@ -166,6 +166,7 @@ export type UserType = {
   email: string;
   cpf: string;
   email_verified_at: string | null;
+  desativado_em?: string | null;
   email_pendente?: string | null;
   convite_pendente?: boolean;
   confirmacao_pendente?: boolean;
@@ -216,7 +217,7 @@ export type CasoType = {
   data_abertura: string;
   data_encerramento: string | null;
   advogado_id: string | null;
-  advogado?: { id: string; name: string } | null;
+  advogado?: { id: string; name: string; desativado?: boolean } | null;
   clientes?: CasoClienteType[];
   created_at: string;
   updated_at: string;

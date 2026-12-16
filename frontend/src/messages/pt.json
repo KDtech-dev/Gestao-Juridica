@@ -29,7 +29,8 @@
         "description": "Entre novamente para continuar usando o sistema.",
         "login": "Entrar novamente"
       }
-    }
+    },
+    "deactivated": "Desativado"
   },
   "branding": {
     "appName": "Central Jurídico",
@@ -156,6 +157,9 @@
         "linking": "Vinculando...",
         "linkSuccess": "Comunicação vinculada ao caso.",
         "linkError": "Não foi possível vincular a comunicação ao caso."
+      },
+      "errors": {
+        "lawyerInactive": "O usuário deste advogado está desativado."
       }
     },
     "whatsapp": {
@@ -275,7 +279,9 @@
         "permissions_updated": "Permissões atualizadas",
         "permission_granted": "Permissão concedida",
         "permission_revoked": "Permissão removida",
-        "email_confirmed": "E-mail confirmado"
+        "email_confirmed": "E-mail confirmado",
+        "user_deactivated": "Usuário desativado",
+        "user_reactivated": "Usuário reativado"
       },
       "errors": {
         "load": "Não foi possível carregar as movimentações."
@@ -522,7 +528,8 @@
         "status": "Status",
         "area": "Área",
         "openingDate": "Data de abertura",
-        "actions": "Ações"
+        "actions": "Ações",
+        "responsible": "Advogado"
       },
       "empty": {
         "title": "Nenhum caso encontrado",
@@ -648,6 +655,11 @@
           "markReadError": "Não foi possível marcar a comunicação como lida."
         },
         "downloadError": "Não foi possível baixar o anexo."
+      },
+      "filters": {
+        "responsible": "Advogado",
+        "openOnly": "Em aberto",
+        "clear": "Limpar filtros"
       }
     },
     "users": {
@@ -845,7 +857,8 @@
         "delete": "Erro ao remover usuário.",
         "lastAdmin": "Este usuário é o único administrador do sistema e não pode ser removido.",
         "selfDeletion": "Você não pode excluir a sua própria conta.",
-        "selfRoleChange": "Você não pode alterar o seu próprio papel."
+        "selfRoleChange": "Você não pode alterar o seu próprio papel.",
+        "hasData": "Este usuário tem registros vinculados (compromissos, casos, publicações ou histórico) e não pode ser excluído. Desative-o para bloquear o acesso."
       },
       "invite": {
         "pending": "Convite pendente",
@@ -861,6 +874,40 @@
         "confirmationPending": "Confirmação de e-mail pendente",
         "resendConfirmation": "Reenviar confirmação",
         "confirmationResent": "E-mail de confirmação reenviado."
+      },
+      "deactivation": {
+        "showInactive": "Mostrar desativados",
+        "actions": {
+          "deactivate": "Desativar",
+          "reactivate": "Reativar"
+        },
+        "dialog": {
+          "title": "Desativar {name}?",
+          "description": "A pessoa não poderá mais entrar no sistema, as sessões abertas serão encerradas e os links pendentes (convite, confirmação de e-mail e redefinição de senha) deixarão de funcionar. Se for advogado, a OAB sai da sincronização do DJEN e do site público. O histórico e os registros continuam com o nome dela.",
+          "responsibilities": "Responsabilidades pendentes",
+          "loading": "Carregando responsabilidades...",
+          "appointments": "Compromissos pendentes a partir de hoje: {count}",
+          "cases": "Casos em aberto: {count}",
+          "viewList": "Ver lista",
+          "notReassigned": "Nada será reatribuído automaticamente. Se precisar, reatribua pelas listas.",
+          "loadError": "Não foi possível carregar as responsabilidades.",
+          "confirm": "Desativar"
+        },
+        "reactivateDialog": {
+          "title": "Reativar {name}?",
+          "description": "A pessoa poderá entrar de novo com a senha atual. Links enviados antes da desativação continuam inválidos; reenvie o convite ou a confirmação, se precisar.",
+          "confirm": "Reativar"
+        },
+        "toast": {
+          "deactivated": "Usuário desativado.",
+          "reactivated": "Usuário reativado."
+        },
+        "errors": {
+          "self": "Você não pode desativar a sua própria conta.",
+          "inactive": "Este usuário está desativado. Reative-o antes de continuar.",
+          "deactivate": "Erro ao desativar usuário.",
+          "reactivate": "Erro ao reativar usuário."
+        }
       }
     },
     "newUser": {
@@ -1302,7 +1349,8 @@
     "periods": {
       "today": "Hoje",
       "week": "Semana",
-      "month": "Mês"
+      "month": "Mês",
+      "upcoming": "Próximos"
     },
     "summary": {
       "todayTitle": "Agenda de Hoje",
@@ -1327,7 +1375,9 @@
       "subtitle": "Lista completa para todos os compromissos",
       "filters": {
         "allTypes": "Todos os tipos",
-        "allStatus": "Todos os status"
+        "allStatus": "Todos os status",
+        "responsible": "Responsável",
+        "clear": "Limpar filtro"
       },
       "actions": {
         "markCompleted": "Marcar como concluído",
@@ -1702,6 +1752,12 @@
     },
     "modo_senha": {
       "in": "Escolha como a pessoa vai receber o acesso."
+    },
+    "user_id": {
+      "inactive": "O responsável escolhido está desativado."
+    },
+    "advogado_id": {
+      "inactive": "O advogado escolhido está desativado."
     }
   }
 }

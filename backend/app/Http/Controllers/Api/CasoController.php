@@ -26,6 +26,7 @@ class CasoController extends Controller
             'area_direito' => ['sometimes', 'nullable', 'string', 'max:100'],
             'categoria_id' => ['sometimes', 'nullable', 'integer'],
             'advogado_id' => ['sometimes', 'nullable', 'uuid'],
+            'abertos' => ['sometimes', 'boolean'],
             'cliente_id' => ['sometimes', 'nullable', 'uuid'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
