@@ -161,12 +161,32 @@ touch database/database.sqlite
 
 Para MySQL, configure as credenciais e não crie o arquivo SQLite.
 
-Depois rode migrations e seeders:
+Depois rode as migrations e os seeders. Os seeders criam só os papéis/permissões e as categorias; o repositório não traz usuários, clientes nem outros dados de pessoas:
 
 ```bash
 php artisan migrate --seed
 php artisan storage:link
+mkdir -p storage/app/public/publicacoes
+cp database/seeders/assets/default-publication.png storage/app/public/publicacoes/
 ```
+
+A imagem copiada é o banner padrão das publicações sem imagem própria.
+
+Crie o primeiro administrador (o e-mail já fica verificado e a senha é pedida sem aparecer na tela):
+
+```bash
+php artisan usuarios:criar-admin
+```
+
+Também é possível passar os dados em opções: `php artisan usuarios:criar-admin --name="Nome Completo" --email=pessoa@dominio.com --cpf=00000000000`. A senha é sempre pedida no terminal.
+
+Os demais usuários são criados pela tela de usuários. O sistema envia um convite por e-mail e a própria pessoa define a senha em `/definir-senha`; o link vale 72 horas e só pode ser usado uma vez. Por isso, antes de cadastrar usuários, configure no `.env`:
+
+- `APP_NAME`: nome exibido nos e-mails (padrão `Central Jurídico`);
+- `FRONTEND_URL`: endereço do frontend usado nos links dos e-mails;
+- `MAIL_MAILER`, `MAIL_FROM_ADDRESS` e `MAIL_FROM_NAME`: envio de e-mail. O `.env.example` usa o Resend (`MAIL_MAILER=resend`), que exige `RESEND_KEY`; com SMTP, use `MAIL_MAILER=smtp` e preencha `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD`.
+
+Em desenvolvimento, `MAIL_MAILER=log` grava os e-mails em `storage/logs/laravel.log`, de onde dá para copiar o link do convite.
 
 ### Frontend
 
