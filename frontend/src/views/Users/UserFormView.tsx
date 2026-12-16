@@ -31,7 +31,7 @@ import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import InputBasico from "@/components/InputBasico";
 import LocalizedDatePicker from "@/components/LocalizedDatePicker";
-import PasswordVisibilityAdornment from "@/components/PasswordVisibilityAdornment";
+import InviteStatus from "@/components/users/InviteStatus";
 import PickColor from "@/components/PickColor";
 import ExtraPermissionsModal from "@/components/modals/ExtraPermissionsModal";
 import { getPermissionCatalog, getRolePermissions, getUserById, postFotoPerfil, postUser, updateUser } from "@/api/ApiUsers";
@@ -76,8 +76,6 @@ export default function UserFormView({ mode, userId }: Props) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarHovered, setAvatarHovered] = useState(false);
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [passwordConfirmationVisible, setPasswordConfirmationVisible] = useState(false);
 
   const schema = useMemo(
     () => (isCreate ? createUserSchema(tv) : updateUserSchema(tv)),
@@ -166,10 +164,12 @@ export default function UserFormView({ mode, userId }: Props) {
         funcionario: values.role === "funcionario" ? values.funcionario : undefined,
       };
       let saved: UserType;
+      let inviteSent = true;
 
       if (isCreate) {
         const response = await postUser(payload as CreateUserPayload);
         saved = response.data;
+        inviteSent = response.meta?.convite_enviado !== false;
       } else {
         const response = await updateUser(userId!, payload as UpdateUserPayload);
         saved = response.data;
@@ -184,6 +184,16 @@ export default function UserFormView({ mode, userId }: Props) {
           if (isCreate) router.push(`/users/${saved.id}/edit`);
           return;
         }
+      }
+
+      if (isCreate && !inviteSent) {
+        toast.warning(t("toast.inviteFailed"));
+        router.push(`/users/${saved.id}/edit`);
+        return;
+      }
+
+      if (!isCreate && saved.email_pendente && saved.email_pendente !== user?.email_pendente) {
+        toast.info(t("toast.emailChangePending", { email: saved.email_pendente }));
       }
 
       toast.success(isCreate ? t("toast.created") : t("toast.updated"));
@@ -302,38 +312,7 @@ export default function UserFormView({ mode, userId }: Props) {
                     <TextField {...field} fullWidth label={td("fields.cpf")} placeholder={td("fields.cpfPlaceholder")} required error={!!fieldState.error} helperText={fieldState.error?.message} inputProps={{ maxLength: 14 }} onChange={(event) => field.onChange(formatCpf(event.target.value))} />
                   )} />}
                   {!isCreate && <TextField fullWidth label={td("fields.cpf")} value={formatCpf(user?.cpf ?? "")} disabled />}
-                  {isCreate && <InputBasico
-                    field="password"
-                    label={td("fields.password")}
-                    placeholder={td("fields.passwordPlaceholder")}
-                    required
-                    type={passwordVisible ? "text" : "password"}
-                    autoComplete="new-password"
-                    InputProps={{
-                      endAdornment: <PasswordVisibilityAdornment
-                        visible={passwordVisible}
-                        onToggle={() => setPasswordVisible((visible) => !visible)}
-                        showLabel={td("fields.showPassword")}
-                        hideLabel={td("fields.hidePassword")}
-                      />,
-                    }}
-                  />}
-                  {isCreate && <InputBasico
-                    field="password_confirmation"
-                    label={td("fields.confirmPassword")}
-                    placeholder={td("fields.confirmPasswordPlaceholder")}
-                    required
-                    type={passwordConfirmationVisible ? "text" : "password"}
-                    autoComplete="new-password"
-                    InputProps={{
-                      endAdornment: <PasswordVisibilityAdornment
-                        visible={passwordConfirmationVisible}
-                        onToggle={() => setPasswordConfirmationVisible((visible) => !visible)}
-                        showLabel={td("fields.showPassword")}
-                        hideLabel={td("fields.hidePassword")}
-                      />,
-                    }}
-                  />}
+                  {!isCreate && user && <InviteStatus user={user} canResend={canEditUser && !isView} />}
                   </Box>
                 </Box>
                 </Box>
@@ -447,7 +426,6 @@ function defaults(user: UserType | null): Partial<CreateUserPayload | UpdateUser
     email: user?.email ?? "",
     cpf: user?.cpf ?? "",
     cor_perfil: profileColor,
-    ...(user ? {} : { password: "", password_confirmation: "" }),
     permissions: user?.permissions_extras ?? [],
     funcionario: {
       celular: user?.funcionario?.celular ?? "",

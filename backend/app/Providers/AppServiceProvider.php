@@ -57,6 +57,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth-reset-password', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
+        RateLimiter::for('user-invite-resend', function (Request $request) {
+            $user = $request->route('user');
+
+            return Limit::perMinute(1)->by('invite:'.$request->user()?->getKey().':'.(is_object($user) ? $user->getKey() : $user));
+        });
+
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
             return config('app.frontend_url').'/reset-password?token='.$token
                 .'&email='.urlencode($notifiable->getEmailForPasswordReset());

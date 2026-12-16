@@ -12,6 +12,8 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdateFotoPerfilRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Models\UserEmailToken;
+use App\Services\UserEmailVerificationService;
 use App\Services\UserService;
 use App\Services\ProfileColorService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -24,7 +26,10 @@ class UserController extends Controller
 {
     use AuthorizesRequests;
 
-    public function __construct(protected UserService $userService) {}
+    public function __construct(
+        protected UserService $userService,
+        protected UserEmailVerificationService $emailVerification,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -61,10 +66,22 @@ class UserController extends Controller
     {
         $this->ensureCanManagePermissions($request);
         $user = $this->userService->criar($request->validated());
+        $conviteEnviado = $this->emailVerification->enviarConviteSemFalhar($user);
 
         return (new UserResource($user))
+            ->additional(['meta' => ['convite_enviado' => $conviteEnviado]])
             ->response()
             ->setStatusCode(201);
+    }
+
+    public function reenviarConvite(User $user): JsonResponse
+    {
+        $tipo = $this->emailVerification->reenviar($user);
+
+        return response()->json([
+            'success' => true,
+            'message' => $tipo === UserEmailToken::CONVITE ? 'internal.users.invite.resent' : 'internal.users.invite.emailChangeResent',
+        ]);
     }
 
     public function update(UpdateUserRequest $request, User $user): UserResource

@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Enums\PermissionEnum;
 use App\Rules\Cpf;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 use App\Support\ProfileColors;
 use Override;
@@ -75,9 +74,9 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email'    => ['required', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:users,email'],
             'cpf'      => ['required', 'string', 'size:11', new Cpf, 'unique:users,cpf'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['prohibited'],
             'role'     => ['required', 'string', 'in:funcionario,advogado,admin'],
             'permissions'   => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
@@ -114,8 +113,6 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'password.required' => 'validation.password.required',
-            'password.min' => 'validation.password.min',
             'email.required' => 'validation.email.required',
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',

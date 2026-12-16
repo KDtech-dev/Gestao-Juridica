@@ -37,8 +37,6 @@ class UserSaveWithPermissionsTest extends TestCase
             'name' => 'Pessoa Nova',
             'email' => 'pessoa.nova@example.test',
             'cpf' => '52998224725',
-            'password' => 'senha1234',
-            'password_confirmation' => 'senha1234',
             'role' => 'funcionario',
             'cor_perfil' => ProfileColors::OPTIONS[1],
         ], $extra);

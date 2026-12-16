@@ -88,6 +88,8 @@ export function AuthGate({ children }: Props) {
       pathname === "/login" ||
       pathname === "/forgot-password" ||
       pathname === "/reset-password" ||
+      pathname === "/definir-senha" ||
+      pathname === "/confirmar-email" ||
       pathname === "/session-expired" ||
       pathname === "/posts" ||
       /^\/advogados\/[^/]+\/?$/.test(pathname) ||

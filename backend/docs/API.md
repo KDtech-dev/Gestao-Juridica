@@ -46,9 +46,11 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 
 | Método | Caminho | Descrição e parâmetros |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
+| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Conta com e-mail ainda não confirmado recebe `422` com `auth.login.emailNotVerified`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
 | `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail. Limite: 5 por minuto por IP (`429`). |
-| `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Como o link chega pelo e-mail, também marca o e-mail como confirmado. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/definir-senha` | Aceita o convite: corpo `token`, `password` e `password_confirmation`. Define a senha e confirma o e-mail. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/confirmar-email` | Confirma a troca de e-mail; corpo `token`. Só então o novo endereço substitui o atual. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
 | `GET` | `/api/advogados` | Lista dados públicos de advogados; filtro opcional `categoria`. |
 | `GET` | `/api/posts` | Lista publicações públicas. |
@@ -99,9 +101,10 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
 | `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). |
-| `POST` | `/api/users` | Cria usuário. Campos-base: `name`, `email`, `cpf`, `password`, `password_confirmation`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel. |
+| `POST` | `/api/users` | Cria usuário e envia o convite por e-mail para ele definir a própria senha (o administrador não define senha; `password` é recusado). Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel. `meta.convite_enviado` indica se o e-mail saiu. |
 | `GET` | `/api/users/{user}` | Detalhe de usuário. |
-| `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. |
+| `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. |
+| `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
 | `DELETE` | `/api/users/{user}` | Remove usuário (não permite remover a própria conta nem o último administrador). |
 | `GET` | `/api/users/available-colors` | Paleta e cores usadas; query opcional `exclude_user_id`. |
 | `POST` | `/api/users/{user}/foto` | Atualiza foto de usuário (`foto_perfil`). |

@@ -51,7 +51,8 @@
       "heroTitle": "Gestão Jurídica com foco em produtividade",
       "heroText": "Controle clientes, processos e compromissos em um único lugar, com interface moderna e segura.",
       "rights": "© 2026 KD Tech Todos os direitos reservados.",
-      "error": "Erro ao realizar login."
+      "error": "Erro ao realizar login.",
+      "emailNotVerified": "Seu e-mail ainda não foi confirmado. Use o link do convite que enviamos ou peça um novo ao administrador."
     },
     "forgotPassword": {
       "title": "Esqueci a senha",
@@ -82,6 +83,26 @@
         "emailInvalid": "Informe um e-mail válido."
       },
       "throttled": "Aguarde um momento antes de tentar novamente."
+    },
+    "invite": {
+      "title": "Defina sua senha",
+      "subtitle": "Crie a senha que você vai usar para entrar no sistema.",
+      "submit": "Definir senha",
+      "success": "Senha definida! Agora você já pode entrar.",
+      "invalidToken": "Este link é inválido, expirou ou já foi usado. Peça um novo convite ao administrador.",
+      "passwordDefined": "Senha definida! Agora você já pode entrar.",
+      "emailConfirmed": "E-mail confirmado!"
+    },
+    "confirmEmail": {
+      "title": "Confirmar novo e-mail",
+      "subtitle": "Clique no botão abaixo para confirmar o novo endereço da sua conta.",
+      "submit": "Confirmar e-mail",
+      "loading": "Confirmando...",
+      "success": "E-mail confirmado!",
+      "done": "Pronto! A partir de agora, entre com o novo e-mail.",
+      "error": "Não foi possível confirmar o e-mail.",
+      "invalidToken": "Este link é inválido, expirou ou já foi usado.",
+      "goToLogin": "Ir para o login"
     }
   },
   "dashboard": {
@@ -779,7 +800,9 @@
         "avatarUploadError": "Erro ao adicionar foto de perfil. Tente novamente.",
         "photoFailedCreated": "Usuário criado, mas a foto não foi enviada: {reason}",
         "photoFailedUpdated": "Usuário salvo, mas a foto não foi enviada: {reason}",
-        "photoUnknownReason": "erro desconhecido"
+        "photoUnknownReason": "erro desconhecido",
+        "inviteFailed": "Usuário criado, mas o convite não foi enviado. Use \"Reenviar convite\".",
+        "emailChangePending": "Enviamos um link de confirmação para {email}. O e-mail só muda depois da confirmação."
       },
       "errors": {
         "load": "Erro ao carregar usuários.",
@@ -787,6 +810,18 @@
         "update": "Erro ao atualizar usuário.",
         "delete": "Erro ao remover usuário.",
         "lastAdmin": "Este usuário é o único administrador do sistema e não pode ser removido."
+      },
+      "invite": {
+        "pending": "Convite pendente",
+        "verified": "E-mail verificado",
+        "resendInvite": "Reenviar convite",
+        "resendEmailChange": "Reenviar confirmação do novo e-mail",
+        "sending": "Enviando...",
+        "resent": "Convite reenviado.",
+        "emailChangeResent": "Confirmação do novo e-mail reenviada.",
+        "resendError": "Não foi possível reenviar.",
+        "nothingPending": "Não há convite nem troca de e-mail pendente para este usuário.",
+        "emailChangePending": "Troca de e-mail aguardando confirmação: {email}. O e-mail atual continua valendo até lá."
       }
     },
     "newUser": {

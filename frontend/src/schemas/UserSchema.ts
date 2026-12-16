@@ -147,10 +147,6 @@ export const createUserBaseSchema = (t: TFunction) =>
       .transform((val) => onlyNumbers(val))
       .refine((val) => val.length === 11, t("cpf.size"))
       .refine((val) => val.length !== 11 || isValidCpf(val), t("cpf.invalid")),
-    password: passwordRules(t),
-    password_confirmation: z
-      .string()
-      .min(1, t("password_confirmation.required")),
     role: z.enum(roleEnum.options, { message: t("role.in") }),
     cor_perfil: z.enum(PROFILE_COLORS, { message: t("cor_perfil.in") }),
     permissions: z.array(z.string()).optional(),
@@ -186,14 +182,6 @@ export const createUserSchema = (t: TFunction) => {
   }).superRefine((data, ctx) => {
     if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
     if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
-
-    if (data.password !== data.password_confirmation) {
-      ctx.addIssue({
-        code: "custom",
-        message: t("password_confirmation.same"),
-        path: ["password_confirmation"],
-      });
-    }
 
     if (data.role === "advogado") {
       const oabNumero = data.advogado?.oab_numero?.trim().toUpperCase();

@@ -9,5 +9,16 @@
     "You requested a password reset for your account.": "Usted solicitó restablecer la contraseña de su cuenta.",
     "Reset password": "Restablecer contraseña",
     "This link expires in :count minutes.": "Este enlace caduca en :count minutos.",
-    "If you did not request this, you can ignore this email.": "Si no hizo esta solicitud, puede ignorar este correo."
+    "If you did not request this, you can ignore this email.": "Si no hizo esta solicitud, puede ignorar este correo.",
+    "Your access to :app": "Su acceso a :app",
+    "An account was created for you in :app.": "Se creó una cuenta para usted en :app.",
+    "To start using it, set your password using the button below.": "Para empezar a usarla, defina su contraseña con el botón de abajo.",
+    "Set password": "Definir contraseña",
+    "This link expires in :count hours and can only be used once.": "Este enlace caduca en :count horas y solo puede usarse una vez.",
+    "If you were not expecting this invitation, you can ignore this email.": "Si no esperaba esta invitación, puede ignorar este correo.",
+    "Confirm your new email": "Confirme su nuevo correo",
+    "This address was registered as the new email of your account in :app.": "Esta dirección se registró como el nuevo correo de su cuenta en :app.",
+    "The change only takes effect after you confirm it.": "El cambio solo es válido después de que lo confirme.",
+    "Confirm email": "Confirmar correo",
+    "If you did not request this change, you can ignore this email.": "Si no solicitó este cambio, puede ignorar este correo."
 }

@@ -30,6 +30,7 @@ import { LoginInput, loginSchema } from "@/schemas/LoginSchema";
 export default function LoginView() {
   const t = useTranslations("auth.login");
   const tValidation = useTranslations("validation");
+  const tRoot = useTranslations();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const passwordRef = useRef<HTMLInputElement | null>(null);
@@ -62,7 +63,9 @@ export default function LoginView() {
     const { data, error } = await handleRequest(() => postLogin(formData));
 
     if (error || !data) {
-      toast.error(formatToastErrorMessage(error, t("error")));
+      toast.error(
+        error && tRoot.has(error) ? tRoot(error) : formatToastErrorMessage(error, t("error")),
+      );
       setLoading(false);
       return;
     }

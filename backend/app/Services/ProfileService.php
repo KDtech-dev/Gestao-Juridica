@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class ProfileService
 {
+    public function __construct(private readonly UserEmailVerificationService $emailVerification) {}
+
     public function getProfile(User $user): array
     {
         return $this->formatProfile($user);
@@ -20,7 +22,11 @@ class ProfileService
     public function updateProfile(User $user, array $data): array
     {
         return DB::transaction(function () use ($user, $data) {
-            $user->update(Arr::only($data, ['name', 'email', 'cpf', 'cor_perfil']));
+            $user->update(Arr::only($data, ['name', 'cpf', 'cor_perfil']));
+
+            if (isset($data['email'])) {
+                $this->emailVerification->alterarEmail($user, $data['email']);
+            }
 
             foreach (['advogado', 'funcionario'] as $relation) {
                 $profile = $user->{$relation};

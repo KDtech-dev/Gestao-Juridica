@@ -51,7 +51,8 @@
       "heroTitle": "Legal management focused on productivity",
       "heroText": "Manage clients, cases, and appointments in one secure, modern interface.",
       "rights": "© 2026 KD Tech. All rights reserved.",
-      "error": "Could not sign in."
+      "error": "Could not sign in.",
+      "emailNotVerified": "Your email has not been confirmed yet. Use the invitation link we sent you or ask the administrator for a new one."
     },
     "forgotPassword": {
       "title": "Forgot Password",
@@ -82,6 +83,26 @@
         "emailInvalid": "Enter a valid email address."
       },
       "throttled": "Please wait a moment before trying again."
+    },
+    "invite": {
+      "title": "Set your password",
+      "subtitle": "Create the password you will use to sign in.",
+      "submit": "Set password",
+      "success": "Password set! You can sign in now.",
+      "invalidToken": "This link is invalid, expired or already used. Ask the administrator for a new invitation.",
+      "passwordDefined": "Password set! You can sign in now.",
+      "emailConfirmed": "Email confirmed!"
+    },
+    "confirmEmail": {
+      "title": "Confirm new email",
+      "subtitle": "Click the button below to confirm the new address of your account.",
+      "submit": "Confirm email",
+      "loading": "Confirming...",
+      "success": "Email confirmed!",
+      "done": "Done! From now on, sign in with the new email.",
+      "error": "Could not confirm the email.",
+      "invalidToken": "This link is invalid, expired or already used.",
+      "goToLogin": "Go to sign in"
     }
   },
   "dashboard": {
@@ -763,7 +784,9 @@
         "avatarUploadError": "Error loading profile picture.",
         "photoFailedCreated": "User created, but the photo was not uploaded: {reason}",
         "photoFailedUpdated": "User saved, but the photo was not uploaded: {reason}",
-        "photoUnknownReason": "unknown error"
+        "photoUnknownReason": "unknown error",
+        "inviteFailed": "User created, but the invitation was not sent. Use \"Resend invitation\".",
+        "emailChangePending": "We sent a confirmation link to {email}. The email only changes after it is confirmed."
       },
       "errors": {
         "load": "Error loading users.",
@@ -771,6 +794,18 @@
         "update": "Error updating user.",
         "delete": "Error removing user.",
         "lastAdmin": "This user is the only administrator of the system and cannot be removed."
+      },
+      "invite": {
+        "pending": "Invitation pending",
+        "verified": "Email verified",
+        "resendInvite": "Resend invitation",
+        "resendEmailChange": "Resend new email confirmation",
+        "sending": "Sending...",
+        "resent": "Invitation resent.",
+        "emailChangeResent": "New email confirmation resent.",
+        "resendError": "Could not resend.",
+        "nothingPending": "There is no pending invitation or email change for this user.",
+        "emailChangePending": "Email change awaiting confirmation: {email}. The current email remains valid until then."
       }
     },
     "newUser": {

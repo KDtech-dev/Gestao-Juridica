@@ -6,6 +6,9 @@ use App\Enums\RoleEnum;
 use App\Notifications\ResetPasswordNotification;
 use App\Services\ProfileColorService;
 use App\Support\Locales;
+use App\Services\UserEmailVerificationService;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Support\Facades\Storage;
@@ -20,9 +23,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @method \Laravel\Sanctum\PersonalAccessToken|null currentAccessToken()
  * @method \Illuminate\Support\Collection getRoleNames()
  */
-class User extends Authenticatable implements HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, HasUuids;
+    use HasApiTokens, HasFactory, HasRoles, HasUuids, MustVerifyEmailTrait, Notifiable;
 
     protected static function booted(): void
     {
@@ -113,6 +116,16 @@ class User extends Authenticatable implements HasLocalePreference
     public function notificacoes()
     {
         return $this->hasMany(Notificacao::class, 'usuario_id');
+    }
+
+    public function emailTokens()
+    {
+        return $this->hasMany(UserEmailToken::class);
+    }
+
+    public function sendEmailVerificationNotification()
+    {
+        app(UserEmailVerificationService::class)->enviarConvite($this);
     }
 
     public function preferredLocale(): string

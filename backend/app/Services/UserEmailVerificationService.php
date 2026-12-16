@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Models\UserEmailToken;
+use App\Notifications\EmailChangeNotification;
+use App\Notifications\UserInviteNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class UserEmailVerificationService
+{
+    public function __construct(private readonly ActivityLogger $activityLogger) {}
+
+    public function enviarConvite(User $user): void
+    {
+        $token = $this->emitirToken($user, UserEmailToken::CONVITE, $user->email);
+
+        $user->notify(
+            (new UserInviteNotification($this->url('definir-senha', $token), $this->horas()))
+                ->locale($user->preferredLocale())
+        );
+    }
+
+    public function enviarConviteSemFalhar(User $user): bool
+    {
+        return $this->semFalhar(fn () => $this->enviarConvite($user));
+    }
+
+    public function alterarEmail(User $user, string $novoEmail): void
+    {
+        if (! $user->hasVerifiedEmail()) {
+            if ($novoEmail !== $user->email) {
+                $user->forceFill(['email' => $novoEmail])->save();
+                DB::afterCommit(fn () => $this->enviarConviteSemFalhar($user->fresh()));
+            }
+
+            return;
+        }
+
+        if ($novoEmail === $user->email) {
+            if ($user->email_pendente !== null) {
+                $this->cancelarTrocaEmail($user);
+            }
+
+            return;
+        }
+
+        if ($novoEmail !== $user->email_pendente) {
+            $user->forceFill(['email_pendente' => $novoEmail])->save();
+            DB::afterCommit(fn () => $this->semFalhar(fn () => $this->enviarConfirmacaoTroca($user->fresh())));
+        }
+    }
+
+    public function cancelarTrocaEmail(User $user): void
+    {
+        $user->forceFill(['email_pendente' => null])->save();
+        $user->emailTokens()->where('tipo', UserEmailToken::TROCA_EMAIL)->delete();
+    }
+
+    public function reenviar(User $user): string
+    {
+        if (! $user->hasVerifiedEmail()) {
+            $this->enviarConvite($user);
+
+            return UserEmailToken::CONVITE;
+        }
+
+        if ($user->email_pendente) {
+            $this->enviarConfirmacaoTroca($user);
+
+            return UserEmailToken::TROCA_EMAIL;
+        }
+
+        throw ValidationException::withMessages(['email' => 'internal.users.invite.nothingPending']);
+    }
+
+    public function definirSenha(string $token, string $senha): User
+    {
+        return DB::transaction(function () use ($token, $senha) {
+            $registro = $this->consumirToken($token, UserEmailToken::CONVITE);
+            $user = $registro->user;
+
+            if ($user->email !== $registro->email) {
+                throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+            }
+
+            $user->forceFill([
+                'password' => Hash::make($senha),
+                'email_verified_at' => now(),
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            $this->activityLogger->record('invite_accepted', 'auth', $user, actor: $user);
+
+            return $user;
+        });
+    }
+
+    public function confirmarTrocaEmail(string $token): User
+    {
+        return DB::transaction(function () use ($token) {
+            $registro = $this->consumirToken($token, UserEmailToken::TROCA_EMAIL);
+            $user = $registro->user;
+
+            if ($user->email_pendente !== $registro->email) {
+                throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+            }
+
+            if (User::where('email', $registro->email)->whereKeyNot($user->id)->exists()) {
+                throw ValidationException::withMessages(['token' => 'validation.email.unique']);
+            }
+
+            $emailAnterior = $user->email;
+
+            $user->forceFill([
+                'email' => $registro->email,
+                'email_pendente' => null,
+                'email_verified_at' => now(),
+            ])->save();
+
+            DB::table(config('auth.passwords.users.table'))->where('email', $emailAnterior)->delete();
+
+            $this->activityLogger->record('email_changed', 'auth', $user, ['email'], actor: $user);
+
+            return $user;
+        });
+    }
+
+    private function semFalhar(callable $envio): bool
+    {
+        try {
+            $envio();
+
+            return true;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
+    }
+
+    private function enviarConfirmacaoTroca(User $user): void
+    {
+        $token = $this->emitirToken($user, UserEmailToken::TROCA_EMAIL, $user->email_pendente);
+
+        Notification::route('mail', $user->email_pendente)->notify(
+            (new EmailChangeNotification($user->name, $this->url('confirmar-email', $token), $this->horas()))
+                ->locale($user->preferredLocale())
+        );
+    }
+
+    private function emitirToken(User $user, string $tipo, string $email): string
+    {
+        $token = Str::random(64);
+
+        $user->emailTokens()->where('tipo', $tipo)->delete();
+        $user->emailTokens()->create([
+            'tipo' => $tipo,
+            'email' => $email,
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => now()->addHours($this->horas()),
+        ]);
+
+        return $token;
+    }
+
+    private function consumirToken(string $token, string $tipo): UserEmailToken
+    {
+        $registro = UserEmailToken::query()
+            ->where('token_hash', hash('sha256', $token))
+            ->where('tipo', $tipo)
+            ->lockForUpdate()
+            ->first();
+
+        if (! $registro || $registro->expires_at->isPast()) {
+            throw ValidationException::withMessages(['token' => 'auth.invite.invalidToken']);
+        }
+
+        $registro->delete();
+
+        return $registro;
+    }
+
+    private function url(string $pagina, string $token): string
+    {
+        return rtrim((string) config('app.frontend_url'), '/').'/'.$pagina.'?token='.$token;
+    }
+
+    private function horas(): int
+    {
+        return (int) config('app.user_email_token_hours', 72);
+    }
+}

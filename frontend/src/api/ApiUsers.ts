@@ -81,6 +81,11 @@ const updateUser = async (
   return response.data;
 };
 
+const resendUserInvite = async (id: string): Promise<{ success: boolean; message: string }> => {
+  const response = await getAxios().post(`/users/${id}/reenviar-convite`);
+  return response.data;
+};
+
 const deleteUser = async (id: string): Promise<void> => {
   await getAxios().delete(`/users/${id}`);
 };
@@ -126,4 +131,5 @@ export {
   postFotoPerfil,
   deleteFotoPerfil,
   resetUserPassword,
+  resendUserInvite,
 };

@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\NotificacaoController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicacaoController;
+use App\Http\Controllers\Api\UserInviteController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\WhatsAppController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -26,6 +27,8 @@ Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
     Route::post('forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:auth-forgot-password');
     Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:auth-reset-password');
+    Route::post('definir-senha', [UserInviteController::class, 'definirSenha'])->middleware('throttle:auth-reset-password');
+    Route::post('confirmar-email', [UserInviteController::class, 'confirmarEmail'])->middleware('throttle:auth-reset-password');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
@@ -190,6 +193,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{user}', [UserController::class, 'show']);
         Route::put('/{user}', [UserController::class, 'update']);
         Route::delete('/{user}', [UserController::class, 'destroy']);
+        Route::post('/{user}/reenviar-convite', [UserController::class, 'reenviarConvite'])
+            ->middleware('throttle:user-invite-resend');
 
         Route::post('{user}/foto', [UserController::class, 'atualizarFoto']);
         Route::delete('{user}/foto', [UserController::class, 'removerFoto']);

@@ -61,8 +61,6 @@ class DocumentoValidacaoTest extends TestCase
             'name' => 'Pessoa',
             'email' => 'pessoa@example.test',
             'cpf' => $cpf,
-            'password' => 'senha1234',
-            'password_confirmation' => 'senha1234',
             'role' => 'funcionario',
             'cor_perfil' => ProfileColors::OPTIONS[1],
         ];

@@ -64,6 +64,10 @@ return [
     */
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+
+    'email_dns_check' => (bool) env('EMAIL_DNS_CHECK', true),
+
+    'user_email_token_hours' => 72,
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

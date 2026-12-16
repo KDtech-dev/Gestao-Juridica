@@ -15,6 +15,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use App\Support\Locales;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 
@@ -25,7 +27,9 @@ class UserService
         private readonly ImageManagerInterface $imageManager,
         private readonly ActivityLogger $activityLogger,
         private readonly AccessControlService $accessControl,
+        private readonly UserEmailVerificationService $emailVerification,
     ) {}
+
     public function criar(array $dados): User
     {
         return DB::transaction(function () use ($dados) {
@@ -38,8 +42,9 @@ class UserService
                 'name'     => $dados['name'],
                 'email'    => $dados['email'],
                 'cpf'      => $dados['cpf'],
-                'password' => Hash::make($dados['password']),
+                'password' => Hash::make(Str::random(64)),
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
+                'locale'   => Locales::normalize(request()?->attributes->get('locale')) ?? Locales::DEFAULT,
             ]);
 
             $this->criarPerfil($user, $dados['role'], $dados, $enderecoId);
@@ -110,9 +115,9 @@ class UserService
                 throw new SelfRoleChangeException();
             }
 
+            $novoEmail = $dados['email'] ?? null;
             $dadosUser = array_filter([
                 'name'  => $dados['name'] ?? null,
-                'email' => $dados['email'] ?? null,
                 'cpf'   => $dados['cpf'] ?? null,
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
             ]);
@@ -148,6 +153,10 @@ class UserService
 
             if (array_key_exists('permissions', $dados)) {
                 $this->accessControl->syncUserPermissions($user->fresh(), $dados['permissions']);
+            }
+
+            if ($novoEmail !== null) {
+                $this->emailVerification->alterarEmail($user, $novoEmail);
             }
 
             return $this->carregarRelacoes($user->fresh());

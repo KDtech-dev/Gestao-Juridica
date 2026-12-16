@@ -20,6 +20,8 @@ class UserResource extends JsonResource
             'email'             => $this->email,
             'cpf'               => $this->cpf,
             'email_verified_at' => $this->email_verified_at,
+            'email_pendente'    => $this->email_pendente,
+            'convite_pendente'  => $this->email_verified_at === null,
             'roles'             => $this->getRoleNames(),
             'permissions'       => $this->getAllPermissions()->pluck('name')->values(),
             'permissions_extras' => $this->getDirectPermissions()->pluck('name')->values(),

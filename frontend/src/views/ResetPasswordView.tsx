@@ -17,17 +17,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { handleRequest } from "@/configs/handleRequest";
 import { formatToastErrorMessage, toast } from "@/utils/toast";
 import { resetPassword } from "@/api/apiResetPassword";
+import { definirSenha } from "@/api/apiConvite";
 
 import { Icon } from "@/components/AppIcon";
 import AuthLanguageSelect from "@/components/auth/AuthLanguageSelect";
 
 import { useTranslations } from "next-intl";
 
-export default function ResetPasswordView() {
+type ResetPasswordViewProps = {
+  mode?: "reset" | "invite";
+};
+
+export default function ResetPasswordView({ mode = "reset" }: ResetPasswordViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isInvite = mode === "invite";
 
   const t = useTranslations("auth.resetPassword");
+  const tInvite = useTranslations("auth.invite");
+  const title = isInvite ? tInvite("title") : t("title");
+  const subtitle = isInvite ? tInvite("subtitle") : t("subtitle");
   const tRoot = useTranslations();
   const tLogin = useTranslations("auth.login");
   const token = searchParams.get("token") ?? "";
@@ -51,7 +60,7 @@ export default function ResetPasswordView() {
 
   const canSubmit =
     !!token &&
-    emailIsValid &&
+    (isInvite || emailIsValid) &&
     !!password &&
     !!passwordConfirmation &&
     passwordsMatch &&
@@ -66,7 +75,7 @@ export default function ResetPasswordView() {
       return;
     }
 
-    if (!emailIsValid) {
+    if (!isInvite && !emailIsValid) {
       toast.error(t("validation.emailInvalid"));
       return;
     }
@@ -84,12 +93,18 @@ export default function ResetPasswordView() {
     setLoading(true);
 
     const { error } = await handleRequest(() =>
-      resetPassword({
-        token,
-        email,
-        password,
-        password_confirmation: passwordConfirmation,
-      }),
+      isInvite
+        ? definirSenha({
+            token,
+            password,
+            password_confirmation: passwordConfirmation,
+          })
+        : resetPassword({
+            token,
+            email,
+            password,
+            password_confirmation: passwordConfirmation,
+          }),
     );
 
     if (error) {
@@ -101,7 +116,7 @@ export default function ResetPasswordView() {
       return;
     }
 
-    toast.success(t("success"));
+    toast.success(isInvite ? tInvite("success") : t("success"));
 
     setPassword("");
     setPasswordConfirmation("");
@@ -152,7 +167,7 @@ export default function ResetPasswordView() {
 
         <Box>
           <Typography fontSize="2rem" fontWeight={700} mb={1.2}>
-            {t("title")}
+            {title}
           </Typography>
 
           <Typography
@@ -161,7 +176,7 @@ export default function ResetPasswordView() {
               opacity: 0.9,
             }}
           >
-            {t("subtitle")}
+            {subtitle}
           </Typography>
         </Box>
 
@@ -219,25 +234,27 @@ export default function ResetPasswordView() {
                   fontWeight={700}
                   color="text.primary"
                 >
-                  {t("title")}
+                  {title}
                 </Typography>
 
                 <Typography color="text.secondary" fontSize="0.88rem">
-                  {t("subtitle")}
+                  {subtitle}
                 </Typography>
               </Box>
 
 
-              <TextField
-                label={t("email")}
-                fullWidth
-                type="email"
-                value={emailFromLink || typedEmail}
-                onChange={(e) => setTypedEmail(e.target.value)}
-                disabled={!!emailFromLink || loading}
-                required={!emailFromLink}
-                autoComplete="email"
-              />
+              {!isInvite && (
+                <TextField
+                  label={t("email")}
+                  fullWidth
+                  type="email"
+                  value={emailFromLink || typedEmail}
+                  onChange={(e) => setTypedEmail(e.target.value)}
+                  disabled={!!emailFromLink || loading}
+                  required={!emailFromLink}
+                  autoComplete="email"
+                />
+              )}
 
 
               <TextField
@@ -337,7 +354,7 @@ export default function ResetPasswordView() {
                   fontWeight: 600,
                 }}
               >
-                {loading ? t("loading") : t("submit")}
+                {loading ? t("loading") : isInvite ? tInvite("submit") : t("submit")}
               </Button>
 
               <Box
