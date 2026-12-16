@@ -45,6 +45,13 @@ class CasoService
                 isset($filters['advogado_id']),
                 fn($q) => $q->where('advogado_id', $filters['advogado_id'])
             )
+            ->when(
+                isset($filters['cliente_id']),
+                fn($q) => $q->whereHas(
+                    'clientes',
+                    fn($cq) => $cq->where('clientes.id', $filters['cliente_id'])
+                )
+            )
             ->latest()
             ->orderBy('id')
             ->paginate($perPage);

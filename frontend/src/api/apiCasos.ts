@@ -13,7 +13,10 @@ export type GetCasosParams = {
   status?: string;
   categoria_id?: string;
   advogado_id?: string;
+  cliente_id?: string;
 };
+
+const MAX_PER_PAGE = 100;
 
 const getCasos = async (
   params: GetCasosParams = {},
@@ -22,6 +25,21 @@ const getCasos = async (
     params: { page: 1, ...params },
   });
   return response.data;
+};
+
+const getCasosDoCliente = async (clienteId: string): Promise<CasoType[]> => {
+  const casos: CasoType[] = [];
+  let page = 1;
+  let lastPage = 1;
+
+  do {
+    const response = await getCasos({ page, per_page: MAX_PER_PAGE, cliente_id: clienteId });
+    casos.push(...response.data);
+    lastPage = response.meta?.last_page ?? page;
+    page += 1;
+  } while (page <= lastPage);
+
+  return casos;
 };
 
 const getCasoById = async (id: string): Promise<CasoType> => {
@@ -118,6 +136,7 @@ const detachClienteCaso = async (
 
 export {
   getCasos,
+  getCasosDoCliente,
   getCasoById,
   postCaso,
   updateCaso,

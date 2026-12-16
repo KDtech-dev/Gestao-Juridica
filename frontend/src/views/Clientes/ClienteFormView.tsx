@@ -21,7 +21,7 @@ import Link from "next/link";
 import { ClienteType, CasoType, StatusCaso } from "@/@core/types";
 import { formatCpfCnpj, formatDateFromApi } from "@/@core/format";
 import { getClienteById, updateCliente } from "@/api/ApiClientes";
-import { getCasos } from "@/api/apiCasos";
+import { getCasosDoCliente } from "@/api/apiCasos";
 import { CreateClientePayload } from "@/schemas/ClienteSchema";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { Icon } from "@/components/AppIcon";
@@ -78,7 +78,7 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
     try {
       const [clienteResponse, casosResponse] = await Promise.all([
         getClienteById(clienteId),
-        canViewCases ? getCasos({ page: 1, per_page: 999 }) : Promise.resolve(null),
+        canViewCases ? getCasosDoCliente(clienteId) : Promise.resolve([]),
       ]);
 
       setCliente(clienteResponse);
@@ -90,10 +90,7 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
         data_nascimento: clienteResponse.data_nascimento ?? "",
       });
 
-      const casoDoCliente = casosResponse?.data.filter((caso) =>
-        caso.clientes?.some((c) => String(c.id) === String(clienteId)),
-      ) ?? [];
-      setCasos(casoDoCliente);
+      setCasos(casosResponse);
     } catch {
       toast.error(t("errors.loadClient"));
     } finally {
