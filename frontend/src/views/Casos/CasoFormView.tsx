@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Autocomplete,
   Box,
@@ -92,7 +92,9 @@ export default function CasoFormView({ mode, casoId }: Props) {
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [loadingCategorias, setLoadingCategorias] = useState(true);
   const [clientesDisponiveis, setClientesDisponiveis] = useState<ClienteType[]>([]);
-  const [loadingClientes, setLoadingClientes] = useState(true);
+  const [loadingClientes, setLoadingClientes] = useState(false);
+  const buscaClienteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buscaClienteAtual = useRef(0);
   const [clientesSelecionados, setClientesSelecionados] =
     useState<ClienteSelecionado[]>([]);
   const [clientesIniciais, setClientesIniciais] =
@@ -148,23 +150,29 @@ export default function CasoFormView({ mode, casoId }: Props) {
     loadCategorias();
   }, []);
 
-  useEffect(() => {
-    let ativo = true;
-
-    getAxios()
-      .get("/clientes", { params: { per_page: 10 } })
-      .then((response) => {
-        if (ativo) setClientesDisponiveis(response.data?.data ?? []);
-      })
-      .catch(() => { })
-      .finally(() => {
-        if (ativo) setLoadingClientes(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
+  useEffect(() => () => {
+    if (buscaClienteTimer.current) clearTimeout(buscaClienteTimer.current);
   }, []);
+
+  const buscarClientes = (termo: string, atraso: number) => {
+    if (buscaClienteTimer.current) clearTimeout(buscaClienteTimer.current);
+    const busca = ++buscaClienteAtual.current;
+    setLoadingClientes(true);
+
+    buscaClienteTimer.current = setTimeout(() => {
+      getAxios()
+        .get("/clientes", { params: { per_page: 20, search: termo.trim() || undefined } })
+        .then((response) => {
+          if (busca === buscaClienteAtual.current) setClientesDisponiveis(response.data?.data ?? []);
+        })
+        .catch(() => {
+          if (busca === buscaClienteAtual.current) setClientesDisponiveis([]);
+        })
+        .finally(() => {
+          if (busca === buscaClienteAtual.current) setLoadingClientes(false);
+        });
+    }, atraso);
+  };
 
   useEffect(() => {
     if (isCreate || !casoId) {
@@ -551,6 +559,13 @@ export default function CasoFormView({ mode, casoId }: Props) {
                       }
                       value={clienteParaAdicionar}
                       onChange={(_, value) => setClienteParaAdicionar(value)}
+                      onOpen={() => buscarClientes("", 0)}
+                      onInputChange={(_, value, reason) => {
+                        if (reason === "input") buscarClientes(value, 350);
+                      }}
+                      filterOptions={(options) => options}
+                      isOptionEqualToValue={(option, value) => option.id === value.id}
+                      noOptionsText={loadingClientes ? t("fields.searchingClients") : t("fields.noClientsFound")}
                       loading={loadingClientes}
                       renderInput={(params) => (
                         <TextField

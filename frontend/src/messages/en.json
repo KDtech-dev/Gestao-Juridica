@@ -559,7 +559,9 @@
           "selectClient": "Client",
           "selectClientPlaceholder": "Search client by name or document...",
           "attachments": "Case Attachments",
-          "attachmentsHelper": "PDF, DOC, DOCX, JPG, or PNG."
+          "attachmentsHelper": "PDF, DOC, DOCX, JPG, or PNG.",
+          "searchingClients": "Searching clients...",
+          "noClientsFound": "No clients found. Type a name, email or CPF/CNPJ."
         },
         "status": {
           "aberto": "Open",
