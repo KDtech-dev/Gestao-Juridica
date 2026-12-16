@@ -759,7 +759,10 @@
         "created": "User created successfully!",
         "updated": "User updated successfully!",
         "deleted": "User removed successfully!",
-        "avatarUploadError": "Error loading profile picture."
+        "avatarUploadError": "Error loading profile picture.",
+        "photoFailedCreated": "User created, but the photo was not uploaded: {reason}",
+        "photoFailedUpdated": "User saved, but the photo was not uploaded: {reason}",
+        "photoUnknownReason": "unknown error"
       },
       "errors": {
         "load": "Error loading users.",

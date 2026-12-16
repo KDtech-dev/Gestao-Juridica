@@ -114,19 +114,6 @@ const resetUserPassword = async (
   return response.data;
 };
 
-const syncUserPermissions = async (
-  id: string,
-  permissions: string[],
-): Promise<string[]> => {
-  const response = await getAxios().put(
-    `/access-control/users/${id}/permissions`,
-    { permissions },
-  );
-  return response.data.data.permissions.map(
-    (permission: { name: string }) => permission.name,
-  );
-};
-
 export {
   getPermissionCatalog,
   getRolePermissions,
@@ -139,5 +126,4 @@ export {
   postFotoPerfil,
   deleteFotoPerfil,
   resetUserPassword,
-  syncUserPermissions,
 };

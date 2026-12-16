@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PermissionEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
@@ -77,6 +78,8 @@ class StoreUserRequest extends FormRequest
             'cpf'      => ['required', 'string', 'size:11', 'unique:users,cpf'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'role'     => ['required', 'string', 'in:funcionario,advogado,admin'],
+            'permissions'   => ['sometimes', 'array'],
+            'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
             'cor_perfil' => ['required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')],
             'endereco'                  => ['nullable', 'array'],
             'endereco.logradouro'       => ['required_with:endereco', 'string', 'max:255'],

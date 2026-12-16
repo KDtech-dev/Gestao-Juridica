@@ -24,6 +24,7 @@ class UserService
     public function __construct(
         private readonly ImageManagerInterface $imageManager,
         private readonly ActivityLogger $activityLogger,
+        private readonly AccessControlService $accessControl,
     ) {}
     public function criar(array $dados): User
     {
@@ -57,7 +58,11 @@ class UserService
                 details: ['role' => $dados['role']],
             );
 
-            return $this->carregarRelacoes($user);
+            if (array_key_exists('permissions', $dados)) {
+                $this->accessControl->syncUserPermissions($user->fresh(), $dados['permissions']);
+            }
+
+            return $this->carregarRelacoes($user->fresh());
         });
     }
 
@@ -139,6 +144,10 @@ class UserService
                     ['role'],
                     details: ['role' => $dados['role']],
                 );
+            }
+
+            if (array_key_exists('permissions', $dados)) {
+                $this->accessControl->syncUserPermissions($user->fresh(), $dados['permissions']);
             }
 
             return $this->carregarRelacoes($user->fresh());

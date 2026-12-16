@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PermissionEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
@@ -40,6 +41,8 @@ class UpdateUserRequest extends FormRequest
             'cpf'      => ['sometimes', 'string', 'size:11', "unique:users,cpf,{$userId}"],
             'password' => ['sometimes', 'confirmed', Password::min(8)->letters()->numbers()],
             'role'     => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
+            'permissions'   => ['sometimes', 'array'],
+            'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
             'cor_perfil' => ['sometimes', 'required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')->ignore($userId)],
 
             'endereco'                  => ['sometimes', 'nullable', 'array'],

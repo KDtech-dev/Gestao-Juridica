@@ -34,7 +34,7 @@ import LocalizedDatePicker from "@/components/LocalizedDatePicker";
 import PasswordVisibilityAdornment from "@/components/PasswordVisibilityAdornment";
 import PickColor from "@/components/PickColor";
 import ExtraPermissionsModal from "@/components/modals/ExtraPermissionsModal";
-import { getPermissionCatalog, getRolePermissions, getUserById, postFotoPerfil, postUser, syncUserPermissions, updateUser } from "@/api/ApiUsers";
+import { getPermissionCatalog, getRolePermissions, getUserById, postFotoPerfil, postUser, updateUser } from "@/api/ApiUsers";
 import { getCategorias } from "@/api/ApiCategorias";
 import type { CategoriaType, RoleType, UserType } from "@/@core/types";
 import type { PermissionCatalogEntry } from "@/api/ApiUsers";
@@ -155,8 +155,13 @@ export default function UserFormView({ mode, userId }: Props) {
     if (isCreate ? !canCreateUser : !canEditUser) return;
     setSaving(true);
     try {
+      const usesExtras = values.role === "advogado" || values.role === "funcionario";
+      const extras = usesExtras
+        ? (values.permissions ?? []).filter((permission) => !rolePermissions.includes(permission))
+        : [];
       const payload = {
         ...values,
+        permissions: canManagePermissions ? extras : undefined,
         advogado: values.role === "advogado" ? values.advogado : undefined,
         funcionario: values.role === "funcionario" ? values.funcionario : undefined,
       };
@@ -170,14 +175,16 @@ export default function UserFormView({ mode, userId }: Props) {
         saved = response.data;
       }
 
-      const selectedPermissions = values.role === "advogado" || values.role === "funcionario"
-        ? (values.permissions ?? []).filter((permission) => !rolePermissions.includes(permission))
-        : [];
-      if (canManagePermissions) {
-        saved.permissions_extras = await syncUserPermissions(String(saved.id), selectedPermissions);
+      if (avatarFile) {
+        try {
+          await postFotoPerfil(String(saved.id), avatarFile);
+        } catch (photoError) {
+          const reason = translateError(photoError) || t("toast.photoUnknownReason");
+          toast.warning(t(isCreate ? "toast.photoFailedCreated" : "toast.photoFailedUpdated", { reason }));
+          if (isCreate) router.push(`/users/${saved.id}/edit`);
+          return;
+        }
       }
-
-      if (avatarFile) await postFotoPerfil(String(saved.id), avatarFile);
 
       toast.success(isCreate ? t("toast.created") : t("toast.updated"));
       router.push("/users");

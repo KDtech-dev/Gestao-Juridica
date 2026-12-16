@@ -775,7 +775,10 @@
         "created": "Usuário criado com sucesso!",
         "updated": "Usuário atualizado com sucesso!",
         "deleted": "Usuário removido com sucesso!",
-        "avatarUploadError": "Erro ao adicionar foto de perfil. Tente novamente."
+        "avatarUploadError": "Erro ao adicionar foto de perfil. Tente novamente.",
+        "photoFailedCreated": "Usuário criado, mas a foto não foi enviada: {reason}",
+        "photoFailedUpdated": "Usuário salvo, mas a foto não foi enviada: {reason}",
+        "photoUnknownReason": "erro desconhecido"
       },
       "errors": {
         "load": "Erro ao carregar usuários.",

@@ -84,7 +84,7 @@ class AccessControlController extends Controller
     public function syncUserPermissions(Request $request, User $user)
     {
         $validated = $request->validate([
-            'permissions' => ['required', 'array'],
+            'permissions' => ['present', 'array'],
             'permissions.*' => ['required', 'string', 'distinct', Rule::enum(PermissionEnum::class)],
         ]);
 

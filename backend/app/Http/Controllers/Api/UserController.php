@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PermissionEnum;
 use App\Exceptions\InvalidCurrentPasswordException;
 use App\Exceptions\LastAdminException;
 use App\Http\Controllers\Controller;
@@ -58,6 +59,7 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request): JsonResponse
     {
+        $this->ensureCanManagePermissions($request);
         $user = $this->userService->criar($request->validated());
 
         return (new UserResource($user))
@@ -67,9 +69,19 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
+        $this->ensureCanManagePermissions($request);
         $user = $this->userService->atualizar($user, $request->validated());
 
         return new UserResource($user);
+    }
+
+    private function ensureCanManagePermissions(Request $request): void
+    {
+        abort_if(
+            $request->has('permissions') && ! $request->user()?->can(PermissionEnum::PermissoesGerenciar->value),
+            403,
+            'Você não tem permissão para gerenciar acessos.',
+        );
     }
 
     public function atualizarFoto(UpdateFotoPerfilRequest $request, User $user): UserResource
