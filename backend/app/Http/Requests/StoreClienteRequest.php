@@ -28,7 +28,7 @@ class StoreClienteRequest extends FormRequest
         return [
             'name'           => ['required', 'string', 'max:255'],
             'cpf_cnpj'       => ['required', 'string', new CpfOuCnpj, 'unique:clientes,cpf_cnpj'],
-            'email'          => ['required', 'email:rfc,dns', 'max:255', 'unique:clientes,email'],
+            'email'          => ['required', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:clientes,email'],
             'telefone'       => ['nullable', 'string', 'max:20'],
             'endereco_id'    => ['nullable', 'exists:enderecos,id'],
             'data_nascimento' => ['nullable', 'date', 'before:today'],

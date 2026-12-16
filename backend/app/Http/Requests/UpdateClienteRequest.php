@@ -40,7 +40,7 @@ class UpdateClienteRequest extends FormRequest
             'email'           => [
                 'sometimes',
                 'nullable',
-                'email:rfc,dns',
+                config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc',
                 'max:255',
                 Rule::unique('clientes', 'email')->ignore($clienteId),
             ],
