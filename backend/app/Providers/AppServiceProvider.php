@@ -2,33 +2,33 @@
 
 namespace App\Providers;
 
+use App\Builders\ResponseBuilder;
+use App\Builders\UploadBuilder;
+use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\Cliente;
 use App\Models\Compromisso;
-use App\Models\Advogado;
 use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
 use App\Observers\AuditableObserver;
-use App\Builders\ResponseBuilder;
-use App\Builders\UploadBuilder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->singleton('api-response', function () {
-            return new ResponseBuilder();
+            return new ResponseBuilder;
         });
 
         $this->app->singleton('api-upload', function () {
-            return new UploadBuilder();
+            return new UploadBuilder;
         });
     }
 
@@ -42,8 +42,8 @@ class AppServiceProvider extends ServiceProvider
             $identifier = Str::lower(trim((string) $request->input('identifier')));
 
             return [
-                Limit::perMinute(5)->by('identifier:' . $identifier . '|' . $request->ip()),
-                Limit::perMinute(20)->by('ip:' . $request->ip()),
+                Limit::perMinute(5)->by('identifier:'.$identifier.'|'.$request->ip()),
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
             ];
         });
 
@@ -52,8 +52,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth-reset-password', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            return config('app.frontend_url') . '/reset-password?token=' . $token
-                . '&email=' . urlencode($notifiable->getEmailForPasswordReset());
+            return config('app.frontend_url').'/reset-password?token='.$token
+                .'&email='.urlencode($notifiable->getEmailForPasswordReset());
         });
     }
 }

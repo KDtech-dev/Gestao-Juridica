@@ -1,35 +1,34 @@
 <?php
 
+use App\Enums\PermissionEnum;
+use App\Http\Controllers\Api\AccessControlController;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AdvogadoPublicoController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AnexoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CasoController;
+use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\CompromissoController;
+use App\Http\Controllers\Api\ComunicacaoDjenController;
+use App\Http\Controllers\Api\NotificacaoController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicacaoController;
-use App\Http\Controllers\Api\CategoriaController;
-use App\Http\Controllers\Api\NotificacaoController;
 use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\Api\CasoController;
-use App\Http\Controllers\Api\AnexoController;
-use App\Http\Controllers\Api\ComunicacaoDjenController;
-use App\Http\Controllers\Api\AccessControlController;
-use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\WhatsAppController;
 use App\Http\Controllers\Auth\PasswordResetController;
-use App\Enums\PermissionEnum;
+use Illuminate\Support\Facades\Route;
 
 Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate']);
 
 Route::prefix('auth')->group(function () {
-    Route::post('login',          [AuthController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
     Route::post('forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:auth-forgot-password');
     Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:auth-reset-password');
 
-
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('logout',  [AuthController::class, 'logout']);
+        Route::post('logout', [AuthController::class, 'logout']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 });
@@ -37,13 +36,11 @@ Route::prefix('auth')->group(function () {
 Route::get('categorias', [CategoriaController::class, 'index']);
 Route::get('/advogados', [AdvogadoPublicoController::class, 'index']);
 
-
-
 Route::prefix('posts')->group(function () {
-    Route::get('/',                          [PostController::class, 'index']);
-    Route::get('/{post}',                    [PostController::class, 'show']);
-    Route::get('/{post}/anexos/{anexo}',              [PostController::class, 'anexo'])->name('api.posts.anexos.show');
-    Route::get('/{post}/anexos/{anexo}/download',     [PostController::class, 'anexoDownload'])->name('api.posts.anexos.download');
+    Route::get('/', [PostController::class, 'index']);
+    Route::get('/{post}', [PostController::class, 'show']);
+    Route::get('/{post}/anexos/{anexo}', [PostController::class, 'anexo'])->name('api.posts.anexos.show');
+    Route::get('/{post}/anexos/{anexo}/download', [PostController::class, 'anexoDownload'])->name('api.posts.anexos.download');
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -85,9 +82,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::prefix('profile')->group(function () {
         Route::get('/available-colors', [ProfileController::class, 'availableColors']);
-        Route::get('/',         [ProfileController::class, 'show']);
+        Route::get('/', [ProfileController::class, 'show']);
         Route::post('/foto', [ProfileController::class, 'updatePhoto']);
-        Route::put('/',         [ProfileController::class, 'update']);
+        Route::put('/', [ProfileController::class, 'update']);
         Route::put('/password', [ProfileController::class, 'updatePassword']);
     });
 
@@ -154,7 +151,6 @@ Route::middleware('auth:sanctum')->group(function () {
             ]);
     });
 
-
     Route::prefix('compromissos')->group(function () {
         Route::get('/', [CompromissoController::class, 'index'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CompromissosVisualizar))
@@ -178,19 +174,19 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::prefix('notificacoes')->group(function () {
-        Route::get('/',                        [NotificacaoController::class, 'index']);
-        Route::patch('/lidas',                 [NotificacaoController::class, 'marcarTodasComoLidas']);
-        Route::patch('/{notificacao}/lida',    [NotificacaoController::class, 'marcarComoLida']);
-        Route::delete('/',                     [NotificacaoController::class, 'limpar']);
+        Route::get('/', [NotificacaoController::class, 'index']);
+        Route::patch('/lidas', [NotificacaoController::class, 'marcarTodasComoLidas']);
+        Route::patch('/{notificacao}/lida', [NotificacaoController::class, 'marcarComoLida']);
+        Route::delete('/', [NotificacaoController::class, 'limpar']);
     });
 
     Route::prefix('users')->middleware('role:admin')->group(function () {
         Route::get('/available-colors', [UserController::class, 'availableColors']);
-        Route::get('/',               [UserController::class, 'index']);
-        Route::post('/',              [UserController::class, 'store']);
-        Route::get('/{user}',        [UserController::class, 'show']);
-        Route::put('/{user}',        [UserController::class, 'update']);
-        Route::delete('/{user}',     [UserController::class, 'destroy']);
+        Route::get('/', [UserController::class, 'index']);
+        Route::post('/', [UserController::class, 'store']);
+        Route::get('/{user}', [UserController::class, 'show']);
+        Route::put('/{user}', [UserController::class, 'update']);
+        Route::delete('/{user}', [UserController::class, 'destroy']);
 
         Route::post('{user}/foto', [UserController::class, 'atualizarFoto']);
         Route::delete('{user}/foto', [UserController::class, 'removerFoto']);

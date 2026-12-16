@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -58,7 +57,7 @@ class PasswordResetController extends Controller
     {
         return match ($status) {
             Password::INVALID_TOKEN => 'auth.resetPassword.invalidToken',
-            Password::INVALID_USER  => 'auth.resetPassword.invalidUser',
+            Password::INVALID_USER => 'auth.resetPassword.invalidUser',
             Password::RESET_THROTTLED => 'auth.resetPassword.throttled',
             default => 'auth.resetPassword.error',
         };

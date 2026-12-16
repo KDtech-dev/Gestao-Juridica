@@ -8,7 +8,7 @@ class ForgotPasswordRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; 
+        return true;
     }
 
     public function rules(): array
@@ -22,7 +22,7 @@ class ForgotPasswordRequest extends FormRequest
     {
         return [
             'email.required' => 'validation.email.required',
-            'email.email'    => 'validation.email.invalid',
+            'email.email' => 'validation.email.invalid',
         ];
     }
 }

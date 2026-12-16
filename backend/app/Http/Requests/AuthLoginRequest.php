@@ -23,7 +23,7 @@ class AuthLoginRequest extends FormRequest
     {
         return [
             'identifier.required' => 'validation.identifier.required',
-            'password.required'   => 'validation.password.required',
+            'password.required' => 'validation.password.required',
         ];
     }
 
@@ -36,7 +36,7 @@ class AuthLoginRequest extends FormRequest
             $cleanCpf = preg_replace('/\D/', '', $identifier);
             $isCpf = preg_match('/^\d{11}$/', $cleanCpf);
 
-            if (!$isEmail && !$isCpf) {
+            if (! $isEmail && ! $isCpf) {
                 $validator->errors()->add('identifier', 'validation.identifier.invalid');
             }
         });

@@ -13,14 +13,11 @@ class AuthService implements IAuthService
 {
     public function __construct(private readonly ActivityLogger $activityLogger) {}
 
-    /**
-     * @param array{email:string,password:string,cpf:string} $credentials
-     */
     public function login(array $credentials): array
     {
         $identifier = $credentials['identifier'] ?? null;
 
-        if (!$identifier) {
+        if (! $identifier) {
             throw ValidationException::withMessages([
                 'login' => 'Informe CPF ou e-mail.',
             ]);
@@ -29,7 +26,7 @@ class AuthService implements IAuthService
         $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'cpf';
         $user = User::where($field, $identifier)->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'login' => 'Credenciais inválidas.',
             ]);
@@ -46,7 +43,7 @@ class AuthService implements IAuthService
 
         return [
             'token' => $token,
-            'user'  => new UserResource($user),
+            'user' => new UserResource($user),
         ];
     }
 
@@ -54,7 +51,7 @@ class AuthService implements IAuthService
     {
         $accessToken = PersonalAccessToken::findToken($token);
 
-        if (!$accessToken) {
+        if (! $accessToken) {
             throw new AuthenticationException('Não autenticado');
         }
 
@@ -65,14 +62,11 @@ class AuthService implements IAuthService
         $accessToken->delete();
     }
 
-    /**
-     * @return array{token:string,user:UserResource}
-     */
     public function refresh(string $token): array
     {
         $accessToken = PersonalAccessToken::findToken($token);
 
-        if (!$accessToken) {
+        if (! $accessToken) {
             throw new AuthenticationException('Não autenticado');
         }
 
@@ -83,7 +77,7 @@ class AuthService implements IAuthService
 
         return [
             'token' => $newToken,
-            'user'  => new UserResource($user),
+            'user' => new UserResource($user),
         ];
     }
 }
