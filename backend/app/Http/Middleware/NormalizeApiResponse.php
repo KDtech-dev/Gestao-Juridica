@@ -24,7 +24,7 @@ class NormalizeApiResponse
 
         $httpSuccess = $response->getStatusCode() >= 200 && $response->getStatusCode() < 300;
         $success = $payload['success'] ?? $httpSuccess;
-        if (isset($payload['status']) && !isset($payload['success'])) {
+        if (isset($payload['status']) && is_bool($payload['status']) && !isset($payload['success'])) {
             $success = $payload['status'];
             unset($payload['status']);
         }
