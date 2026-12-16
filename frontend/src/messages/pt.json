@@ -78,7 +78,8 @@
       "hidePassword": "Ocultar senha",
       "validation": {
         "passwordMinLength": "A senha deve ter pelo menos 8 caracteres.",
-        "passwordMismatch": "As senhas não coincidem."
+        "passwordMismatch": "As senhas não coincidem.",
+        "emailInvalid": "Informe um e-mail válido."
       },
       "throttled": "Aguarde um momento antes de tentar novamente."
     }

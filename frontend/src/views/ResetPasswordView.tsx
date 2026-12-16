@@ -59,7 +59,10 @@ export default function ResetPasswordView() {
   const currentLanguage = languageOptions[language];
   const languageLabel = headerT(`language.${currentLanguage.labelKey}`);
   const token = searchParams.get("token") ?? "";
-  const email = searchParams.get("email") ?? "";
+  const emailFromLink = (searchParams.get("email") ?? searchParams.get("amp;email") ?? "").trim();
+  const [typedEmail, setTypedEmail] = useState("");
+  const email = emailFromLink || typedEmail.trim();
+  const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -80,7 +83,7 @@ export default function ResetPasswordView() {
 
   const canSubmit =
     !!token &&
-    !!email &&
+    emailIsValid &&
     !!password &&
     !!passwordConfirmation &&
     passwordsMatch &&
@@ -90,8 +93,13 @@ export default function ResetPasswordView() {
   const handleSubmit = async () => {
     if (loading) return;
 
-    if (!token || !email) {
+    if (!token) {
       toast.error(t("invalidToken"));
+      return;
+    }
+
+    if (!emailIsValid) {
+      toast.error(t("validation.emailInvalid"));
       return;
     }
 
@@ -359,8 +367,11 @@ export default function ResetPasswordView() {
                 label={t("email")}
                 fullWidth
                 type="email"
-                value={email}
-                disabled
+                value={emailFromLink || typedEmail}
+                onChange={(e) => setTypedEmail(e.target.value)}
+                disabled={!!emailFromLink || loading}
+                required={!emailFromLink}
+                autoComplete="email"
               />
 
 

@@ -78,7 +78,8 @@
       "hidePassword": "Hide password",
       "validation": {
         "passwordMinLength": "Password must be at least 8 characters long.",
-        "passwordMismatch": "Passwords do not match."
+        "passwordMismatch": "Passwords do not match.",
+        "emailInvalid": "Enter a valid email address."
       },
       "throttled": "Please wait a moment before trying again."
     }
