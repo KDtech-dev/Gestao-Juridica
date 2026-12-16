@@ -17,13 +17,14 @@ import {
 import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { getRouteByRole } from "@/utils/redirectByRole";
 import { logoSrc } from "@/configs/branding";
 import { useTranslations } from "next-intl";
 import { useThemeMode } from "@/theme/ThemeRegistry";
+import { useIsClient } from "@/hooks/useIsClient";
 import { Icon } from "@/components/AppIcon";
 import { useLanguage, type Language } from "@/context/LanguageContext";
 
@@ -37,11 +38,7 @@ const languageOptions: Record<
 };
 
 export function Header() {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   const t = useTranslations("public.header");
   const theme = useTheme();
