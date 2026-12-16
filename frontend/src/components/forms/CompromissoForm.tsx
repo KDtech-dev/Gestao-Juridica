@@ -28,6 +28,7 @@ type UsuarioOption = Pick<UserType, "id" | "name">;
 type Props = {
   id: string;
   initialValues?: Partial<CompromissoFormValues>;
+  originalStartsAt?: Date | null;
   disabled?: boolean;
   onSubmit: (payload: CompromissoPayload) => void;
 };
@@ -83,6 +84,7 @@ function fromDateTimeInputValue(value: string) {
 export function CompromissoForm({
   id,
   initialValues,
+  originalStartsAt,
   disabled = false,
   onSubmit,
 }: Props) {
@@ -117,7 +119,7 @@ export function CompromissoForm({
       ...initialValues,
       userId: initialValues?.userId ?? (user ? String(user.id) : ""),
     },
-    resolver: zodResolver(createCompromissoSchema(tv)),
+    resolver: zodResolver(createCompromissoSchema(tv, originalStartsAt)),
   });
 
   const onSubmitForm = (values: CompromissoFormValues) => {

@@ -44,6 +44,7 @@ export function EditCompromissoModal({
         key={`${initialValues?.titulo ?? "edit"}-${initialValues?.startsAt?.toISOString() ?? ""}`}
         id={formId}
         initialValues={initialValues}
+        originalStartsAt={initialValues?.startsAt ?? null}
         disabled={submitting}
         onSubmit={onSubmit}
       />

@@ -17,7 +17,10 @@ export const COMPROMISSO_STATUS = [
     "CANCELADO",
 ] as const;
 
-export const createCompromissoSchema = (t: TFunction) =>
+const sameMinute = (a: Date, b: Date) =>
+    Math.floor(a.getTime() / 60000) === Math.floor(b.getTime() / 60000);
+
+export const createCompromissoSchema = (t: TFunction, originalStartsAt?: Date | null) =>
     z
         .object({
             titulo: z.string().min(1, t("titulo.required")).max(255, t("titulo.max")),
@@ -37,7 +40,9 @@ export const createCompromissoSchema = (t: TFunction) =>
                 return;
             }
 
-            if (data.startsAt.getTime() < Date.now()) {
+            const unchanged = originalStartsAt && sameMinute(data.startsAt, originalStartsAt);
+
+            if (!unchanged && data.startsAt.getTime() < Date.now()) {
                 ctx.addIssue({
                     code: "custom",
                     message: t("startsAt.before_now"),

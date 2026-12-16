@@ -4,12 +4,17 @@ namespace App\Http\Requests;
 
 use App\Enums\StatusCompromisso;
 use App\Enums\TipoCompromisso;
+use App\Http\Requests\Concerns\ValidatesCompromissoNotInPast;
+use App\Models\Compromisso;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateCompromissoRequest extends FormRequest
 {
+    use ValidatesCompromissoNotInPast;
+
     public function authorize(): bool
     {
         return true;
@@ -28,6 +33,11 @@ class UpdateCompromissoRequest extends FormRequest
             'anexo' => ['nullable', 'file'],
             'user_id' => ['sometimes', 'string', 'uuid', 'exists:users,id'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(fn (Validator $validator) => $this->rejectPastSchedule($validator, $this->route('compromisso') instanceof Compromisso ? $this->route('compromisso') : null));
     }
 
     protected function prepareForValidation(): void

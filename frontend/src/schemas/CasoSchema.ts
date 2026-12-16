@@ -3,16 +3,6 @@ import type { useTranslations } from "next-intl";
 
 type TFunction = ReturnType<typeof useTranslations>;
 
-const isNotBeforeToday = (value?: string | null) => {
-  if (!value) return true;
-  const inputDate = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(inputDate.getTime())) return true;
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return inputDate >= today;
-};
 
 export const createCasoClientePayloadSchema = () =>
   z.object({
@@ -53,14 +43,7 @@ const casoBaseObjectSchema = (t: TFunction) =>
     anexos_remover: z.array(z.string()).optional(),
   });
 
-export const createCasoSchema = (t: TFunction) =>
-  casoBaseObjectSchema(t).refine(
-    (data) => isNotBeforeToday(data.data_abertura),
-    {
-      message: t("data_abertura.before_today"),
-      path: ["data_abertura"],
-    },
-  );
+export const createCasoSchema = (t: TFunction) => casoBaseObjectSchema(t);
 
 export const updateCasoSchema = (t: TFunction) =>
   casoBaseObjectSchema(t)
