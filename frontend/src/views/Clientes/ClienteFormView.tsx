@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import {
@@ -53,7 +53,7 @@ function detailValue(value?: string | null) {
 export default function ClienteFormView({ mode, clienteId }: Props) {
   const [cliente, setCliente] = useState<ClienteType | null>(null);
   const [casos, setCasos] = useState<CasoType[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedClienteId, setLoadedClienteId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState<CreateClientePayload>(
     {} as CreateClientePayload,
@@ -66,41 +66,43 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
   const canViewCases = hasPermission("casos.visualizar");
   const isEdit = mode === "edit";
 
-  const loadCliente = useCallback(async () => {
+  const loading = !!clienteId && loadedClienteId !== clienteId;
+
+  useEffect(() => {
     if (!clienteId) {
       toast.error(t("errors.loadClient"));
-      setLoading(false);
       return;
     }
 
-    setLoading(true);
+    let active = true;
 
-    try {
-      const [clienteResponse, casosResponse] = await Promise.all([
-        getClienteById(clienteId),
-        canViewCases ? getCasosDoCliente(clienteId) : Promise.resolve([]),
-      ]);
-
-      setCliente(clienteResponse);
-      setForm({
-        name: clienteResponse.name ?? "",
-        cpf_cnpj: clienteResponse.cpf_cnpj ?? "",
-        email: clienteResponse.email ?? "",
-        telefone: clienteResponse.telefone ?? "",
-        data_nascimento: clienteResponse.data_nascimento ?? "",
+    Promise.all([
+      getClienteById(clienteId),
+      canViewCases ? getCasosDoCliente(clienteId) : Promise.resolve([]),
+    ])
+      .then(([clienteResponse, casosResponse]) => {
+        if (!active) return;
+        setCliente(clienteResponse);
+        setForm({
+          name: clienteResponse.name ?? "",
+          cpf_cnpj: clienteResponse.cpf_cnpj ?? "",
+          email: clienteResponse.email ?? "",
+          telefone: clienteResponse.telefone ?? "",
+          data_nascimento: clienteResponse.data_nascimento ?? "",
+        });
+        setCasos(casosResponse);
+      })
+      .catch(() => {
+        if (active) toast.error(t("errors.loadClient"));
+      })
+      .finally(() => {
+        if (active) setLoadedClienteId(clienteId);
       });
 
-      setCasos(casosResponse);
-    } catch {
-      toast.error(t("errors.loadClient"));
-    } finally {
-      setLoading(false);
-    }
+    return () => {
+      active = false;
+    };
   }, [canViewCases, clienteId, t]);
-
-  useEffect(() => {
-    loadCliente();
-  }, [loadCliente]);
 
   const handleEditSubmit = async () => {
     if (!hasPermission("clientes.editar") || !cliente) return;

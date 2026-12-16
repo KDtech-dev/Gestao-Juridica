@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Autocomplete,
   Avatar,
@@ -66,7 +66,9 @@ export default function UserFormView({ mode, userId }: Props) {
   const canCreateUser = hasPermission("usuarios.criar");
   const isCreate = mode === "create";
   const isView = mode === "view";
-  const [loading, setLoading] = useState(!isCreate);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const loading = !isCreate && !!userId && loadedUserId !== userId;
+  const messages = useRef({ tf, translateError });
   const [saving, setSaving] = useState(false);
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
   const [permissionModalKey, setPermissionModalKey] = useState(0);
@@ -88,7 +90,9 @@ export default function UserFormView({ mode, userId }: Props) {
   });
   const { reset } = methods;
   const role = useWatch({ control: methods.control, name: "role" }) as RoleType | undefined;
-  const permissions = methods.watch("permissions") ?? [];
+  const corPerfil = useWatch({ control: methods.control, name: "cor_perfil" });
+  const watchedPermissions = useWatch({ control: methods.control, name: "permissions" });
+  const permissions = useMemo(() => watchedPermissions ?? [], [watchedPermissions]);
   const roleWithExtras = canManagePermissions && (role === "advogado" || role === "funcionario") ? role : null;
   const [rolePermissionsState, setRolePermissionsState] = useState<{ role: string; names: string[]; failed: boolean } | null>(null);
   const rolePermissionsLoaded = !!roleWithExtras && rolePermissionsState?.role === roleWithExtras;
@@ -114,22 +118,40 @@ export default function UserFormView({ mode, userId }: Props) {
   }, [roleWithExtras]);
 
   useEffect(() => {
-    if (canManagePermissions) {
-      getPermissionCatalog().then(setPermissionCatalog).catch((error) => {
-        toast.error(translateError(error) || tf("errors.permissions"));
-      });
-    }
-    getCategorias().then((response) => setCategorias(response.data)).catch(() => setCategorias([]));
-  }, [canManagePermissions, translateError]);
+    messages.current = { tf, translateError };
+  });
 
   useEffect(() => {
-    if (isCreate || !userId) {
-      setLoading(false);
-      return;
+    let active = true;
+
+    if (canManagePermissions) {
+      getPermissionCatalog()
+        .then((catalog) => {
+          if (active) setPermissionCatalog(catalog);
+        })
+        .catch((error) => {
+          if (!active) return;
+          const { tf: translate, translateError: translateApiError } = messages.current;
+          toast.error(translateApiError(error) || translate("errors.permissions"));
+        });
     }
+    getCategorias()
+      .then((response) => {
+        if (active) setCategorias(response.data);
+      })
+      .catch(() => {
+        if (active) setCategorias([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [canManagePermissions]);
+
+  useEffect(() => {
+    if (isCreate || !userId) return;
 
     let active = true;
-    setLoading(true);
     getUserById(userId)
       .then((response) => {
         if (!active) return;
@@ -137,11 +159,17 @@ export default function UserFormView({ mode, userId }: Props) {
         reset(defaults(response.data));
         setAvatarPreview(response.data.foto_perfil_url ?? null);
       })
-      .catch((error) => toast.error(translateError(error) || tf("errors.load")))
-      .finally(() => active && setLoading(false));
+      .catch((error) => {
+        if (!active) return;
+        const { tf: translate, translateError: translateApiError } = messages.current;
+        toast.error(translateApiError(error) || translate("errors.load"));
+      })
+      .finally(() => {
+        if (active) setLoadedUserId(userId);
+      });
 
     return () => { active = false; };
-  }, [isCreate, userId, reset, translateError]);
+  }, [isCreate, userId, reset]);
 
   const handleAvatarSelect = (file?: File) => {
     if (!file) return;
@@ -209,7 +237,6 @@ export default function UserFormView({ mode, userId }: Props) {
 
   const pageTitle = mode === "create" ? tf("title.create") : mode === "edit" ? tf("title.edit") : tf("title.view");
   const roleFieldsEnabled = role === "advogado" || role === "funcionario";
-  const corPerfil = methods.watch("cor_perfil");
   const corPerfilText = profileColorTextColor(corPerfil);
   const bannerBackground = corPerfil
     ? `linear-gradient(90deg, ${corPerfil} 0%, ${corPerfil}99 100%)`

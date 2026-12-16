@@ -24,7 +24,7 @@ import {
 import { Icon } from "@/components/AppIcon";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useNotifications } from "@/context/NotificationsContext";
 import { NewCompromissoModal } from "@/components/modals/NewCompromissoModal";
@@ -79,7 +79,11 @@ export default function CompromissoListView() {
   const [tipoFilter, setTipoFilter] = useState<TipoFilter>("todos");
 
   const [compromissos, setCompromissos] = useState<Compromisso[]>([]);
-  const [loading, setLoading] = useState(true);
+  const requestKey = `${visao}|${agendaPeriod}`;
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const loading = settledKey !== requestKey || reloading;
+  const latestRequest = useRef(0);
   const [error, setError] = useState<string | null>(null);
 
   const [page, setPage] = useState(1);
@@ -98,24 +102,39 @@ export default function CompromissoListView() {
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const loadCompromissos = useCallback(async () => {
-    if (authLoading || !isAuthenticated) return;
+  const fetchCompromissos = useCallback(() => {
+    const request = ++latestRequest.current;
 
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await listCompromissos(visao, { periodo: agendaPeriod });
-      setCompromissos(data);
-    } catch (err) {
-      setError(getApiErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [agendaPeriod, authLoading, isAuthenticated, visao]);
+    return listCompromissos(visao, { periodo: agendaPeriod })
+      .then((data) => {
+        if (request !== latestRequest.current) return;
+        setCompromissos(data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (request === latestRequest.current) setError(getApiErrorMessage(err));
+      })
+      .finally(() => {
+        if (request !== latestRequest.current) return;
+        setSettledKey(requestKey);
+        setReloading(false);
+      });
+  }, [agendaPeriod, requestKey, visao]);
+
+  const loadCompromissos = useCallback(() => {
+    if (authLoading || !isAuthenticated) return Promise.resolve();
+    setReloading(true);
+    setError(null);
+    return fetchCompromissos();
+  }, [authLoading, fetchCompromissos, isAuthenticated]);
 
   useEffect(() => {
-    void loadCompromissos();
-  }, [loadCompromissos]);
+    if (authLoading || !isAuthenticated) return;
+    void fetchCompromissos();
+    return () => {
+      latestRequest.current += 1;
+    };
+  }, [authLoading, fetchCompromissos, isAuthenticated]);
 
   const sortedCompromissos = useMemo(
     () =>

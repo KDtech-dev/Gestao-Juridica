@@ -23,7 +23,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import { useForm, FormProvider, Controller } from "react-hook-form";
+import { useForm, useWatch, FormProvider, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -87,7 +87,9 @@ export default function CasoFormView({ mode, casoId }: Props) {
   const router = useRouter();
   const isView = mode === "view";
   const isCreate = mode === "create";
-  const [loading, setLoading] = useState(!isCreate);
+  const [loadedCasoId, setLoadedCasoId] = useState<string | null>(null);
+  const loading = !isCreate && !!casoId && loadedCasoId !== casoId;
+  const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [loadingCategorias, setLoadingCategorias] = useState(true);
@@ -133,7 +135,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
     setValue,
     formState: { isDirty },
   } = methods;
-  const numeroProcessoAtual = methods.watch("numero_processo");
+  const numeroProcessoAtual = useWatch({ control, name: "numero_processo" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -175,13 +177,13 @@ export default function CasoFormView({ mode, casoId }: Props) {
   };
 
   useEffect(() => {
-    if (isCreate || !casoId) {
-      setLoading(false);
-      return;
-    }
+    tRef.current = t;
+  });
+
+  useEffect(() => {
+    if (isCreate || !casoId) return;
 
     let ativo = true;
-    setLoading(true);
 
     getCasoById(casoId)
       .then((caso) => {
@@ -209,16 +211,16 @@ export default function CasoFormView({ mode, casoId }: Props) {
         setAnexosExistentes(caso.anexos ?? []);
       })
       .catch(() => {
-        toast.error(t("errors.load"));
+        if (ativo) toast.error(tRef.current("errors.load"));
       })
       .finally(() => {
-        if (ativo) setLoading(false);
+        if (ativo) setLoadedCasoId(casoId);
       });
 
     return () => {
       ativo = false;
     };
-  }, [isCreate, casoId, reset, t]);
+  }, [isCreate, casoId, reset]);
 
   const hasClientesChanged = useMemo(() => {
     if (clientesSelecionados.length !== clientesIniciais.length) return true;

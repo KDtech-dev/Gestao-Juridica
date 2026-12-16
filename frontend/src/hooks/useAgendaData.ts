@@ -22,7 +22,8 @@ function useCompromissoList(
   fetcher: () => Promise<Compromisso[]>,
 ) {
   const [data, setData] = useState<Compromisso[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const loading = settledKey !== key;
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
@@ -30,27 +31,22 @@ function useCompromissoList(
   useEffect(() => {
     fetcherRef.current = fetcher;
   });
-  const loadedKeyRef = useRef<string | null>(null);
-
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-
-    if (loadedKeyRef.current !== key) setLoading(true);
-    setError(null);
 
     fetcherRef
       .current()
       .then((result) => {
         if (cancelled) return;
-        loadedKeyRef.current = key;
         setData(result);
+        setError(null);
       })
       .catch((err) => {
         if (!cancelled) setError(getApiErrorMessage(err));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setSettledKey(key);
       });
 
     return () => {

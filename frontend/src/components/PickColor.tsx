@@ -28,12 +28,13 @@ const PickColor = ({
   const watchedColor = watch(name) as string | null | undefined;
   const [colors, setColors] = useState<string[]>([...PROFILE_COLORS]);
   const [usedColors, setUsedColors] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const requestKey = `${scope}|${excludeUserId ?? ""}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     getAvailableProfileColors(scope, excludeUserId)
       .then(({ colors: availableColors, used }) => {
         if (!active) return;
@@ -60,12 +61,14 @@ const PickColor = ({
         setColors([]);
         setUsedColors([...PROFILE_COLORS]);
       })
-      .finally(() => active && setLoading(false));
+      .finally(() => {
+        if (active) setLoadedKey(requestKey);
+      });
 
     return () => {
       active = false;
     };
-  }, [excludeUserId, getValues, name, scope, setValue]);
+  }, [defaultColor, excludeUserId, getValues, name, requestKey, scope, setValue]);
 
   const colorCode = watchedColor || defaultColor;
   const colorName = profileColorName(colorCode, locale);

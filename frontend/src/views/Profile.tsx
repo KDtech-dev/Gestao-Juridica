@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import { useAuth } from "@/hooks/useAuth";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createProfileFormSchema,
@@ -241,7 +241,7 @@ export default function ProfileView() {
       }
     }
   };
-  const corPerfil = form.watch("cor_perfil");
+  const corPerfil = useWatch({ control: form.control, name: "cor_perfil" });
   const corPerfilText = profileColorTextColor(corPerfil);
   const bannerBackground = corPerfil
     ? `linear-gradient(90deg, ${corPerfil} 0%, ${corPerfil}99 100%)`

@@ -44,7 +44,6 @@ export default function ClientesView() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ClienteType | null>(null);
   const [clientes, setClientes] = useState<ClienteType[]>([]);
-  const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [total, setTotal] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -57,9 +56,12 @@ export default function ClientesView() {
   });
   const theme = useTheme();
   const router = useRouter();
+  const requestKey = `${paginationModel.page}|${paginationModel.pageSize}|${debouncedSearch}|${refreshKey}`;
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const loading = settledKey !== requestKey;
+
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
 
     getClientes({
       page: paginationModel.page + 1,
@@ -68,6 +70,7 @@ export default function ClientesView() {
       signal: controller.signal,
     })
       .then(({ data, meta }) => {
+        if (controller.signal.aborted) return;
         setClientes(data);
         setTotal(meta.total);
       })
@@ -75,11 +78,11 @@ export default function ClientesView() {
         if (!controller.signal.aborted) toast.error(t("errors.load"));
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) setSettledKey(requestKey);
       });
 
     return () => controller.abort();
-  }, [paginationModel, debouncedSearch, refreshKey, t]);
+  }, [paginationModel, debouncedSearch, refreshKey, requestKey, t]);
 
   const isSearching = search.trim().length > 0;
 

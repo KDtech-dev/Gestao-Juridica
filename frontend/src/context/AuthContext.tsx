@@ -107,23 +107,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.getItem(auth.userDataKeyName),
     );
     const nextUser = token && storedUser ? storedUser : null;
+    let active = true;
 
     if (!nextUser) {
       queueMicrotask(() => {
+        if (!active) return;
         setUser(null);
         setLoading(false);
       });
-      return;
+      return () => {
+        active = false;
+      };
     }
 
-    setUser(nextUser);
     getAxios()
       .get("/profile")
       .then((response) => {
+        if (!active) return;
         const profile = safeParseUser(
           JSON.stringify(response.data?.data?.user ?? response.data?.user),
         );
-        if (!profile) return;
+        if (!profile) {
+          setUser(nextUser);
+          return;
+        }
 
         const storage = localStorage.getItem(auth.userDataKeyName)
           ? localStorage
@@ -132,11 +139,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(profile);
       })
       .catch((error) => {
+        if (!active) return;
         if (isAxiosError(error) && error.response?.status === 401) {
           expireSession();
+          return;
         }
+        setUser(nextUser);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [expireSession]);
 
   const isAuthenticated = !!user;

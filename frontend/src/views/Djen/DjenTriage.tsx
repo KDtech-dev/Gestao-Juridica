@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Accordion, AccordionDetails, AccordionSummary, Alert, Autocomplete, Box,
   Button, Checkbox, Chip, CircularProgress, Container, Dialog, DialogActions,
@@ -57,52 +57,70 @@ export default function DjenTriage() {
   const [cases, setCases] = useState<CasoType[]>([]);
   const [caseSearch, setCaseSearch] = useState("");
   const [selectedCase, setSelectedCase] = useState<CasoType | null>(null);
-  const [loadingCases, setLoadingCases] = useState(false);
+  const casesKey = linkTarget && canLink ? `${linkTarget.id}|${caseSearch.trim()}` : null;
+  const [settledCasesKey, setSettledCasesKey] = useState<string | null>(null);
+  const loadingCases = casesKey !== null && settledCasesKey !== casesKey;
   const [linking, setLinking] = useState(false);
+  const itemsRequest = useRef(0);
 
-  const loadItems = useCallback(async (pageToLoad: number) => {
-    setLoading(true);
-    setError(false);
-    try {
-      const response = await ApiDjen.listar({
-        sem_caso: true,
-        somente_nao_lidas: filter.unreadOnly || undefined,
-        sigla_tribunal: filter.tribunal || undefined,
-        data_inicio: filter.dateStart || undefined,
-        data_fim: filter.dateEnd || undefined,
-        page: pageToLoad,
-        por_pagina: PAGE_SIZE,
+  const fetchItems = useCallback((pageToLoad: number) => {
+    const request = ++itemsRequest.current;
+
+    return ApiDjen.listar({
+      sem_caso: true,
+      somente_nao_lidas: filter.unreadOnly || undefined,
+      sigla_tribunal: filter.tribunal || undefined,
+      data_inicio: filter.dateStart || undefined,
+      data_fim: filter.dateEnd || undefined,
+      page: pageToLoad,
+      por_pagina: PAGE_SIZE,
+    })
+      .then((response) => {
+        if (request !== itemsRequest.current) return;
+        const result = response.data.data;
+        setItems(result.items);
+        setPage(result.pagination.current_page);
+        setLastPage(Math.max(1, result.pagination.last_page));
+        setTotal(result.pagination.total);
+        setError(false);
+      })
+      .catch(() => {
+        if (request === itemsRequest.current) setError(true);
+      })
+      .finally(() => {
+        if (request === itemsRequest.current) setLoading(false);
       });
-      const result = response.data.data;
-      setItems(result.items);
-      setPage(result.pagination.current_page);
-      setLastPage(Math.max(1, result.pagination.last_page));
-      setTotal(result.pagination.total);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
   }, [filter]);
 
-  useEffect(() => {
-    if (canView) void loadItems(1);
-  }, [canView, loadItems]);
+  const loadItems = useCallback((pageToLoad: number) => {
+    setLoading(true);
+    setError(false);
+    return fetchItems(pageToLoad);
+  }, [fetchItems]);
 
   useEffect(() => {
-    if (!linkTarget || !canLink) return;
+    if (!canView) return;
+    void fetchItems(1);
+    return () => {
+      itemsRequest.current += 1;
+    };
+  }, [canView, fetchItems]);
+
+  useEffect(() => {
+    if (!linkTarget || !canLink || casesKey === null) return;
     let cancelled = false;
-    setLoadingCases(true);
     const timeout = window.setTimeout(() => {
       void getCasos({ page: 1, per_page: 100, search: caseSearch.trim() || undefined })
         .then((response) => { if (!cancelled) setCases(response.data); })
         .catch(() => { if (!cancelled) toast.error(t("caseLoadError")); })
-        .finally(() => { if (!cancelled) setLoadingCases(false); });
+        .finally(() => { if (!cancelled) setSettledCasesKey(casesKey); });
     }, 250);
     return () => { cancelled = true; window.clearTimeout(timeout); };
-  }, [linkTarget, caseSearch, canLink, t]);
+  }, [linkTarget, caseSearch, canLink, casesKey, t]);
 
   const applyFilters = () => {
+    setLoading(true);
+    setError(false);
     setFilter({ tribunal: tribunalInput.trim().toUpperCase(), dateStart, dateEnd, unreadOnly });
   };
 

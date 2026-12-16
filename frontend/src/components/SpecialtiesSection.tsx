@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Container,
   Typography,
@@ -40,27 +40,7 @@ export default function SpecialtiesSection({ translations }: Props) {
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [loadingCategorias, setLoadingCategorias] = useState(true);
 
-  useEffect(() => {
-    if (!selectedSpecialty) {
-      setAdvogadosCategoria([]);
-      return;
-    }
-
-    const loadAdvogados = async () => {
-      setLoadingAdvogados(true);
-
-      try {
-        const response = await getAdvogadosPublicos(selectedSpecialty.id);
-        setAdvogadosCategoria(response.data);
-      } catch (err) {
-        toast.error(formatToastErrorMessage(err, t("toast.loadLawyersError")));
-      } finally {
-        setLoadingAdvogados(false);
-      }
-    };
-
-    loadAdvogados();
-  }, [selectedSpecialty, t]);
+  const advogadosRequest = useRef(0);
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -85,9 +65,29 @@ export default function SpecialtiesSection({ translations }: Props) {
   };
 
   const handleToggle = (categoria: CategoriaType) => {
-    setSelectedSpecialty((prev) =>
-      prev?.id === categoria.id ? null : categoria,
-    );
+    const next = selectedSpecialty?.id === categoria.id ? null : categoria;
+    const request = ++advogadosRequest.current;
+    setSelectedSpecialty(next);
+
+    if (!next) {
+      setAdvogadosCategoria([]);
+      setLoadingAdvogados(false);
+      return;
+    }
+
+    setLoadingAdvogados(true);
+    getAdvogadosPublicos(next.id)
+      .then((response) => {
+        if (request === advogadosRequest.current) setAdvogadosCategoria(response.data);
+      })
+      .catch((err) => {
+        if (request === advogadosRequest.current) {
+          toast.error(formatToastErrorMessage(err, t("toast.loadLawyersError")));
+        }
+      })
+      .finally(() => {
+        if (request === advogadosRequest.current) setLoadingAdvogados(false);
+      });
   };
 
   const lawyersForSpecialty: LawyerCardType[] = advogadosCategoria.map(

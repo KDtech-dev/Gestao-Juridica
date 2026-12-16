@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   CategoriaType,
   ExistingFile,
@@ -43,7 +43,7 @@ import {
   slugifyPublicacao,
   storageUrl,
 } from "@/@core/format";
-import { FormProvider, useForm, Controller } from "react-hook-form";
+import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCategorias } from "@/api/ApiCategorias";
 import { getApiErrorMessage } from "@/configs/ApiError";
@@ -67,7 +67,9 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const tv = useTranslations("validation");
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const isCreate = mode === "create";
-  const [loading, setLoading] = useState(!isCreate);
+  const [loadedEditId, setLoadedEditId] = useState<string | null>(null);
+  const loading = !isCreate && !!editId && loadedEditId !== editId;
+  const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [loadingCategorias, setLoadingCategorias] = useState(true);
@@ -93,10 +95,10 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const {
     handleSubmit,
     reset,
-    watch,
     control,
     formState: { isDirty },
   } = methods;
+  const imagemCaminho = useWatch({ control, name: "imagem_caminho" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -112,16 +114,19 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     loadCategorias();
   }, []);
   useEffect(() => {
-    if (isCreate || !editId) {
-      setLoading(false);
-      return;
-    }
+    tRef.current = t;
+  });
+
+  useEffect(() => {
+    if (isCreate || !editId) return;
 
     const id = extractIdFromSlug(editId) ?? editId;
+    let active = true;
 
     const loadPublicacao = async () => {
       try {
         const { data: publicacao } = await getPublicacaoById(id);
+        if (!active) return;
         reset({
           titulo: publicacao.titulo ?? "",
           categoria_id: String(publicacao.categoria_id ?? ""),
@@ -149,14 +154,18 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
           })),
         );
       } catch {
-        toast.error(t("errors.load"));
+        if (active) toast.error(tRef.current("errors.load"));
       } finally {
-        setLoading(false);
+        if (active) setLoadedEditId(editId);
       }
     };
 
     loadPublicacao();
-  }, [isCreate, editId, reset, t]);
+
+    return () => {
+      active = false;
+    };
+  }, [isCreate, editId, reset]);
 
   const titleMap: Record<ViewMode, string> = {
     create: t("title.new"),
@@ -344,7 +353,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                           <InputImage
                             value={
                               field.value ??
-                              watch("imagem_caminho") ??
+                              imagemCaminho ??
                               undefined
                             }
                             onImageChange={(file) =>

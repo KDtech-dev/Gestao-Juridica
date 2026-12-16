@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Accordion,
   AccordionDetails,
@@ -69,26 +69,38 @@ export default function DjenCaseCommunications({ casoId, hasProcessNumber }: Pro
   const [syncProgressUnavailable, setSyncProgressUnavailable] = useState(false);
   const [markingReadId, setMarkingReadId] = useState<string | null>(null);
 
-  const loadCommunications = useCallback(async (pageToLoad: number) => {
+  const communicationsRequest = useRef(0);
+
+  const fetchCommunications = useCallback((pageToLoad: number) => {
+    const request = ++communicationsRequest.current;
+
+    return ApiDjen.listar({
+      caso_id: casoId,
+      page: pageToLoad,
+      por_pagina: PAGE_SIZE,
+    })
+      .then((response) => {
+        if (request !== communicationsRequest.current) return;
+        const result = response.data.data;
+        setItems(result.items);
+        setPage(result.pagination.current_page);
+        setLastPage(Math.max(1, result.pagination.last_page));
+        setTotal(result.pagination.total);
+        setLoadingError(false);
+      })
+      .catch(() => {
+        if (request === communicationsRequest.current) setLoadingError(true);
+      })
+      .finally(() => {
+        if (request === communicationsRequest.current) setLoading(false);
+      });
+  }, [casoId]);
+
+  const loadCommunications = useCallback((pageToLoad: number) => {
     setLoading(true);
     setLoadingError(false);
-    try {
-      const response = await ApiDjen.listar({
-        caso_id: casoId,
-        page: pageToLoad,
-        por_pagina: PAGE_SIZE,
-      });
-      const result = response.data.data;
-      setItems(result.items);
-      setPage(result.pagination.current_page);
-      setLastPage(Math.max(1, result.pagination.last_page));
-      setTotal(result.pagination.total);
-    } catch {
-      setLoadingError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [casoId]);
+    return fetchCommunications(pageToLoad);
+  }, [fetchCommunications]);
 
   const activeSyncRunId = syncRun && (syncRun.status === "queued" || syncRun.status === "running")
     ? syncRun.id
@@ -96,8 +108,12 @@ export default function DjenCaseCommunications({ casoId, hasProcessNumber }: Pro
   const isSyncActive = activeSyncRunId !== null;
 
   useEffect(() => {
-    if (canView) void loadCommunications(1);
-  }, [canView, loadCommunications]);
+    if (!canView) return;
+    void fetchCommunications(1);
+    return () => {
+      communicationsRequest.current += 1;
+    };
+  }, [canView, fetchCommunications]);
 
   useEffect(() => {
     if (!activeSyncRunId) return;

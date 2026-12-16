@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -87,21 +87,22 @@ export default function WhatsAppSettingsView() {
   const [loadingMessageRecords, setLoadingMessageRecords] = useState(true);
   const [retryingMessageId, setRetryingMessageId] = useState<string | null>(null);
   const [disconnecting, setDisconnecting] = useState(false);
+  const alive = useRef(false);
 
-
-
-  const loadMessageRecords = useCallback(async (silent = false) => {
-    try {
-      const response = await getAxios().get("/admin/whatsapp/messages");
-      setMessageRecords(getData<WhatsAppMessageRecord[]>(response));
-    } catch (statusError) {
-      if (!silent) {
-        toast.error(formatToastErrorMessage(statusError, t("deliveryLoadError")));
-      }
-    } finally {
-      setLoadingMessageRecords(false);
-    }
-  }, [t]);
+  const loadMessageRecords = useCallback((silent = false) =>
+    getAxios()
+      .get("/admin/whatsapp/messages")
+      .then((response) => {
+        if (alive.current) setMessageRecords(getData<WhatsAppMessageRecord[]>(response));
+      })
+      .catch((statusError) => {
+        if (alive.current && !silent) {
+          toast.error(formatToastErrorMessage(statusError, t("deliveryLoadError")));
+        }
+      })
+      .finally(() => {
+        if (alive.current) setLoadingMessageRecords(false);
+      }), [t]);
 
   const retryMessage = async (id: string) => {
     setRetryingMessageId(id);
@@ -116,23 +117,26 @@ export default function WhatsAppSettingsView() {
     }
   };
 
-  const loadReminderTime = useCallback(async () => {
-    try {
-      const response = await getAxios().get("/admin/whatsapp/settings");
-      const settings = getData<{
-        lembretes_ativos: boolean;
-        horario_lembrete: string;
-        mensagem: ReminderMessageOptions;
-      }>(response);
-      setRemindersActive(settings.lembretes_ativos);
-      setReminderTime(settings.horario_lembrete);
-      setMessageOptions(settings.mensagem);
-    } catch (settingsError) {
-      toast.error(formatToastErrorMessage(settingsError, t("scheduleLoadError")));
-    } finally {
-      setLoadingReminderTime(false);
-    }
-  }, [t]);
+  const loadReminderTime = useCallback(() =>
+    getAxios()
+      .get("/admin/whatsapp/settings")
+      .then((response) => {
+        if (!alive.current) return;
+        const settings = getData<{
+          lembretes_ativos: boolean;
+          horario_lembrete: string;
+          mensagem: ReminderMessageOptions;
+        }>(response);
+        setRemindersActive(settings.lembretes_ativos);
+        setReminderTime(settings.horario_lembrete);
+        setMessageOptions(settings.mensagem);
+      })
+      .catch((settingsError) => {
+        if (alive.current) toast.error(formatToastErrorMessage(settingsError, t("scheduleLoadError")));
+      })
+      .finally(() => {
+        if (alive.current) setLoadingReminderTime(false);
+      }), [t]);
 
   const saveSettings = async () => {
     setSavingReminderTime(true);
@@ -190,32 +194,37 @@ export default function WhatsAppSettingsView() {
     }
   };
 
-  const refresh = useCallback(async () => {
-    try {
-      const statusResponse = await getAxios().get("/admin/whatsapp/status");
-      const current = getData<ConnectionState>(statusResponse);
-      if (current.status !== "connected") {
-        const qrResponse = await getAxios().get("/admin/whatsapp/qr");
-        const qrData = getData<ConnectionState>(qrResponse);
-        setConnection({ ...current, qr_image: qrData.qr_image });
-      } else {
-        setConnection(current);
-      }
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const refresh = useCallback(() =>
+    getAxios()
+      .get("/admin/whatsapp/status")
+      .then(async (statusResponse) => {
+        const current = getData<ConnectionState>(statusResponse);
+        let next = current;
+        if (current.status !== "connected") {
+          const qrResponse = await getAxios().get("/admin/whatsapp/qr");
+          const qrData = getData<ConnectionState>(qrResponse);
+          next = { ...current, qr_image: qrData.qr_image };
+        }
+        if (!alive.current) return;
+        setConnection(next);
+        setError(false);
+      })
+      .catch(() => {
+        if (alive.current) setError(true);
+      })
+      .finally(() => {
+        if (alive.current) setLoading(false);
+      }), []);
 
   useEffect(() => {
+    alive.current = true;
     void refresh();
     void loadReminderTime();
     void loadMessageRecords();
     const timer = window.setInterval(() => void refresh(), 4000);
     const messageTimer = window.setInterval(() => void loadMessageRecords(true), 20000);
     return () => {
+      alive.current = false;
       window.clearInterval(timer);
       window.clearInterval(messageTimer);
     };
