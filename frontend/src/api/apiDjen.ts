@@ -77,7 +77,12 @@ export type DjenSyncRun = {
 export const ApiDjen = {
   listar: (filtros?: FiltrosComunicacaoDjen) =>
     getAxios().get<ResponseType<PaginatedData<ComunicacaoDjen>>>("/comunicacoes-djen", {
-      params: filtros,
+      params: filtros && {
+        ...filtros,
+        sem_caso: filtros.sem_caso === undefined ? undefined : Number(filtros.sem_caso),
+        somente_nao_lidas:
+          filtros.somente_nao_lidas === undefined ? undefined : Number(filtros.somente_nao_lidas),
+      },
     }),
 
   obter: (id: string) =>
