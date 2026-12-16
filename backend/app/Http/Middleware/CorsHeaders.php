@@ -13,10 +13,7 @@ class CorsHeaders
      */
     private function allowedOrigins(): array
     {
-        $raw = (string) env(
-            'FRONTEND_ALLOWED_ORIGINS',
-            'http://localhost:3000,http://127.0.0.1:3000,https://*.devtunnels.ms'
-        );
+        $raw = (string) config('app.frontend_allowed_origins', '');
 
         $items = array_map('trim', explode(',', $raw));
 
@@ -76,7 +73,7 @@ class CorsHeaders
             $response->headers->set('Access-Control-Allow-Origin', rtrim($origin, '/'));
             $response->headers->set('Vary', 'Origin', false);
         } else {
-            $response->headers->set('Access-Control-Allow-Origin', env('APP_URL', 'http://localhost'));
+            $response->headers->set('Access-Control-Allow-Origin', (string) config('app.url', 'http://localhost'));
         }
 
         $response->headers->set('Access-Control-Allow-Credentials', 'true');

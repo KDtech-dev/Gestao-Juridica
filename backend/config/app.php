@@ -67,6 +67,11 @@ return [
 
     'email_dns_check' => (bool) env('EMAIL_DNS_CHECK', true),
 
+    'frontend_allowed_origins' => env(
+        'FRONTEND_ALLOWED_ORIGINS',
+        'http://localhost:3000,http://127.0.0.1:3000,https://*.devtunnels.ms'
+    ),
+
     'user_email_token_hours' => 72,
     /*
     |--------------------------------------------------------------------------
