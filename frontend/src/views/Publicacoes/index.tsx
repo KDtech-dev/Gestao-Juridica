@@ -13,7 +13,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Icon } from "@/components/AppIcon";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { GridDePublicacoes } from "@/components/publications/GridDePublicacoes";
 import { PublicacoesHeroSlider } from "@/components/publications/PublicacoesHeroSlider";
 import type { PublicacaoType } from "@/@core/types";
@@ -40,15 +40,15 @@ const PublicacoesView = ({ publicacoes }: PublicacoesViewProps) => {
     category: "",
   });
 
-  const [categorias, setCategorias] = useState<string[]>([]);
-  useEffect(() => {
-    const nomes = Array.from(
-      new Set(publicacoes.map((item) => item.categoria?.nome ?? "")),
-    )
-      .filter(Boolean)
-      .sort() as string[];
-    setCategorias(nomes);
-  }, [publicacoes]);
+  const categorias = useMemo(
+    () =>
+      Array.from(
+        new Set(publicacoes.map((item) => item.categoria?.nome ?? "")),
+      )
+        .filter(Boolean)
+        .sort() as string[],
+    [publicacoes],
+  );
   const publicacoesFiltradas = useMemo(() => {
     const title = normalizeSearch(appliedFilters.title);
     const category = normalizeSearch(appliedFilters.category);
