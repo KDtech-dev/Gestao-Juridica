@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\CpfOuCnpj;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreClienteRequest extends FormRequest
@@ -26,7 +27,7 @@ class StoreClienteRequest extends FormRequest
     {
         return [
             'name'           => ['required', 'string', 'max:255'],
-            'cpf_cnpj'       => ['required', 'string', 'min:11', 'max:14', 'unique:clientes,cpf_cnpj'],
+            'cpf_cnpj'       => ['required', 'string', new CpfOuCnpj, 'unique:clientes,cpf_cnpj'],
             'email'          => ['required', 'email:rfc,dns', 'max:255', 'unique:clientes,email'],
             'telefone'       => ['nullable', 'string', 'max:20'],
             'endereco_id'    => ['nullable', 'exists:enderecos,id'],
@@ -42,7 +43,6 @@ class StoreClienteRequest extends FormRequest
             'name.max'               => 'validation.name.max',
             'cpf_cnpj.required'      => 'validation.cpf_cnpj.required',
             'cpf_cnpj.unique'        => 'validation.cpf_cnpj.unique',
-            'cpf_cnpj.min'           => 'validation.cpf_cnpj.invalid',
             'email.required'         => 'validation.email.required',
             'email.email'            => 'validation.email.invalid',
             'email.unique'           => 'validation.email.unique',

@@ -1341,7 +1341,7 @@
     "cpf_cnpj": {
       "required": "El CPF o CNPJ es obligatorio.",
       "unique": "Este CPF/CNPJ ya está registrado.",
-      "invalid": "El CPF debe contener 11 dígitos y el CNPJ 14 dígitos."
+      "invalid": "CPF o CNPJ inválido. Verifique los dígitos."
     },
     "email": {
       "required": "El correo electrónico es obligatorio.",
@@ -1430,7 +1430,8 @@
     },
     "cpf": {
       "size": "El CPF debe contener exactamente 11 dígitos.",
-      "unique": "Este CPF/CNPJ ya está registrado."
+      "unique": "Este CPF/CNPJ ya está registrado.",
+      "invalid": "CPF inválido. Verifique los dígitos."
     },
     "uf": {
       "size": "La UF debe contener 2 letras."

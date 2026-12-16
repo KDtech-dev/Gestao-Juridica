@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use App\Rules\CpfOuCnpj;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,8 +34,7 @@ class UpdateClienteRequest extends FormRequest
             'cpf_cnpj'        => [
                 'sometimes',
                 'string',
-                'min:11',
-                'max:14',
+                new CpfOuCnpj,
                 Rule::unique('clientes', 'cpf_cnpj')->ignore($clienteId),
             ],
             'email'           => [
@@ -58,7 +58,6 @@ class UpdateClienteRequest extends FormRequest
             'name.max'               => 'validation.name.max',
             'cpf_cnpj.required'      => 'validation.cpf_cnpj.required',
             'cpf_cnpj.unique'        => 'validation.cpf_cnpj.unique',
-            'cpf_cnpj.min'           => 'validation.cpf_cnpj.invalid',
             'email.required'         => 'validation.email.required',
             'email.email'            => 'validation.email.invalid',
             'email.unique'           => 'validation.email.unique',

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { useTranslations } from "next-intl";
 import { PROFILE_COLORS } from "@/constants/profileColors";
 import { isValidApiDate } from "@/@core/format";
+import { isValidCpf } from "@/utils/documentos";
 
 type TFunction = ReturnType<typeof useTranslations>;
 
@@ -144,7 +145,8 @@ export const createUserBaseSchema = (t: TFunction) =>
     cpf: z
       .string()
       .transform((val) => onlyNumbers(val))
-      .refine((val) => val.length === 11, t("cpf.size")),
+      .refine((val) => val.length === 11, t("cpf.size"))
+      .refine((val) => val.length !== 11 || isValidCpf(val), t("cpf.invalid")),
     password: passwordRules(t),
     password_confirmation: z
       .string()
@@ -247,6 +249,7 @@ export const updateUserBaseSchema = (t: TFunction) =>
       .string()
       .transform((val) => onlyNumbers(val))
       .refine((val) => !val || val.length === 11, t("cpf.size"))
+      .refine((val) => !val || val.length !== 11 || isValidCpf(val), t("cpf.invalid"))
       .optional(),
     password: passwordRules(t).optional(),
     password_confirmation: z.string().optional(),

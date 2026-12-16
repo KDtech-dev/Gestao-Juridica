@@ -1334,7 +1334,7 @@
     "cpf_cnpj": {
       "required": "CPF or CNPJ is required.",
       "unique": "This CPF/CNPJ is already registered.",
-      "invalid": "CPF must contain 11 digits and CNPJ must contain 14 digits."
+      "invalid": "Invalid CPF or CNPJ. Please check the digits."
     },
     "userId": {
       "required": " username are required."
@@ -1430,7 +1430,8 @@
     },
     "cpf": {
       "size": "CPF must contain exactly 11 digits.",
-      "unique": "This CPF/CNPJ is already registered."
+      "unique": "This CPF/CNPJ is already registered.",
+      "invalid": "Invalid CPF. Please check the digits."
     },
     "uf": {
       "size": "State code must contain 2 letters."

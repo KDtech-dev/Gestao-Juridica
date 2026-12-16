@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { useTranslations } from "next-intl";
 import { isValidApiDate } from "@/@core/format";
+import { isValidCpfOuCnpj } from "@/utils/documentos";
 
 type TFunction = ReturnType<typeof useTranslations>;
 
@@ -11,10 +12,7 @@ export const createClienteSchema = (t: TFunction) =>
     cpf_cnpj: z
       .string()
       .min(1, t("cpf_cnpj.required"))
-      .refine((val) => {
-        const digits = val.replace(/\D/g, "");
-        return digits.length === 11 || digits.length === 14;
-      }, t("cpf_cnpj.invalid")),
+      .refine((val) => isValidCpfOuCnpj(val), t("cpf_cnpj.invalid")),
 
     email: z.string().min(1, t("email.required")).email(t("email.invalid")),
 

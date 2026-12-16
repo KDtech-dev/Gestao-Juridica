@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PermissionEnum;
+use App\Rules\Cpf;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'name'     => ['sometimes', 'string', 'max:255'],
             'email'    => ['sometimes', 'email', 'max:255', "unique:users,email,{$userId}"],
-            'cpf'      => ['sometimes', 'string', 'size:11', "unique:users,cpf,{$userId}"],
+            'cpf'      => ['sometimes', 'string', 'size:11', new Cpf, "unique:users,cpf,{$userId}"],
             'password' => ['sometimes', 'confirmed', Password::min(8)->letters()->numbers()],
             'role'     => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
             'permissions'   => ['sometimes', 'array'],

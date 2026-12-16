@@ -2,32 +2,37 @@
 
 namespace App\Rules;
 
-use Illuminate\Contracts\Validation\Rule;
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
 
-class Cpf implements Rule
+class Cpf implements ValidationRule
 {
-    public function passes($attribute, $value)
+    public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $cpf = preg_replace('/[^0-9]/', '', (string) $value);
+        if (! self::isValid($value)) {
+            $fail("validation.{$attribute}.invalid");
+        }
+    }
 
-        if (strlen($cpf) != 11) return false;
+    public static function isValid(mixed $value): bool
+    {
+        $cpf = preg_replace('/\D/', '', (string) $value);
 
-        if (preg_match('/(\d)\1{10}/', $cpf)) return false;
+        if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf)) {
+            return false;
+        }
 
-        for ($t = 9; $t < 11; $t++) {
+        for ($position = 9; $position < 11; $position++) {
             $sum = 0;
-            for ($c = 0; $c < $t; $c++) {
-                $sum += $cpf[$c] * (($t + 1) - $c);
+            for ($index = 0; $index < $position; $index++) {
+                $sum += (int) $cpf[$index] * (($position + 1) - $index);
             }
-            $d = ((10 * $sum) % 11) % 10;
-            if ($cpf[$c] != $d) return false;
+            $digit = ((10 * $sum) % 11) % 10;
+            if ((int) $cpf[$position] !== $digit) {
+                return false;
+            }
         }
 
         return true;
-    }
-
-    public function message()
-    {
-        return 'O CPF informado é inválido.';
     }
 }
