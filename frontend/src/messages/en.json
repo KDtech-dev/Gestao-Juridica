@@ -1284,7 +1284,21 @@
         "deleteSelected": "Delete selected",
         "deleteAll": "Delete all"
       },
-      "notifications": "Notifications"
+      "selectPage": "Select page",
+      "selectedSuffix": "selected",
+      "notifications": {
+        "bulkStatusTitle": "Status updated",
+        "bulkStatusDescription": "The selected appointments were updated.",
+        "bulkStatusErrorTitle": "Could not update the status",
+        "bulkDeletedTitle": "Appointments deleted",
+        "bulkDeletedDescription": "The selected appointments were deleted.",
+        "bulkDeleteErrorTitle": "Could not delete the appointments"
+      },
+      "bulkDeleteDialog": {
+        "title": "Delete appointments",
+        "selectedSuffix": "selected appointment(s) will be deleted. This action cannot be undone.",
+        "allSuffix": "appointment(s) in the filtered list will be deleted. This action cannot be undone."
+      }
     },
     "calendar": {
       "selectDay": "Select day",

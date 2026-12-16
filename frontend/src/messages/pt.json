@@ -1300,7 +1300,21 @@
         "deleteSelected": "Excluir selecionados",
         "deleteAll": "Excluir todos"
       },
-      "notifications": "Notificações"
+      "selectPage": "Selecionar página",
+      "selectedSuffix": "selecionado(s)",
+      "notifications": {
+        "bulkStatusTitle": "Status atualizado",
+        "bulkStatusDescription": "Os compromissos selecionados foram atualizados.",
+        "bulkStatusErrorTitle": "Erro ao atualizar o status",
+        "bulkDeletedTitle": "Compromissos excluídos",
+        "bulkDeletedDescription": "Os compromissos selecionados foram excluídos.",
+        "bulkDeleteErrorTitle": "Erro ao excluir os compromissos"
+      },
+      "bulkDeleteDialog": {
+        "title": "Excluir compromissos",
+        "selectedSuffix": "compromisso(s) selecionado(s) serão excluídos. Esta ação não pode ser desfeita.",
+        "allSuffix": "compromisso(s) da lista filtrada serão excluídos. Esta ação não pode ser desfeita."
+      }
     },
     "calendar": {
       "selectDay": "Selecionar dia",
