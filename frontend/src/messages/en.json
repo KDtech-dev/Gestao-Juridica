@@ -32,12 +32,12 @@
     }
   },
   "branding": {
-    "appName": "Central Juridico",
+    "appName": "Central Jurídico",
     "tagline": "Intelligent and modern legal management"
   },
   "auth": {
     "login": {
-      "brand": "Central Juridico",
+      "brand": "Central Jurídico",
       "title": "Login",
       "subtitle": "Access your account to continue.",
       "email": "Email",
@@ -1035,7 +1035,7 @@
       }
     },
     "header": {
-      "title": "Central Juridico",
+      "title": "Central Jurídico",
       "home": "Home",
       "publications": "Publications",
       "team": "Team",
@@ -1055,7 +1055,7 @@
       }
     },
     "footer": {
-      "title": "Central Juridico",
+      "title": "Central Jurídico",
       "cta": {
         "title": "Schedule your first legal consultation at no cost.",
         "subtitle": "Service with technical analysis and strategic guidance, with clarity from the first contact.",
