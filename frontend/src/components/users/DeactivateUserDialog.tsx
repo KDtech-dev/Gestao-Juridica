@@ -123,6 +123,7 @@ export default function DeactivateUserDialog({
                   href={compromissosHref}
                   fontSize="0.875rem"
                   color="primary"
+                  sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
                 >
                   {t("dialog.viewList")}
                 </Typography>
@@ -138,6 +139,7 @@ export default function DeactivateUserDialog({
                   href={casosHref}
                   fontSize="0.875rem"
                   color="primary"
+                  sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
                 >
                   {t("dialog.viewList")}
                 </Typography>
