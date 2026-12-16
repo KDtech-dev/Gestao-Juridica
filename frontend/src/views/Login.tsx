@@ -370,7 +370,7 @@ export default function LoginView() {
 
               <Divider />
 
-              <a
+              <Link
                 href="/"
                 style={{
                   textDecoration: "none",
@@ -387,7 +387,7 @@ export default function LoginView() {
                 >
                   {t("back")}
                 </Typography>
-              </a>
+              </Link>
             </Stack>
           </Box>
         </Paper>

@@ -9,7 +9,6 @@ import {
   Stack,
   TextField,
   Tooltip,
-  Typography,
   useMediaQuery,
 } from "@mui/material";
 import { Icon } from "@/components/AppIcon";

@@ -1,5 +1,6 @@
 "use client";
 
+import { isAxiosError } from "axios";
 import {
   alpha,
   Avatar,
@@ -110,8 +111,10 @@ export default function UsersView() {
         loadUsers(paginationModel.page + 1, paginationModel.pageSize);
       }
       setDeleteTarget(null);
-    } catch (err: any) {
-      const errorCode = err?.response?.data?.error_code;
+    } catch (err: unknown) {
+      const errorCode = isAxiosError<{ error_code?: string }>(err)
+        ? err.response?.data?.error_code
+        : undefined;
 
       if (errorCode === "last_admin") {
         toast.error(t("errors.lastAdmin"));

@@ -43,7 +43,6 @@ export default function TeamView({ advogados }: TeamViewProps) {
     );
   }, [advogados, selectedSpecialty]);
 
-  const categoryCount = specialties.length;
   const hasLawyers = advogados.length > 0;
 
   return (

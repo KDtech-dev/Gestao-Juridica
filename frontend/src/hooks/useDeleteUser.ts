@@ -1,5 +1,6 @@
 "use client";
 
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { deleteUser } from "@/api/ApiUsers";
@@ -24,8 +25,10 @@ export function useDeleteUser(onSuccess?: () => void) {
       toast.success(t("toast.deleted"));
       setUserToDelete(null);
       onSuccess?.();
-    } catch (error: any) {
-      const errorCode = error?.response?.data?.error_code;
+    } catch (error: unknown) {
+      const errorCode = isAxiosError<{ error_code?: string }>(error)
+        ? error.response?.data?.error_code
+        : undefined;
 
       if (errorCode === "last_admin") {
         toast.error(t("errors.lastAdmin"));

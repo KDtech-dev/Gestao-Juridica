@@ -241,7 +241,7 @@ export function SidebarDashboard({ activeKey }: Props) {
 
   const isAdmin = hasRole("admin");
 
-  let translatedMainItems = mainItems.filter(
+  const translatedMainItems = mainItems.filter(
     (item) => !item.permission || hasPermission(item.permission),
   ).map((item) => {
     return { ...item, label: t(`sidebar.items.${item.key}`) };

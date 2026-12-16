@@ -1,11 +1,17 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { isAxiosError } from "axios";
+
+type ApiErrorPayload = {
+  errors?: Record<string, string | string[]>;
+  message?: string;
+};
 
 export function useApiErrorTranslator() {
   const t = useTranslations();
 
   return useCallback((error: unknown): string => {
-    const data = (error as any)?.response?.data;
+    const data = isAxiosError<ApiErrorPayload>(error) ? error.response?.data : undefined;
 
     if (!data) return "";
 

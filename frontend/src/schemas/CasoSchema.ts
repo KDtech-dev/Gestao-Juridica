@@ -3,8 +3,6 @@ import type { useTranslations } from "next-intl";
 
 type TFunction = ReturnType<typeof useTranslations>;
 
-const onlyNumbers = (value: string = "") => value.replace(/\D/g, "");
-
 const isNotBeforeToday = (value?: string | null) => {
   if (!value) return true;
   const inputDate = new Date(`${value}T00:00:00`);
@@ -73,7 +71,7 @@ export const updateCasoSchema = (t: TFunction) =>
         .optional(),
     });
 
-export const syncClientesCasoSchema = (t: TFunction) =>
+export const syncClientesCasoSchema = () =>
   z.object({
     clientes: z.array(createCasoClientePayloadSchema()).optional(),
   });

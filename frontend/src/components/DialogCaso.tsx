@@ -43,7 +43,7 @@ export function DialogCaso({
   const isDisabled = submitting || isView;
 
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
-  const [loadingCategorias, setLoadingCategorias] = useState(true);
+  const [loadingCategorias] = useState(true);
 
   const titleMap: Record<DialogMode, string> = {
     create: t("title.create"),

@@ -5,7 +5,6 @@ import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import { Icon } from "@/components/AppIcon";
 import { useTranslations } from "next-intl";
 import { PublicacaoType } from "@/@core/types";
-import { storageUrl } from "@/@core/format";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 type PublicacaoDetailBannerProps = {

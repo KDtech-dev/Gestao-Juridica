@@ -45,6 +45,9 @@ export const UF_SIGLAS = [
   "TO",
 ] as const;
 
+const isUfSigla = (value: string): value is (typeof UF_SIGLAS)[number] =>
+  (UF_SIGLAS as readonly string[]).includes(value);
+
 const OAB_REGEX = /^\d{1,6}[ABD]?$/;
 
 const sexoEnum = z.enum([
@@ -123,7 +126,7 @@ const createAdvogadoSchema = (t: TFunction) =>
       .string()
       .transform((val) => val.toUpperCase().trim())
       .refine(
-        (val) => !val || (val.length === 2 && UF_SIGLAS.includes(val as any)),
+        (val) => !val || (val.length === 2 && isUfSigla(val)),
         { message: t("oab_uf.invalid") },
       )
       .optional()
@@ -188,7 +191,7 @@ export const createUserSchema = (t: TFunction) =>
           message: t("oab_uf.required_if"),
           path: ["advogado", "oab_uf"],
         });
-      } else if (!UF_SIGLAS.includes(oabUf as any)) {
+      } else if (!isUfSigla(oabUf)) {
         ctx.addIssue({
           code: "custom",
           message: t("oab_uf.invalid"),
@@ -247,7 +250,7 @@ export const updateUserSchema = (t: TFunction) =>
         });
       }
 
-      if (oabUf && (!UF_SIGLAS.includes(oabUf as any) || oabUf.length !== 2)) {
+      if (oabUf && (!isUfSigla(oabUf) || oabUf.length !== 2)) {
         ctx.addIssue({
           code: "custom",
           message: t("oab_uf.invalid"),

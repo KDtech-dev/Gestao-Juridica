@@ -18,6 +18,7 @@ import {
   Stack,
   Tooltip,
   Typography,
+  type TypographyProps,
   useTheme,
 } from "@mui/material";
 import { useState } from "react";
@@ -137,7 +138,7 @@ function HeadingMenu({ editor }: { editor: Editor }) {
             onClick={() => handleSelect(opt.level)}
           >
             <Typography
-              variant={opt.level === 0 ? "body2" : ("h" + Math.min(opt.level + 3, 6)) as any}
+              variant={opt.level === 0 ? "body2" : (`h${Math.min(opt.level + 3, 6)}` as TypographyProps["variant"])}
               sx={{ fontWeight: opt.level === 0 ? 400 : 700 }}
             >
               {opt.label}

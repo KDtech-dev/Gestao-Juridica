@@ -36,7 +36,6 @@ import { formatCpfCnpj, formatNumeroProcesso } from "@/@core/format";
 import { createCasoSchema, CreateCasoPayload, updateCasoSchema } from "@/schemas/CasoSchema";
 import {
   CasoAnexoType,
-  CasoType,
   CategoriaType,
   ClienteType,
   PapelClienteCaso,
@@ -302,13 +301,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
         })),
       };
 
-      let caso: CasoType;
-
       if (isCreate) {
-        caso = await postCaso(payload);
+        await postCaso(payload);
       } else {
-        caso = await updateCaso(casoId!, payload);
-        caso = await syncClientesCaso(caso.id, {
+        const casoAtualizado = await updateCaso(casoId!, payload);
+        await syncClientesCaso(casoAtualizado.id, {
           clientes: payload.clientes ?? [],
         });
       }
