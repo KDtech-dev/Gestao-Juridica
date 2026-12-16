@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Box,
   Checkbox,
@@ -32,13 +32,6 @@ export default function ExtraPermissionsModal({
   const t = useTranslations("internal.users.form");
   const [draft, setDraft] = useState(selected);
   const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    if (open) {
-      setDraft(selected);
-      setSearch("");
-    }
-  }, [open, selected]);
 
   const labelFor = (name: string) => {
     const permission = catalog.find((item) => item.name === name);

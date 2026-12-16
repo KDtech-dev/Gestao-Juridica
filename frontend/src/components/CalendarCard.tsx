@@ -2,7 +2,7 @@
 
 import { Box, IconButton, Paper, Stack, Typography } from "@mui/material";
 import { Icon } from "@/components/AppIcon";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 function getDaysInMonth(year: number, month: number) {
@@ -43,6 +43,14 @@ export function CalendarCard({
     new Date(initial.getFullYear(), initial.getMonth(), 1),
   );
   const [selectedDay, setSelectedDay] = useState(initial.getDate());
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    if (value) {
+      setCurrentDate(new Date(value.getFullYear(), value.getMonth(), 1));
+      setSelectedDay(value.getDate());
+    }
+  }
   const handlePreviousMonth = () =>
     setCurrentDate(
       (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
@@ -60,12 +68,6 @@ export function CalendarCard({
     );
     onSelectDate?.(selectedDate);
   };
-
-  useEffect(() => {
-    if (!value) return;
-    setCurrentDate(new Date(value.getFullYear(), value.getMonth(), 1));
-    setSelectedDay(value.getDate());
-  }, [value]);
 
   const { monthLabel, cells } = useMemo(() => {
     const year = currentDate.getFullYear();

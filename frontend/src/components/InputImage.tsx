@@ -1,4 +1,4 @@
-import { MouseEventHandler, useEffect, useState } from "react";
+import { MouseEventHandler, useState } from "react";
 import Link from "next/link";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
@@ -39,6 +39,11 @@ const InputImage = ({
 }: props) => {
   const t = useTranslations("internal.publicationForm.imageInput");
   const [file, setFile] = useState<File | string | undefined>(value);
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    setFile(value);
+  }
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [show, setShow] = useState<boolean>(false);
@@ -63,10 +68,6 @@ const InputImage = ({
     setFile(image);
     onImageChange?.(image);
   }
-
-  useEffect(() => {
-    setFile(value);
-  }, [value]);
 
   const handleDeleteImage: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation();

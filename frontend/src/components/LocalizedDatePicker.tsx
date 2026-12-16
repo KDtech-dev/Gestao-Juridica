@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { format, isValid, parse } from "date-fns";
+import { format, isValid, parse, type Locale } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
 import { es } from "date-fns/locale/es";
 import { ptBR } from "date-fns/locale/pt-BR";
@@ -54,6 +54,20 @@ function formatDateInput(input: string, locale: "pt" | "en" | "es"): string {
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 }
 
+function displayValueFor(
+  value: string | null | undefined,
+  adapterLocale: Locale,
+): { text: string; valid: boolean } {
+  if (!value) return { text: "", valid: true };
+
+  const date = dateFromApi(value);
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return { text: format(date, "P", { locale: adapterLocale }), valid: true };
+  }
+
+  return { text: value, valid: false };
+}
+
 export default function LocalizedDatePicker({
   value,
   onChange,
@@ -67,27 +81,22 @@ export default function LocalizedDatePicker({
   const locale = useLocale() as "pt" | "en" | "es";
   const t = useTranslations("internal.profile.datePicker");
   const adapterLocale = dateLocales[locale] ?? ptBR;
-  const [inputValue, setInputValue] = useState("");
+  const [inputValue, setInputValue] = useState(
+    () => displayValueFor(value, adapterLocale).text,
+  );
   const [inputError, setInputError] = useState(false);
+  const [syncedValue, setSyncedValue] = useState(value);
+  const [syncedLocale, setSyncedLocale] = useState(adapterLocale);
+  if (value !== syncedValue || adapterLocale !== syncedLocale) {
+    setSyncedValue(value);
+    setSyncedLocale(adapterLocale);
+    const display = displayValueFor(value, adapterLocale);
+    setInputValue(display.text);
+    if (display.valid) setInputError(false);
+  }
   const [touched, setTouched] = useState(false);
   const [calendarAnchor, setCalendarAnchor] = useState<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!value) {
-      setInputValue("");
-      setInputError(false);
-      return;
-    }
-
-    const date = dateFromApi(value);
-    if (date && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      setInputValue(format(date, "P", { locale: adapterLocale }));
-      setInputError(false);
-    } else {
-      setInputValue(value);
-    }
-  }, [adapterLocale, value]);
 
   const parseInput = (input: string): Date | null => {
     if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {

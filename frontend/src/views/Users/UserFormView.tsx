@@ -69,6 +69,7 @@ export default function UserFormView({ mode, userId }: Props) {
   const [loading, setLoading] = useState(!isCreate);
   const [saving, setSaving] = useState(false);
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
+  const [permissionModalKey, setPermissionModalKey] = useState(0);
   const [permissionCatalog, setPermissionCatalog] = useState<PermissionCatalogEntry[]>([]);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [user, setUser] = useState<UserType | null>(null);
@@ -339,7 +340,7 @@ export default function UserFormView({ mode, userId }: Props) {
                         {permissions.length ? permissions.map((permission) => <Chip key={permission} size="small" label={permissionLabel(permissionCatalog, permission)} />) : <Typography variant="body2" color="text.secondary">{tf("permissions.none")}</Typography>}
                       </Stack>
                     </Box>
-                    {!isView && canManagePermissions && <Button variant="outlined" startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => setPermissionModalOpen(true)}>{tf("permissions.open")}</Button>}
+                    {!isView && canManagePermissions && <Button variant="outlined" startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => { setPermissionModalKey((key) => key + 1); setPermissionModalOpen(true); }}>{tf("permissions.open")}</Button>}
                   </Stack>
                 </Paper>
               )}
@@ -358,6 +359,7 @@ export default function UserFormView({ mode, userId }: Props) {
       </Box>
 
       {canManagePermissions && <ExtraPermissionsModal
+        key={permissionModalKey}
         open={permissionModalOpen}
         catalog={permissionCatalog}
         selected={permissions}
