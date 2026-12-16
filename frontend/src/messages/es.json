@@ -80,7 +80,6 @@
         "passwordMinLength": "La contraseña debe tener al menos 8 caracteres.",
         "passwordMismatch": "Las contraseñas no coinciden."
       },
-      "invalidUser": "No encontramos una cuenta con ese correo electrónico.",
       "throttled": "Espera un momento antes de intentarlo de nuevo."
     }
   },
@@ -1477,7 +1476,6 @@
     "resetPassword": {
       "error": "No fue posible restablecer tu contraseña. Inténtalo de nuevo.",
       "invalidToken": "Este enlace de restablecimiento no es válido o ha expirado.",
-      "invalidUser": "No encontramos una cuenta con ese correo electrónico.",
       "success": "Contraseña restablecida con éxito.",
       "throttled": "Espera un momento antes de intentarlo de nuevo."
     },

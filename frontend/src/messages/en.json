@@ -80,7 +80,6 @@
         "passwordMinLength": "Password must be at least 8 characters long.",
         "passwordMismatch": "Passwords do not match."
       },
-      "invalidUser": "We couldn't find an account with that email.",
       "throttled": "Please wait a moment before trying again."
     }
   },
@@ -1477,7 +1476,6 @@
     "resetPassword": {
       "error": "Unable to reset your password. Please try again.",
       "invalidToken": "This reset link is invalid or has expired.",
-      "invalidUser": "We couldn't find an account with that email.",
       "success": "Password reset successfully.",
       "throttled": "Please wait a moment before trying again."
     },

@@ -80,7 +80,6 @@
         "passwordMinLength": "A senha deve ter pelo menos 8 caracteres.",
         "passwordMismatch": "As senhas não coincidem."
       },
-      "invalidUser": "Não encontramos uma conta com esse e-mail.",
       "throttled": "Aguarde um momento antes de tentar novamente."
     }
   },
@@ -1336,7 +1335,6 @@
     "resetPassword": {
       "success": "Senha redefinida com sucesso.",
       "invalidToken": "Este link de redefinição é inválido ou já expirou.",
-      "invalidUser": "Não encontramos uma conta com esse e-mail.",
       "throttled": "Aguarde um momento antes de tentar novamente.",
       "error": "Não foi possível redefinir sua senha. Tente novamente."
     },

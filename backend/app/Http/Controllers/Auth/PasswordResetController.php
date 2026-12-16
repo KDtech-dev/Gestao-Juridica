@@ -56,8 +56,7 @@ class PasswordResetController extends Controller
     private function mapStatusToKey(string $status): string
     {
         return match ($status) {
-            Password::INVALID_TOKEN => 'auth.resetPassword.invalidToken',
-            Password::INVALID_USER => 'auth.resetPassword.invalidUser',
+            Password::INVALID_TOKEN, Password::INVALID_USER => 'auth.resetPassword.invalidToken',
             Password::RESET_THROTTLED => 'auth.resetPassword.throttled',
             default => 'auth.resetPassword.error',
         };

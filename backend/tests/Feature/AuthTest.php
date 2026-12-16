@@ -159,4 +159,22 @@ class AuthTest extends TestCase
 
         $this->assertTrue(Hash::check('senha-antiga1', $user->refresh()->password));
     }
+
+    public function test_reset_password_responds_the_same_for_unknown_email_and_wrong_token(): void
+    {
+        User::factory()->create(['email' => 'advogado@example.com']);
+
+        $payload = [
+            'token' => 'token-invalido',
+            'password' => 'senha-nova123',
+            'password_confirmation' => 'senha-nova123',
+        ];
+
+        $existing = $this->postJson('/api/auth/reset-password', $payload + ['email' => 'advogado@example.com']);
+        $unknown = $this->postJson('/api/auth/reset-password', $payload + ['email' => 'ninguem@example.com']);
+
+        $existing->assertStatus(400)->assertJsonPath('message', 'auth.resetPassword.invalidToken');
+        $unknown->assertStatus($existing->status());
+        $this->assertSame($existing->json(), $unknown->json());
+    }
 }
