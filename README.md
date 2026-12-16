@@ -87,7 +87,6 @@ O histórico administrativo registra criação, edição e exclusão de registro
 - React Hook Form `^7.75`
 - Zod `^4.6`
 - next-intl `^4.11`
-- Recharts `^3.8`
 - Tailwind CSS `^4`
 - ESLint `^9`
 - Prettier `^3.8`
