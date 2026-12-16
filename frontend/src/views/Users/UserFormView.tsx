@@ -96,6 +96,7 @@ export default function UserFormView({ mode, userId }: Props) {
   const rolePermissionsLoaded = !!roleWithExtras && rolePermissionsState?.role === roleWithExtras;
   const rolePermissions = rolePermissionsLoaded ? rolePermissionsState.names : [];
   const rolePermissionsFailed = rolePermissionsLoaded && rolePermissionsState.failed;
+  const extraPermissions = permissions.filter((permission) => !rolePermissions.includes(permission));
 
   useEffect(() => {
     if (!roleWithExtras) return;
@@ -360,8 +361,15 @@ export default function UserFormView({ mode, userId }: Props) {
                     <Box>
                       <Typography fontWeight={700}>{tf("sections.access")}</Typography>
                       <Typography variant="body2" color="text.secondary">{tf("sections.accessDescription")}</Typography>
-                      <Stack direction="row" flexWrap="wrap" gap={0.75} mt={1.5}>
-                        {permissions.length ? permissions.map((permission) => <Chip key={permission} size="small" label={permissionLabel(permissionCatalog, permission)} />) : <Typography variant="body2" color="text.secondary">{tf("permissions.none")}</Typography>}
+                      {rolePermissions.length > 0 && <>
+                        <Typography variant="caption" color="text.secondary" display="block" mt={1.5}>{tf("permissions.roleSection")}</Typography>
+                        <Stack direction="row" flexWrap="wrap" gap={0.75} mt={0.5}>
+                          {rolePermissions.map((permission) => <Chip key={permission} size="small" variant="outlined" label={permissionLabel(permissionCatalog, permission)} />)}
+                        </Stack>
+                      </>}
+                      <Typography variant="caption" color="text.secondary" display="block" mt={1.5}>{tf("permissions.extraSection")}</Typography>
+                      <Stack direction="row" flexWrap="wrap" gap={0.75} mt={0.5}>
+                        {extraPermissions.length ? extraPermissions.map((permission) => <Chip key={permission} size="small" color="primary" label={permissionLabel(permissionCatalog, permission)} />) : <Typography variant="body2" color="text.secondary">{tf("permissions.none")}</Typography>}
                       </Stack>
                       {rolePermissionsFailed && <Typography variant="body2" color="error" mt={1}>{tf("errors.rolePermissions")}</Typography>}
                     </Box>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   Box,
   Checkbox,
+  Chip,
   FormControlLabel,
   FormGroup,
   Stack,
@@ -109,7 +110,16 @@ export default function ExtraPermissionsModal({
                             }
                           />
                         }
-                        label={labelFor(permission.name)}
+                        label={
+                          rolePermissions.includes(permission.name) ? (
+                            <Stack direction="row" alignItems="center" gap={1}>
+                              <span>{labelFor(permission.name)}</span>
+                              <Chip size="small" variant="outlined" label={t("permissions.byRole")} />
+                            </Stack>
+                          ) : (
+                            labelFor(permission.name)
+                          )
+                        }
                         sx={{ ml: 0, minHeight: 40 }}
                       />
                     ))}

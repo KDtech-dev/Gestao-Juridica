@@ -710,12 +710,15 @@
           "description": "Elige permisos adicionales para este usuario. Los permisos del perfil siguen activos.",
           "field": "Permisos disponibles",
           "placeholder": "Buscar permisos",
-          "selectedCount": "{count} permiso(s) seleccionado(s)",
+          "selectedCount": "{count} permiso(s) adicional(es) seleccionado(s)",
           "noResults": "No se encontraron permisos.",
           "none": "No hay permisos adicionales seleccionados.",
           "open": "Configurar permisos",
           "save": "Aplicar selección",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "byRole": "por el perfil",
+          "roleSection": "Por el perfil",
+          "extraSection": "Adicionales"
         },
         "actions": { "save": "Guardar usuario", "saving": "Guardando...", "cancel": "Cancelar", "back": "Volver", "edit": "Editar usuario" },
         "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." }

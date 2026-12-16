@@ -710,12 +710,15 @@
           "description": "Choose extra permissions for this user. Permissions inherited from the role remain active.",
           "field": "Available permissions",
           "placeholder": "Search permissions",
-          "selectedCount": "{count} permission(s) selected",
+          "selectedCount": "{count} extra permission(s) selected",
           "noResults": "No permissions found.",
           "none": "No additional permissions selected.",
           "open": "Configure permissions",
           "save": "Apply selection",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "byRole": "from role",
+          "roleSection": "From role",
+          "extraSection": "Extras"
         },
         "actions": { "save": "Save user", "saving": "Saving...", "cancel": "Cancel", "back": "Back", "edit": "Edit user" },
         "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields.", "rolePermissions": "Unable to load the role permissions." }
