@@ -158,6 +158,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/', [CompromissoController::class, 'store'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CompromissosCriar))
             ->name('compromissos.store');
+        Route::get('/responsaveis', [CompromissoController::class, 'responsaveis'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CompromissosCriar, PermissionEnum::CompromissosEditar))
+            ->name('compromissos.responsaveis');
         Route::get('/{compromisso}', [CompromissoController::class, 'show'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CompromissosVisualizar))
             ->name('compromissos.show');

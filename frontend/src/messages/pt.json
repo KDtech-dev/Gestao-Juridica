@@ -1326,7 +1326,8 @@
       "dateTimeLabel": "Data e horário",
       "dateTimeRequired": "Informe data e horário.",
       "descriptionLabel": "Descrição/Pauta",
-      "responsibleLabel": "Nome do Responsavel"
+      "responsibleLabel": "Nome do Responsavel",
+      "responsibleLoadError": "Não foi possível carregar os responsáveis."
     }
   },
   "validation": {

@@ -185,3 +185,14 @@ export async function updateCompromissoStatus(
 
   return normalizeCompromisso(res.data?.data ?? res.data);
 }
+
+export type CompromissoResponsavel = {
+  id: string;
+  name: string;
+};
+
+export async function getCompromissoResponsaveis(): Promise<CompromissoResponsavel[]> {
+  const response = await getAxios().get("/compromissos/responsaveis");
+
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}

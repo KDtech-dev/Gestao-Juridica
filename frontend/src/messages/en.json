@@ -1311,7 +1311,8 @@
       "dateTimeLabel": "Date and time",
       "dateTimeRequired": "Enter date and time.",
       "descriptionLabel": "Description/Agenda",
-      "responsibleLabel": "The responsible person's name"
+      "responsibleLabel": "The responsible person's name",
+      "responsibleLoadError": "Unable to load the responsible users."
     }
   },
   "validation": {

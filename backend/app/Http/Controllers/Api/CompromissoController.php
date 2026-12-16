@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Compromisso;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Services\CompromissoService;
@@ -35,6 +36,18 @@ class CompromissoController extends Controller
             'data' => CompromissoResource::collection(
                 $this->service->listar($somenteDoUsuario, $periodo)
             ),
+        ]);
+    }
+
+    public function responsaveis(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => User::query()
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name])
+                ->values(),
         ]);
     }
 

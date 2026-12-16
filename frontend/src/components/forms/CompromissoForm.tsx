@@ -15,10 +15,10 @@ import {
   createCompromissoSchema,
   CompromissoFormValues,
 } from "@/schemas/CompromissoSchema";
-import { CompromissoPayload } from "@/api/apiCompromissos";
+import { CompromissoPayload, getCompromissoResponsaveis } from "@/api/apiCompromissos";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/hooks/useAuth";
-import { getAxios } from "@/configs/axios";
+import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import type { UserType } from "@/@core/types";
 
 export type { CompromissoFormValues };
@@ -94,16 +94,22 @@ export function CompromissoForm({
 
   const [usuarios, setUsuarios] = useState<UsuarioOption[]>([]);
   const [loadingUsuarios, setLoadingUsuarios] = useState(true);
+  const [falhaUsuarios, setFalhaUsuarios] = useState<{ error: unknown } | null>(null);
+  const translateError = useApiErrorTranslator();
+  const erroUsuarios = falhaUsuarios
+    ? translateError(falhaUsuarios.error) || t("agenda.form.responsibleLoadError")
+    : null;
 
   useEffect(() => {
     let ativo = true;
 
-    getAxios()
-      .get("/users", { params: { per_page: 999 } })
-      .then((response) => {
-        if (ativo) setUsuarios(response.data?.data ?? []);
+    getCompromissoResponsaveis()
+      .then((responsaveis) => {
+        if (ativo) setUsuarios(responsaveis);
       })
-      .catch(() => {})
+      .catch((error) => {
+        if (ativo) setFalhaUsuarios({ error });
+      })
       .finally(() => {
         if (ativo) setLoadingUsuarios(false);
       });
@@ -196,8 +202,8 @@ export function CompromissoForm({
                   <TextField
                     {...params}
                     label={t("agenda.form.responsibleLabel")}
-                    error={!!fieldState.error}
-                    helperText={fieldState.error?.message}
+                    error={!!fieldState.error || !!erroUsuarios}
+                    helperText={fieldState.error?.message ?? erroUsuarios}
                     InputProps={{
                       ...params.InputProps,
                       endAdornment: (
