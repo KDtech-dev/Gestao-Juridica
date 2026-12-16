@@ -57,9 +57,9 @@ class UserExtraPermissionsTest extends TestCase
         $this->funcionario->syncRoles(['advogado']);
 
         $this->putJson("/api/access-control/users/{$this->funcionario->id}/permissions", [
-            'permissions' => ['djen.sincronizar', 'usuarios.visualizar'],
+            'permissions' => ['djen.sincronizar', 'clientes.excluir'],
         ])->assertOk();
 
-        $this->assertSame(['usuarios.visualizar'], $this->funcionario->fresh()->getDirectPermissions()->pluck('name')->all());
+        $this->assertSame(['clientes.excluir'], $this->funcionario->fresh()->getDirectPermissions()->pluck('name')->all());
     }
 }

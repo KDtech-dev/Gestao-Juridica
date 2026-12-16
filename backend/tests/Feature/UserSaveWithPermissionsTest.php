@@ -84,11 +84,11 @@ class UserSaveWithPermissionsTest extends TestCase
         $user = User::factory()->create(['cor_perfil' => ProfileColors::OPTIONS[2]]);
         $user->syncRoles(['funcionario']);
 
-        $this->putJson("/api/users/{$user->id}", ['name' => 'Nome Novo', 'permissions' => ['usuarios.visualizar']])
+        $this->putJson("/api/users/{$user->id}", ['name' => 'Nome Novo', 'permissions' => ['clientes.excluir']])
             ->assertOk();
 
         $this->assertSame('Nome Novo', $user->fresh()->name);
-        $this->assertSame(['usuarios.visualizar'], $user->fresh()->getDirectPermissions()->pluck('name')->all());
+        $this->assertSame(['clientes.excluir'], $user->fresh()->getDirectPermissions()->pluck('name')->all());
     }
 
     public function test_sending_permissions_requires_permission_management(): void
