@@ -171,7 +171,7 @@ export default function UserFormView({ mode, userId }: Props) {
       }
 
       const selectedPermissions = values.role === "advogado" || values.role === "funcionario"
-        ? values.permissions ?? []
+        ? (values.permissions ?? []).filter((permission) => !rolePermissions.includes(permission))
         : [];
       if (canManagePermissions) {
         saved.permissions_extras = await syncUserPermissions(String(saved.id), selectedPermissions);
