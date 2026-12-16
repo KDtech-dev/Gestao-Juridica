@@ -153,7 +153,7 @@ export default function LoginView() {
         sx={{
           position: "absolute",
           top: 16,
-          left: 16,
+          right: 16,
           zIndex: 2,
           minWidth: 76,
           height: 40,
