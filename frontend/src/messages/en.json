@@ -606,7 +606,8 @@
           "officialLink": "Open official publication",
           "markRead": "Mark as read",
           "markReadError": "Could not mark this communication as read."
-        }
+        },
+        "downloadError": "Unable to download the attachment."
       }
     },
     "users": {

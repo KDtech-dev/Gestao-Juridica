@@ -606,7 +606,8 @@
           "officialLink": "Abrir publicação oficial",
           "markRead": "Marcar como lida",
           "markReadError": "Não foi possível marcar a comunicação como lida."
-        }
+        },
+        "downloadError": "Não foi possível baixar o anexo."
       }
     },
     "users": {

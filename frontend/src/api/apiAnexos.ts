@@ -1,3 +1,5 @@
+import { getAxios } from "@/configs/axios";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export function getAnexoVisualizarUrl(postId: string, anexoId: string) {
@@ -22,3 +24,11 @@ export function getCasoAnexoDownloadUrl(
   return `${API_URL}/api/casos/${casoId}/anexos/${anexoId}/download`;
 }
 
+export async function downloadCasoAnexo(casoId: string, anexoId: string): Promise<Blob> {
+  const { data } = await getAxios().get<Blob>(
+    `/casos/${casoId}/anexos/${anexoId}/download`,
+    { responseType: "blob" },
+  );
+
+  return data;
+}

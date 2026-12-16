@@ -52,7 +52,7 @@ import InputBasico from "@/components/InputBasico";
 import InputSingleFile from "@/components/InputSingleFile";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import { categoriaNomeParaChave } from "@/constants/categorias";
-import { getCasoAnexoDownloadUrl } from "@/api/apiAnexos";
+import { downloadCasoAnexo } from "@/api/apiAnexos";
 import DjenCaseCommunications from "@/components/cases/DjenCaseCommunications";
 
 
@@ -270,10 +270,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
 
   const handleDownloadAnexo = async (anexoId: string, nomeArquivo?: string) => {
     try {
-      const { data } = await getAxios().get(
-        getCasoAnexoDownloadUrl(casoId!, anexoId),
-        { responseType: "blob" },
-      );
+      const data = await downloadCasoAnexo(casoId!, anexoId);
       const blobUrl = URL.createObjectURL(data);
       const link = document.createElement("a");
       link.href = blobUrl;
@@ -283,7 +280,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       link.remove();
       URL.revokeObjectURL(blobUrl);
     } catch (err) {
-      toast.error(translateError(err));
+      toast.error(translateError(err) || t("downloadError"));
     }
   };
 
