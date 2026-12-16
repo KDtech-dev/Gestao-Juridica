@@ -105,6 +105,9 @@ class AccessControlService
 
     public function syncUserPermissions(User $user, array $permissionNames): array
     {
+        $viaRoles = $user->getPermissionsViaRoles()->pluck('name')->all();
+        $permissionNames = array_values(array_diff($permissionNames, $viaRoles));
+
         DB::transaction(function () use ($user, $permissionNames): void {
             $user->syncPermissions($permissionNames);
             $this->permissionRegistrar->forgetCachedPermissions();
