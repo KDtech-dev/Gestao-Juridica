@@ -68,7 +68,7 @@ class DjenVinculoAutomaticoTest extends TestCase
 
     public function test_correcting_the_case_number_links_communications_with_the_new_number(): void
     {
-        $caso = Caso::factory()->create(['numero_processo' => '5009999-99.2026.8.13.0024', 'status' => 'aberto']);
+        $caso = Caso::factory()->aberto()->create(['numero_processo' => '5009999-99.2026.8.13.0024']);
         $comunicacao = $this->comunicacaoSolta('corrigido-1');
 
         $this->putJson("/api/casos/{$caso->id}", [
