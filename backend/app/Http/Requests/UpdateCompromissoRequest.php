@@ -30,8 +30,17 @@ class UpdateCompromissoRequest extends FormRequest
             'starts_at' => ['nullable', 'date'],
             'tipo' => ['sometimes', Rule::enum(TipoCompromisso::class)],
             'status' => ['sometimes', Rule::enum(StatusCompromisso::class)],
-            'anexo' => ['nullable', 'file'],
+            'anexo' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
             'user_id' => ['sometimes', 'string', 'uuid', 'exists:users,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'anexo.file' => 'validation.anexos.arquivo.file',
+            'anexo.mimes' => 'validation.anexos.arquivo.mimes',
+            'anexo.max' => 'validation.anexos.arquivo.max',
         ];
     }
 

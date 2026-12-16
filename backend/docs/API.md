@@ -159,7 +159,7 @@ Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. Papéis de c
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
 | `GET` | `/api/compromissos` | `compromissos.visualizar`; aceita `visao=pessoal` e `periodo=today|week|month`. |
-| `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id`, `anexo` ou `starts_at`. |
+| `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id`, `anexo` (PDF, DOC, DOCX, JPG, JPEG ou PNG, até 10 MB) ou `starts_at`. |
 | `GET` | `/api/compromissos/{compromisso}` | `compromissos.visualizar`. |
 | `PUT` | `/api/compromissos/{compromisso}` | `compromissos.editar`; campos parciais equivalentes ao cadastro. |
 | `DELETE` | `/api/compromissos/{compromisso}` | `compromissos.excluir`. |
