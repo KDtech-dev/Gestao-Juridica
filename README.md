@@ -68,7 +68,7 @@ O histórico administrativo registra criação, edição e exclusão de registro
 
 ### Backend
 
-- PHP `^8.2`
+- PHP `^8.3`
 - Laravel `^12.0`
 - Laravel Sanctum `^4.3`
 - Laravel Reverb `^1.10`
@@ -78,12 +78,12 @@ O histórico administrativo registra criação, edição e exclusão de registro
 - Banco relacional via Eloquent: MySQL
 ### Frontend
 
-- Next.js `^16.3.6`
+- Next.js `^16.5.2`
 - React `19.2.4`
 - TypeScript `^5`
 - Material UI `^7.3`
 - MUI X Date Pickers `^9.2`
-- Axios `^1.13`
+- Axios `^1.22`
 - React Hook Form `^7.75`
 - Zod `^4.4`
 - next-intl `^4.11`
@@ -130,7 +130,7 @@ Fluxo principal de autenticação:
 
 Instale na máquina:
 
-- PHP 8.2 ou superior.
+- PHP 8.3 ou superior.
 - Composer.
 - Node.js compatível com Next.js 16.
 - npm.
@@ -143,7 +143,7 @@ Instale na máquina:
 
 ```bash
 git clone git@github.com:KDtech-dev/Gestao-Juridica.git
-cd advocacia-gestao
+cd Gestao-Juridica
 ```
 ### Backend
 
