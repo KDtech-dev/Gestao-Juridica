@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Enums\PermissionEnum;
+use App\Enums\RoleEnum;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\PermissionRegistrar;
 
 class AccessControlService
@@ -51,6 +53,10 @@ class AccessControlService
 
     public function syncRolePermissions(Role $role, array $permissionNames): array
     {
+        if (! in_array(PermissionEnum::PermissoesGerenciar->value, $permissionNames, true)) {
+            $this->recusarSemGerenciarNoAdmin($role, 'permissions');
+        }
+
         $role->syncPermissions($permissionNames);
         $this->permissionRegistrar->forgetCachedPermissions();
         $this->activityLogger->record(
@@ -81,6 +87,10 @@ class AccessControlService
 
     public function revokeRolePermission(Role $role, PermissionEnum $permission): array
     {
+        if ($permission === PermissionEnum::PermissoesGerenciar) {
+            $this->recusarSemGerenciarNoAdmin($role, 'permission');
+        }
+
         $role->revokePermissionTo($permission->value);
         $this->permissionRegistrar->forgetCachedPermissions();
         $this->activityLogger->record(
@@ -92,6 +102,15 @@ class AccessControlService
         );
 
         return $this->rolePermissions($role->fresh());
+    }
+
+    private function recusarSemGerenciarNoAdmin(Role $role, string $campo): void
+    {
+        if ($role->name === RoleEnum::ADMIN->value) {
+            throw ValidationException::withMessages([
+                $campo => 'validation.permissions.adminManageRequired',
+            ]);
+        }
     }
 
     public function userPermissions(User $user): array

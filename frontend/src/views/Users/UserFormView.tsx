@@ -93,29 +93,30 @@ export default function UserFormView({ mode, userId }: Props) {
   const corPerfil = useWatch({ control: methods.control, name: "cor_perfil" });
   const watchedPermissions = useWatch({ control: methods.control, name: "permissions" });
   const permissions = useMemo(() => watchedPermissions ?? [], [watchedPermissions]);
-  const roleWithExtras = canManagePermissions && (role === "advogado" || role === "funcionario") ? role : null;
+  const isAdminRole = role === "admin";
+  const permissionRole = canManagePermissions && (isAdminRole || role === "advogado" || role === "funcionario") ? role : null;
   const [rolePermissionsState, setRolePermissionsState] = useState<{ role: string; names: string[]; failed: boolean } | null>(null);
-  const rolePermissionsLoaded = !!roleWithExtras && rolePermissionsState?.role === roleWithExtras;
+  const rolePermissionsLoaded = !!permissionRole && rolePermissionsState?.role === permissionRole;
   const rolePermissions = rolePermissionsLoaded ? rolePermissionsState.names : [];
   const rolePermissionsFailed = rolePermissionsLoaded && rolePermissionsState.failed;
   const extraPermissions = permissions.filter((permission) => !rolePermissions.includes(permission));
 
   useEffect(() => {
-    if (!roleWithExtras) return;
+    if (!permissionRole) return;
     let ativo = true;
 
-    getRolePermissions(roleWithExtras)
+    getRolePermissions(permissionRole)
       .then((names) => {
-        if (ativo) setRolePermissionsState({ role: roleWithExtras, names, failed: false });
+        if (ativo) setRolePermissionsState({ role: permissionRole, names, failed: false });
       })
       .catch(() => {
-        if (ativo) setRolePermissionsState({ role: roleWithExtras, names: [], failed: true });
+        if (ativo) setRolePermissionsState({ role: permissionRole, names: [], failed: true });
       });
 
     return () => {
       ativo = false;
     };
-  }, [roleWithExtras]);
+  }, [permissionRole]);
 
   useEffect(() => {
     messages.current = { tf, translateError };
@@ -380,25 +381,27 @@ export default function UserFormView({ mode, userId }: Props) {
                 </Paper>
               )}
 
-              {roleFieldsEnabled && (
+              {(roleFieldsEnabled || (isAdminRole && canManagePermissions)) && (
                 <Paper elevation={0} sx={{ borderRadius: "20px", border: `1px solid ${theme.palette.divider}`, p: { xs: 2, md: 3 } }}>
                   <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={2}>
                     <Box>
-                      <Typography fontWeight={700}>{tf("sections.access")}</Typography>
-                      <Typography variant="body2" color="text.secondary">{tf("sections.accessDescription")}</Typography>
+                      <Typography fontWeight={700}>{isAdminRole ? tf("permissions.adminTitle") : tf("sections.access")}</Typography>
+                      <Typography variant="body2" color="text.secondary">{isAdminRole ? tf("permissions.adminDescription") : tf("sections.accessDescription")}</Typography>
                       {rolePermissions.length > 0 && <>
                         <Typography variant="caption" color="text.secondary" display="block" mt={1.5}>{tf("permissions.roleSection")}</Typography>
                         <Stack direction="row" flexWrap="wrap" gap={0.75} mt={0.5}>
                           {rolePermissions.map((permission) => <Chip key={permission} size="small" variant="outlined" label={permissionLabel(permissionCatalog, permission)} />)}
                         </Stack>
                       </>}
+                      {!isAdminRole && <>
                       <Typography variant="caption" color="text.secondary" display="block" mt={1.5}>{tf("permissions.extraSection")}</Typography>
                       <Stack direction="row" flexWrap="wrap" gap={0.75} mt={0.5}>
                         {extraPermissions.length ? extraPermissions.map((permission) => <Chip key={permission} size="small" color="primary" label={permissionLabel(permissionCatalog, permission)} />) : <Typography variant="body2" color="text.secondary">{tf("permissions.none")}</Typography>}
                       </Stack>
+                      </>}
                       {rolePermissionsFailed && <Typography variant="body2" color="error" mt={1}>{tf("errors.rolePermissions")}</Typography>}
                     </Box>
-                    {!isView && canManagePermissions && <Button variant="outlined" disabled={!!roleWithExtras && !rolePermissionsLoaded} startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => { setPermissionModalKey((key) => key + 1); setPermissionModalOpen(true); }}>{tf("permissions.open")}</Button>}
+                    {!isView && canManagePermissions && <Button variant="outlined" sx={{ flexShrink: 0 }} disabled={!!permissionRole && !rolePermissionsLoaded} startIcon={<Icon icon="mdi:shield-key-outline" />} onClick={() => { setPermissionModalKey((key) => key + 1); setPermissionModalOpen(true); }}>{isAdminRole ? tf("permissions.view") : tf("permissions.open")}</Button>}
                   </Stack>
                 </Paper>
               )}
@@ -422,6 +425,7 @@ export default function UserFormView({ mode, userId }: Props) {
         catalog={permissionCatalog}
         selected={permissions}
         rolePermissions={rolePermissions}
+        adminRole={isAdminRole}
         onClose={() => setPermissionModalOpen(false)}
         onSave={(selected) => {
           methods.setValue("permissions", selected, { shouldDirty: true });

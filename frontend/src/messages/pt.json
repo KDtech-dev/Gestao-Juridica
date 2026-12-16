@@ -746,7 +746,10 @@
           "cancel": "Cancelar",
           "byRole": "pelo papel",
           "roleSection": "Pelo papel",
-          "extraSection": "Extras"
+          "extraSection": "Extras",
+          "view": "Ver permissões",
+          "adminTitle": "Permissões do papel Administrador",
+          "adminDescription": "O Administrador recebe estas permissões pelo papel. Elas não podem ser alteradas aqui, e Gerenciar permissões fica sempre ativa."
         },
         "actions": {
           "save": "Salvar usuário",
@@ -1392,6 +1395,9 @@
     }
   },
   "validation": {
+    "permissions": {
+      "adminManageRequired": "O papel Administrador precisa sempre poder gerenciar permissões."
+    },
     "cor_perfil": {
       "in": "Escolha uma cor disponível da paleta.",
       "unique": "Esta cor já está sendo usada por outro usuário."

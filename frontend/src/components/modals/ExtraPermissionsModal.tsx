@@ -20,6 +20,7 @@ type Props = {
   catalog: PermissionCatalogEntry[];
   selected: string[];
   rolePermissions: string[];
+  adminRole?: boolean;
   onClose: () => void;
   onSave: (permissions: string[]) => void;
 };
@@ -29,12 +30,14 @@ export default function ExtraPermissionsModal({
   catalog,
   selected,
   rolePermissions,
+  adminRole = false,
   onClose,
   onSave,
 }: Props) {
   const t = useTranslations("internal.users.form");
+  const tActions = useTranslations("internal.users.dialog.actions");
   const [draft, setDraft] = useState(() =>
-    selected.filter((permission) => !rolePermissions.includes(permission)),
+    adminRole ? [] : selected.filter((permission) => !rolePermissions.includes(permission)),
   );
   const [search, setSearch] = useState("");
 
@@ -69,15 +72,16 @@ export default function ExtraPermissionsModal({
     <BaseModal
       open={open}
       onClose={onClose}
-      title={t("permissions.title")}
+      title={t(adminRole ? "permissions.adminTitle" : "permissions.title")}
       confirmText={t("permissions.save")}
-      cancelText={t("permissions.cancel")}
+      cancelText={adminRole ? tActions("close") : t("permissions.cancel")}
+      hideConfirm={adminRole}
       onSubmit={() => onSave(draft)}
       maxWidth="md"
     >
       <Stack spacing={2}>
         <Typography color="text.secondary">
-          {t("permissions.description")}
+          {t(adminRole ? "permissions.adminDescription" : "permissions.description")}
         </Typography>
         <TextField
           fullWidth
@@ -86,9 +90,11 @@ export default function ExtraPermissionsModal({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <Typography variant="caption" color="text.secondary">
-          {t("permissions.selectedCount", { count: draft.length })}
-        </Typography>
+        {!adminRole && (
+          <Typography variant="caption" color="text.secondary">
+            {t("permissions.selectedCount", { count: draft.length })}
+          </Typography>
+        )}
         <Box sx={{ maxHeight: "50vh", overflowY: "auto", pr: 1 }}>
           {Object.entries(groups).length ? (
             <Stack spacing={2}>
@@ -101,7 +107,7 @@ export default function ExtraPermissionsModal({
                     {permissions.map((permission) => (
                       <FormControlLabel
                         key={permission.name}
-                        disabled={rolePermissions.includes(permission.name)}
+                        disabled={adminRole || rolePermissions.includes(permission.name)}
                         control={
                           <Checkbox
                             checked={rolePermissions.includes(permission.name) || draft.includes(permission.name)}

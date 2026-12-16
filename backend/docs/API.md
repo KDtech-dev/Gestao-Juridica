@@ -118,9 +118,9 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 | `GET` | `/api/access-control/permissions` | Catálogo de permissões. |
 | `GET` | `/api/access-control/roles` | Papéis e permissões associadas. |
 | `GET` | `/api/access-control/roles/{role}/permissions` | Permissões do papel. |
-| `PUT` | `/api/access-control/roles/{role}/permissions` | Sincroniza lista `permissions: string[]`. |
+| `PUT` | `/api/access-control/roles/{role}/permissions` | Sincroniza lista `permissions: string[]`. No papel `admin`, a lista precisa conter `permissoes.gerenciar`; sem ela, responde `422` com `errors.permissions: ["validation.permissions.adminManageRequired"]`. |
 | `POST` | `/api/access-control/roles/{role}/permissions` | Adiciona `permission: string`. |
-| `DELETE` | `/api/access-control/roles/{role}/permissions/{permission}` | Remove uma permissão do papel. |
+| `DELETE` | `/api/access-control/roles/{role}/permissions/{permission}` | Remove uma permissão do papel. Remover `permissoes.gerenciar` do papel `admin` responde `422` com `errors.permission: ["validation.permissions.adminManageRequired"]`. |
 | `GET` | `/api/access-control/users/{user}/permissions` | Permissões diretas do usuário. |
 | `PUT` | `/api/access-control/users/{user}/permissions` | Sincroniza `permissions: string[]`. |
 | `POST` | `/api/access-control/users/{user}/permissions` | Adiciona `permission: string`. |
