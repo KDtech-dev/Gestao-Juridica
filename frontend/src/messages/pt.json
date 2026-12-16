@@ -207,7 +207,8 @@
       "deliveryError": {
         "missing_phone": "O responsável pelo compromisso não tem celular cadastrado.",
         "not_configured": "O serviço de WhatsApp não está configurado.",
-        "send_failed": "Não foi possível enviar a mensagem. Verifique a conexão e tente novamente."
+        "send_failed": "Não foi possível enviar a mensagem. Verifique a conexão e tente novamente.",
+        "user_inactive": "O responsável pelo compromisso está desativado; a mensagem não foi enviada."
       },
       "disconnectNumber": "Desconectar número",
       "disconnecting": "Desconectando...",
@@ -883,7 +884,7 @@
         },
         "dialog": {
           "title": "Desativar {name}?",
-          "description": "A pessoa não poderá mais entrar no sistema, as sessões abertas serão encerradas e os links pendentes (convite, confirmação de e-mail e redefinição de senha) deixarão de funcionar. Se for advogado, a OAB sai da sincronização do DJEN e do site público. O histórico e os registros continuam com o nome dela.",
+          "description": "A pessoa não poderá mais entrar no sistema, as sessões abertas serão encerradas e os links pendentes (convite, confirmação de e-mail e redefinição de senha) deixarão de funcionar. Os lembretes do sistema e do WhatsApp deixam de ser enviados. Se for advogado, a OAB sai da sincronização do DJEN e do site público. O histórico e os registros continuam com o nome dela.",
           "responsibilities": "Responsabilidades pendentes",
           "loading": "Carregando responsabilidades...",
           "appointments": "Compromissos pendentes a partir de hoje: {count}",

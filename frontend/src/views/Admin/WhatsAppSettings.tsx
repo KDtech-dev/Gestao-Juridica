@@ -41,7 +41,7 @@ type WhatsAppMessageRecord = {
   responsavel: string | null;
   pode_reenviar: boolean;
   status: "pending" | "queued" | "sent" | "delivered" | "read" | "failed" | "paused";
-  erro_codigo: "missing_phone" | "not_configured" | "send_failed" | null;
+  erro_codigo: "missing_phone" | "not_configured" | "send_failed" | "user_inactive" | null;
   criada_em: string | null;
   entregue_em: string | null;
   lida_em: string | null;

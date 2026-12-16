@@ -170,7 +170,7 @@ Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. Papéis de c
 | `GET` | `/api/compromissos/{compromisso}/anexo/visualizar` | `compromissos.visualizar`; transmite o arquivo privado. |
 | `GET` | `/api/compromissos/{compromisso}/anexo/download` | `compromissos.visualizar`; baixa o arquivo privado. |
 
-Tipos: `COMPROMISSO`, `LEMBRETE`, `AUDIENCIA`, `PRAZO`, `REUNIAO`. Status: `PENDENTE`, `CONCLUIDO`, `CANCELADO`. A passagem da data ou do horário não altera o status automaticamente: o compromisso permanece pendente até um usuário com a permissão `compromissos.editar` marcá-lo como concluído ou cancelado. Os lembretes WhatsApp são enviados somente ao usuário definido como responsável no compromisso. `starts_at` é aceito em ISO 8601 e preenche `data` e `hora`.
+Tipos: `COMPROMISSO`, `LEMBRETE`, `AUDIENCIA`, `PRAZO`, `REUNIAO`. Status: `PENDENTE`, `CONCLUIDO`, `CANCELADO`. A passagem da data ou do horário não altera o status automaticamente: o compromisso permanece pendente até um usuário com a permissão `compromissos.editar` marcá-lo como concluído ou cancelado. Os lembretes WhatsApp são enviados somente ao usuário definido como responsável no compromisso. Responsável desativado não recebe lembretes no sistema nem no WhatsApp. `starts_at` é aceito em ISO 8601 e preenche `data` e `hora`.
 
 ### Publicações internas
 
@@ -205,8 +205,8 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 | --- | --- | --- |
 | `GET` | `/api/admin/whatsapp/settings` | Consulta se os lembretes automáticos estão ativos, o horário padrão `HH:MM` e as opções de conteúdo da mensagem. |
 | `PUT` | `/api/admin/whatsapp/settings` | Atualiza `lembretes_ativos`, o horário padrão e os booleanos `mensagem.incluir_nome`, `incluir_tipo`, `incluir_data` e `incluir_hora`. Quando `lembretes_ativos` é `false`, novos lembretes não são enfileirados e jobs pendentes são marcados como pausados; envios já iniciados podem terminar. Reativar não envia os lembretes pausados; o envio manual de teste permanece disponível. |
-| `GET` | `/api/admin/whatsapp/messages` | Lista os últimos 30 lembretes com status, destinatário e horários de envio, entrega ou leitura. |
-| `POST` | `/api/admin/whatsapp/messages/{notificacao}/retry` | Reenfileira um lembrete com falha, se os lembretes estiverem ativos e o responsável tiver celular. |
+| `GET` | `/api/admin/whatsapp/messages` | Lista os últimos 30 lembretes com status, destinatário e horários de envio, entrega ou leitura. Falhas trazem `erro_codigo` (`missing_phone`, `not_configured`, `send_failed` ou `user_inactive`, quando o responsável foi desativado antes do envio). |
+| `POST` | `/api/admin/whatsapp/messages/{notificacao}/retry` | Reenfileira um lembrete com falha, se os lembretes estiverem ativos e o responsável tiver celular e estiver ativo. |
 | `GET` | `/api/admin/whatsapp/status` | Estado da conexão Baileys e telefone pareado. |
 | `GET` | `/api/admin/whatsapp/qr` | QR temporário para parear a sessão; disponível enquanto o serviço aguarda leitura. |
 | `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` com DDI e DDD e `message` com o texto. |

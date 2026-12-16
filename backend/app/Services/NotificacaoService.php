@@ -28,6 +28,10 @@ class NotificacaoService
 
     public function sincronizarLembretesCompromissos(User $usuario, bool $enviarWhatsApp = false): void
     {
+        if ($usuario->estaDesativado()) {
+            return;
+        }
+
         $hoje = CarbonImmutable::today();
         $fimDaSemana = $hoje->endOfWeek();
 
@@ -74,7 +78,7 @@ class NotificacaoService
 
         $this->removerLembretesDoCompromisso($compromisso);
 
-        if ($compromisso->status !== 'PENDENTE') {
+        if ($compromisso->status !== 'PENDENTE' || $compromisso->criador?->estaDesativado()) {
             return;
         }
 
@@ -239,13 +243,15 @@ class NotificacaoService
                 $telefone = $this->resolverTelefone($notificacao->usuario);
                 $status = $notificacao->whatsapp_status
                     ?? ($telefone ? 'pending' : 'failed');
+                $desativado = (bool) $notificacao->usuario?->estaDesativado();
                 $erroCodigo = null;
                 if ($status === 'failed') {
-                    $erroCodigo = !$telefone
-                        ? 'missing_phone'
-                        : ($notificacao->whatsapp_erro === 'O serviço WhatsApp não está configurado.'
-                            ? 'not_configured'
-                            : 'send_failed');
+                    $erroCodigo = match (true) {
+                        $desativado => 'user_inactive',
+                        !$telefone => 'missing_phone',
+                        $notificacao->whatsapp_erro === 'O serviço WhatsApp não está configurado.' => 'not_configured',
+                        default => 'send_failed',
+                    };
                 }
 
                 return [
@@ -254,7 +260,8 @@ class NotificacaoService
                     'responsavel' => $notificacao->usuario?->name,
                     'pode_reenviar' => $lembretesAtivos
                         && $status === 'failed'
-                        && (bool) $telefone,
+                        && (bool) $telefone
+                        && !$desativado,
                     'status' => $status,
                     'erro_codigo' => $erroCodigo,
                     'criada_em' => $notificacao->created_at?->toISOString(),
@@ -287,6 +294,10 @@ class NotificacaoService
                 'whatsapp_erro' => 'O compromisso relacionado não existe mais.',
             ]);
 
+            return false;
+        }
+
+        if ($compromisso->criador?->estaDesativado()) {
             return false;
         }
 

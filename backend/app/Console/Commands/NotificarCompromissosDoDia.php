@@ -24,6 +24,7 @@ class NotificarCompromissosDoDia extends Command
         $fimDaSemana = CarbonImmutable::today()->endOfWeek();
 
         User::query()
+            ->ativos()
             ->whereHas('compromissos', function ($query) use ($fimDaSemana) {
                 $query->where('status', 'PENDENTE')
                     ->whereDate('data', '<=', $fimDaSemana->toDateString());

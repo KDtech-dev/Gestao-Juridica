@@ -55,6 +55,16 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
         }
 
         $notificacao->loadMissing(['usuario.funcionario', 'usuario.advogado']);
+
+        if ($notificacao->usuario?->estaDesativado()) {
+            $notificacao->update([
+                'whatsapp_enfileirado_em' => null,
+                'whatsapp_erro' => 'O responsável pelo compromisso está desativado.',
+                'whatsapp_status' => 'failed',
+            ]);
+
+            return;
+        }
         $telefone = $notificacao->usuario?->funcionario?->celular
             ?? $notificacao->usuario?->advogado?->celular;
 

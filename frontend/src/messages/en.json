@@ -207,7 +207,8 @@
       "deliveryError": {
         "missing_phone": "The person responsible for this appointment has no mobile number registered.",
         "not_configured": "The WhatsApp service is not configured.",
-        "send_failed": "The message could not be sent. Check the connection and try again."
+        "send_failed": "The message could not be sent. Check the connection and try again.",
+        "user_inactive": "The person in charge of the appointment is deactivated; the message was not sent."
       },
       "deliveredAt": "Delivered at {date}",
       "readAt": "Read at {date}",
@@ -867,7 +868,7 @@
         },
         "dialog": {
           "title": "Deactivate {name}?",
-          "description": "This person will no longer be able to sign in, open sessions will be ended and pending links (invitation, e-mail confirmation and password reset) will stop working. If they are a lawyer, their OAB leaves the DJEN sync and the public website. History and records keep their name.",
+          "description": "This person will no longer be able to sign in, open sessions will be ended and pending links (invitation, e-mail confirmation and password reset) will stop working. System and WhatsApp reminders stop being sent. If they are a lawyer, their OAB leaves the DJEN sync and the public website. History and records keep their name.",
           "responsibilities": "Pending responsibilities",
           "loading": "Loading responsibilities...",
           "appointments": "Pending appointments from today on: {count}",

@@ -207,7 +207,8 @@
       "deliveryError": {
         "missing_phone": "La persona responsable de la cita no tiene un teléfono móvil registrado.",
         "not_configured": "El servicio de WhatsApp no está configurado.",
-        "send_failed": "No se pudo enviar el mensaje. Comprueba la conexión e inténtalo de nuevo."
+        "send_failed": "No se pudo enviar el mensaje. Comprueba la conexión e inténtalo de nuevo.",
+        "user_inactive": "El responsable del compromiso está desactivado; el mensaje no se envió."
       },
       "deliveredAt": "Entregado el {date}",
       "readAt": "Leído el {date}",
@@ -867,7 +868,7 @@
         },
         "dialog": {
           "title": "¿Desactivar a {name}?",
-          "description": "La persona ya no podrá iniciar sesión, las sesiones abiertas se cerrarán y los enlaces pendientes (invitación, confirmación de correo y restablecimiento de contraseña) dejarán de funcionar. Si es abogado, su OAB sale de la sincronización del DJEN y del sitio público. El historial y los registros conservan su nombre.",
+          "description": "La persona ya no podrá iniciar sesión, las sesiones abiertas se cerrarán y los enlaces pendientes (invitación, confirmación de correo y restablecimiento de contraseña) dejarán de funcionar. Los recordatorios del sistema y de WhatsApp dejan de enviarse. Si es abogado, su OAB sale de la sincronización del DJEN y del sitio público. El historial y los registros conservan su nombre.",
           "responsibilities": "Responsabilidades pendientes",
           "loading": "Cargando responsabilidades...",
           "appointments": "Compromisos pendientes desde hoy: {count}",
