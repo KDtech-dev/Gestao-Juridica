@@ -282,7 +282,9 @@
         "permission_revoked": "Permiso revocado",
         "email_confirmed": "Correo confirmado",
         "user_deactivated": "Usuario desactivado",
-        "user_reactivated": "Usuario reactivado"
+        "user_reactivated": "Usuario reactivado",
+        "invite_accepted": "Invitación aceptada",
+        "email_changed": "Correo cambiado"
       },
       "errors": {
         "load": "No fue posible cargar los movimientos."

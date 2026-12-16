@@ -282,7 +282,9 @@
         "permission_revoked": "Permission revoked",
         "email_confirmed": "Email confirmed",
         "user_deactivated": "User deactivated",
-        "user_reactivated": "User reactivated"
+        "user_reactivated": "User reactivated",
+        "invite_accepted": "Invitation accepted",
+        "email_changed": "Email changed"
       },
       "errors": {
         "load": "Could not load activity records."
