@@ -15,7 +15,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "intervention/image": "^4.3",
         "intervention/image-laravel": "^4.1",
         "laravel/framework": "^12.0",
