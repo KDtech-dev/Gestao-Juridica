@@ -157,8 +157,34 @@ export const createUserBaseSchema = (t: TFunction) =>
     advogado: createAdvogadoSchema(t).optional(),
   });
 
-export const createUserSchema = (t: TFunction) =>
-  createUserBaseSchema(t).superRefine((data, ctx) => {
+type RoleBlockKey = "advogado" | "funcionario";
+
+const looseBlock = <S extends z.ZodType>() => z.custom<z.input<S>>(() => true).optional();
+
+const checkRoleBlock = (
+  schema: z.ZodType,
+  value: unknown,
+  key: RoleBlockKey,
+  ctx: z.RefinementCtx,
+) => {
+  const result = schema.safeParse(value ?? {});
+  if (result.success) return;
+  for (const issue of result.error.issues) {
+    ctx.addIssue({ code: "custom", message: issue.message, path: [key, ...issue.path] });
+  }
+};
+
+export const createUserSchema = (t: TFunction) => {
+  const funcionarioSchema = createFuncionarioSchema(t);
+  const advogadoSchema = createAdvogadoSchema(t);
+
+  return createUserBaseSchema(t).extend({
+    funcionario: looseBlock<typeof funcionarioSchema>(),
+    advogado: looseBlock<typeof advogadoSchema>(),
+  }).superRefine((data, ctx) => {
+    if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
+    if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
+
     if (data.password !== data.password_confirmation) {
       ctx.addIssue({
         code: "custom",
@@ -168,8 +194,8 @@ export const createUserSchema = (t: TFunction) =>
     }
 
     if (data.role === "advogado") {
-      const oabNumero = data.advogado?.oab_numero?.trim();
-      const oabUf = data.advogado?.oab_uf?.trim();
+      const oabNumero = data.advogado?.oab_numero?.trim().toUpperCase();
+      const oabUf = data.advogado?.oab_uf?.trim().toUpperCase();
 
       if (!oabNumero) {
         ctx.addIssue({
@@ -199,7 +225,15 @@ export const createUserSchema = (t: TFunction) =>
         });
       }
     }
-  });
+  }).transform((data): Omit<typeof data, RoleBlockKey> & {
+    funcionario?: z.output<typeof funcionarioSchema>;
+    advogado?: z.output<typeof advogadoSchema>;
+  } => ({
+    ...data,
+    funcionario: data.role === "funcionario" ? funcionarioSchema.parse(data.funcionario ?? {}) : undefined,
+    advogado: data.role === "advogado" ? advogadoSchema.parse(data.advogado ?? {}) : undefined,
+  }));
+};
 
 export const updateUserBaseSchema = (t: TFunction) =>
   z.object({
@@ -224,8 +258,17 @@ export const updateUserBaseSchema = (t: TFunction) =>
     advogado: createAdvogadoSchema(t).partial().optional(),
   });
 
-export const updateUserSchema = (t: TFunction) =>
-  updateUserBaseSchema(t).superRefine((data, ctx) => {
+export const updateUserSchema = (t: TFunction) => {
+  const funcionarioSchema = createFuncionarioSchema(t).partial();
+  const advogadoSchema = createAdvogadoSchema(t).partial();
+
+  return updateUserBaseSchema(t).extend({
+    funcionario: looseBlock<typeof funcionarioSchema>(),
+    advogado: looseBlock<typeof advogadoSchema>(),
+  }).superRefine((data, ctx) => {
+    if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
+    if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
+
     if (
       data.password &&
       data.password_confirmation &&
@@ -239,8 +282,8 @@ export const updateUserSchema = (t: TFunction) =>
     }
 
     if (data.role === "advogado") {
-      const oabNumero = data.advogado?.oab_numero?.trim();
-      const oabUf = data.advogado?.oab_uf?.trim();
+      const oabNumero = data.advogado?.oab_numero?.trim().toUpperCase();
+      const oabUf = data.advogado?.oab_uf?.trim().toUpperCase();
 
       if (oabNumero && !OAB_REGEX.test(oabNumero)) {
         ctx.addIssue({
@@ -273,7 +316,15 @@ export const updateUserSchema = (t: TFunction) =>
         });
       }
     }
-  });
+  }).transform((data): Omit<typeof data, RoleBlockKey> & {
+    funcionario?: z.output<typeof funcionarioSchema>;
+    advogado?: z.output<typeof advogadoSchema>;
+  } => ({
+    ...data,
+    funcionario: data.role === "funcionario" ? funcionarioSchema.parse(data.funcionario ?? {}) : undefined,
+    advogado: data.role === "advogado" ? advogadoSchema.parse(data.advogado ?? {}) : undefined,
+  }));
+};
 
 export type CreateUserPayload = z.infer<ReturnType<typeof createUserSchema>>;
 export type UpdateUserPayload = z.infer<ReturnType<typeof updateUserSchema>>;

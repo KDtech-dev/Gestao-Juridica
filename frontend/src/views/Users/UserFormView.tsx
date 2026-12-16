@@ -277,7 +277,19 @@ export default function UserFormView({ mode, userId }: Props) {
                   <Controller name="role" control={methods.control} render={({ field, fieldState }) => (
                     <FormControl fullWidth disabled={isView} error={!!fieldState.error} required={!isView}>
                     <InputLabel>{td("fields.role")}</InputLabel>
-                    <Select {...field} label={td("fields.role")} value={field.value ?? "funcionario"}>
+                    <Select {...field} label={td("fields.role")} value={field.value ?? "funcionario"} onChange={(event) => {
+                      const nextRole = event.target.value as RoleType;
+                      field.onChange(nextRole);
+                      const empty = defaults(null);
+                      if (nextRole !== "advogado") {
+                        methods.setValue("advogado", empty.advogado, { shouldDirty: true });
+                        methods.clearErrors("advogado");
+                      }
+                      if (nextRole !== "funcionario") {
+                        methods.setValue("funcionario", empty.funcionario, { shouldDirty: true });
+                        methods.clearErrors("funcionario");
+                      }
+                    }}>
                       <MenuItem value="admin">{td("roles.admin")}</MenuItem>
                       <MenuItem value="advogado">{td("roles.advogado")}</MenuItem>
                       <MenuItem value="funcionario">{td("roles.funcionario")}</MenuItem>
