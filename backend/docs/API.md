@@ -101,7 +101,7 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
 | `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). |
-| `POST` | `/api/users` | Cria usuário e envia o convite por e-mail para ele definir a própria senha (o administrador não define senha; `password` é recusado). Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel. `meta.convite_enviado` indica se o e-mail saiu. |
+| `POST` | `/api/users` | Cria usuário e envia o convite por e-mail para ele definir a própria senha (o administrador não define senha; `password` é recusado). Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel e `permissions` (extras; `usuarios.*` responde `422` com `validation.permissions.notExtra`). `meta.convite_enviado` indica se o e-mail saiu. |
 | `GET` | `/api/users/{user}` | Detalhe de usuário. |
 | `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. Trocar o próprio papel devolve `403` com `error_code: self_role_change`. |
 | `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
@@ -115,15 +115,15 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 
 | Método | Caminho | Corpo/retorno |
 | --- | --- | --- |
-| `GET` | `/api/access-control/permissions` | Catálogo de permissões. |
+| `GET` | `/api/access-control/permissions` | Catálogo de permissões. Cada item traz `extra_allowed`: `false` nas permissões `usuarios.*`, que só o papel `admin` concede. |
 | `GET` | `/api/access-control/roles` | Papéis e permissões associadas. |
 | `GET` | `/api/access-control/roles/{role}/permissions` | Permissões do papel. |
 | `PUT` | `/api/access-control/roles/{role}/permissions` | Sincroniza lista `permissions: string[]`. No papel `admin`, a lista precisa conter todas as permissões do catálogo; faltando qualquer uma, responde `422` com `errors.permissions: ["validation.permissions.adminLocked"]`. |
 | `POST` | `/api/access-control/roles/{role}/permissions` | Adiciona `permission: string`. |
 | `DELETE` | `/api/access-control/roles/{role}/permissions/{permission}` | Remove uma permissão do papel. Remover qualquer permissão do papel `admin` responde `422` com `errors.permission: ["validation.permissions.adminLocked"]`. |
 | `GET` | `/api/access-control/users/{user}/permissions` | Permissões diretas do usuário. |
-| `PUT` | `/api/access-control/users/{user}/permissions` | Sincroniza `permissions: string[]`. |
-| `POST` | `/api/access-control/users/{user}/permissions` | Adiciona `permission: string`. |
+| `PUT` | `/api/access-control/users/{user}/permissions` | Sincroniza `permissions: string[]`. Permissões que o papel já concede são ignoradas; `usuarios.*` como extra responde `422` com `errors.permissions: ["validation.permissions.notExtra"]`. |
+| `POST` | `/api/access-control/users/{user}/permissions` | Adiciona `permission: string`. Permissão que o papel já concede não é gravada como extra; `usuarios.*` responde `422` com `errors.permission: ["validation.permissions.notExtra"]`. |
 | `DELETE` | `/api/access-control/users/{user}/permissions/{permission}` | Remove permissão direta do usuário. |
 
 ### Clientes

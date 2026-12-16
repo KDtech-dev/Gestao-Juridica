@@ -83,7 +83,13 @@ enum PermissionEnum: string
             'group_label' => $this->groupLabel(),
             'action' => $this->action(),
             'action_label' => $this->actionLabel(),
+            'extra_allowed' => $this->podeSerExtra(),
         ];
+    }
+
+    public function podeSerExtra(): bool
+    {
+        return $this->group() !== 'usuarios';
     }
 
     /** Permite acesso quando o usuário possui pelo menos uma das permissões. */

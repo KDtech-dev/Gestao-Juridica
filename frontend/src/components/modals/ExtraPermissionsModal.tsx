@@ -37,7 +37,12 @@ export default function ExtraPermissionsModal({
   const t = useTranslations("internal.users.form");
   const tActions = useTranslations("internal.users.dialog.actions");
   const [draft, setDraft] = useState(() =>
-    adminRole ? [] : selected.filter((permission) => !rolePermissions.includes(permission)),
+    adminRole
+      ? []
+      : selected.filter((permission) =>
+          !rolePermissions.includes(permission)
+          && catalog.some((entry) => entry.name === permission && entry.extra_allowed),
+        ),
   );
   const [search, setSearch] = useState("");
 
@@ -48,7 +53,10 @@ export default function ExtraPermissionsModal({
       : name;
   };
 
-  const filteredCatalog = catalog.filter((permission) =>
+  const availableCatalog = adminRole
+    ? catalog
+    : catalog.filter((permission) => permission.extra_allowed || rolePermissions.includes(permission.name));
+  const filteredCatalog = availableCatalog.filter((permission) =>
     [permission.name, permission.group_label, permission.action_label]
       .some((value) => value.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
   );

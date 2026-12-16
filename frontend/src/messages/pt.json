@@ -1407,7 +1407,8 @@
   },
   "validation": {
     "permissions": {
-      "adminLocked": "O papel Administrador tem todas as permissões, e nenhuma pode ser removida."
+      "adminLocked": "O papel Administrador tem todas as permissões, e nenhuma pode ser removida.",
+      "notExtra": "As permissões de Usuários só vêm do papel Administrador e não podem ser dadas como extra."
     },
     "cor_perfil": {
       "in": "Escolha uma cor disponível da paleta.",

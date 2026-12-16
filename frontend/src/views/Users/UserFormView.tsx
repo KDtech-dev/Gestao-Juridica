@@ -99,7 +99,8 @@ export default function UserFormView({ mode, userId }: Props) {
   const rolePermissionsLoaded = !!permissionRole && rolePermissionsState?.role === permissionRole;
   const rolePermissions = rolePermissionsLoaded ? rolePermissionsState.names : [];
   const rolePermissionsFailed = rolePermissionsLoaded && rolePermissionsState.failed;
-  const extraPermissions = permissions.filter((permission) => !rolePermissions.includes(permission));
+  const blockedExtras = useMemo(() => permissionCatalog.filter((entry) => !entry.extra_allowed).map((entry) => entry.name), [permissionCatalog]);
+  const extraPermissions = permissions.filter((permission) => !rolePermissions.includes(permission) && !blockedExtras.includes(permission));
 
   useEffect(() => {
     if (!permissionRole) return;
@@ -184,7 +185,7 @@ export default function UserFormView({ mode, userId }: Props) {
     try {
       const usesExtras = values.role === "advogado" || values.role === "funcionario";
       const extras = usesExtras
-        ? (values.permissions ?? []).filter((permission) => !rolePermissions.includes(permission))
+        ? (values.permissions ?? []).filter((permission) => !rolePermissions.includes(permission) && !blockedExtras.includes(permission))
         : [];
       const payload = {
         ...values,

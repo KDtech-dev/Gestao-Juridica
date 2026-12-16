@@ -113,6 +113,15 @@ class AccessControlService
         }
     }
 
+    private function recusarForaDosExtras(PermissionEnum $permission, string $campo): void
+    {
+        if (! $permission->podeSerExtra()) {
+            throw ValidationException::withMessages([
+                $campo => 'validation.permissions.notExtra',
+            ]);
+        }
+    }
+
     public function userPermissions(User $user): array
     {
         return $user->getDirectPermissions()
@@ -126,6 +135,10 @@ class AccessControlService
     {
         $viaRoles = $user->getPermissionsViaRoles()->pluck('name')->all();
         $permissionNames = array_values(array_diff($permissionNames, $viaRoles));
+
+        foreach ($permissionNames as $permissionName) {
+            $this->recusarForaDosExtras(PermissionEnum::from($permissionName), 'permissions');
+        }
 
         DB::transaction(function () use ($user, $permissionNames): void {
             $user->syncPermissions($permissionNames);
@@ -147,6 +160,8 @@ class AccessControlService
         if ($user->getPermissionsViaRoles()->contains('name', $permission->value)) {
             return $this->userPermissions($user);
         }
+
+        $this->recusarForaDosExtras($permission, 'permission');
 
         $user->givePermissionTo($permission->value);
         $this->permissionRegistrar->forgetCachedPermissions();

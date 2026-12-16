@@ -11,6 +11,7 @@ export type PermissionCatalogEntry = {
   group_label: string;
   action: string;
   action_label: string;
+  extra_allowed: boolean;
 };
 
 export type ProfileColorOptions = {

@@ -1391,7 +1391,8 @@
   },
   "validation": {
     "permissions": {
-      "adminLocked": "The Administrator role has every permission, and none can be removed."
+      "adminLocked": "The Administrator role has every permission, and none can be removed.",
+      "notExtra": "User permissions come only from the Administrator role and cannot be granted as extras."
     },
     "cor_perfil": {
       "in": "Choose an available color from the palette.",
