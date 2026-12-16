@@ -46,9 +46,9 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 
 | Método | Caminho | Descrição e parâmetros |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. |
-| `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. |
-| `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. |
+| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
+| `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail. Limite: 5 por minuto por IP (`429`). |
+| `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
 | `GET` | `/api/advogados` | Lista dados públicos de advogados; filtro opcional `categoria`. |
 | `GET` | `/api/posts` | Lista publicações públicas. |

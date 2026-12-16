@@ -3,7 +3,6 @@
 use App\Http\Controllers\Api\AdvogadoPublicoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\CompromissoController;
 use App\Http\Controllers\Api\PostController;
@@ -24,9 +23,9 @@ use App\Enums\PermissionEnum;
 Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate']);
 
 Route::prefix('auth')->group(function () {
-    Route::post('login',          [AuthController::class, 'login']);
-    Route::post('forgot-password', [PasswordController::class, 'sendResetLinkEmail']);
-    Route::post('reset-password', [PasswordResetController::class, 'reset']);
+    Route::post('login',          [AuthController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:auth-forgot-password');
+    Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:auth-reset-password');
 
 
     Route::middleware('auth:sanctum')->group(function () {

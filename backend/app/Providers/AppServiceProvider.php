@@ -13,6 +13,10 @@ use App\Observers\AuditableObserver;
 use App\Builders\ResponseBuilder;
 use App\Builders\UploadBuilder;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -33,6 +37,19 @@ class AppServiceProvider extends ServiceProvider
         foreach ([User::class, Advogado::class, Funcionario::class, Cliente::class, Caso::class, Compromisso::class, Publicacao::class] as $model) {
             $model::observe(AuditableObserver::class);
         }
+
+        RateLimiter::for('auth-login', function (Request $request) {
+            $identifier = Str::lower(trim((string) $request->input('identifier')));
+
+            return [
+                Limit::perMinute(5)->by('identifier:' . $identifier . '|' . $request->ip()),
+                Limit::perMinute(20)->by('ip:' . $request->ip()),
+            ];
+        });
+
+        RateLimiter::for('auth-forgot-password', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        RateLimiter::for('auth-reset-password', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
             return config('app.frontend_url') . '/reset-password?token=' . $token

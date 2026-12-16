@@ -9,12 +9,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Throwable;
 
 class PasswordResetController extends Controller
 {
     public function sendResetLink(ForgotPasswordRequest $request)
     {
-        Password::sendResetLink($request->only('email'));
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return response()->json([
             'success' => true,
