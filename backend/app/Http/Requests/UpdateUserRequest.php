@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Enums\PermissionEnum;
 use App\Rules\Cpf;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 use App\Support\ProfileColors;
 
@@ -40,7 +39,7 @@ class UpdateUserRequest extends FormRequest
             'name'     => ['sometimes', 'string', 'max:255'],
             'email'    => ['sometimes', config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc', 'max:255', "unique:users,email,{$userId}"],
             'cpf'      => ['sometimes', 'string', 'size:11', new Cpf, "unique:users,cpf,{$userId}"],
-            'password' => ['sometimes', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['prohibited'],
             'role'     => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
             'permissions'   => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],

@@ -1641,7 +1641,8 @@
     "password": {
       "required": "A senha é obrigatória.",
       "min": "A senha deve ter pelo menos 8 caracteres.",
-      "complexity": "A senha deve conter letras e números."
+      "complexity": "A senha deve conter letras e números.",
+      "prohibited": "A senha não pode ser enviada aqui. Use a opção de redefinir senha."
     },
     "password_confirmation": {
       "required": "A confirmação de senha é obrigatória.",

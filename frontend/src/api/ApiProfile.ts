@@ -10,10 +10,7 @@ export async function getOwnProfile() {
 }
 
 export async function updateOwnProfile(
-  payload: Omit<
-    UpdateUserPayload,
-    "role" | "password" | "password_confirmation"
-  >,
+  payload: Omit<UpdateUserPayload, "role">,
 ) {
   const { data } = await getAxios().put<ProfileResponse>("/profile", payload);
   return data.data.user;

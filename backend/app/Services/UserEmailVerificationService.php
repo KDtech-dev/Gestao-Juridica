@@ -134,6 +134,7 @@ class UserEmailVerificationService
                 'email_verified_at' => now(),
                 'remember_token' => Str::random(60),
             ])->save();
+            $user->tokens()->delete();
 
             $this->activityLogger->record('invite_accepted', 'auth', $user, actor: $user);
 

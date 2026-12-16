@@ -1616,7 +1616,8 @@
     "password": {
       "required": "Password is required.",
       "min": "Password must be at least 8 characters long.",
-      "complexity": "The password must contain letters and numbers."
+      "complexity": "The password must contain letters and numbers.",
+      "prohibited": "The password cannot be sent here. Use the reset password option."
     },
     "password_confirmation": {
       "required": "Password confirmation is required.",

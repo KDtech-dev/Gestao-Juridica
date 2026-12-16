@@ -128,10 +128,6 @@ class UserService
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
             ]);
 
-            if (! empty($dados['password'])) {
-                $dadosUser['password'] = Hash::make($dados['password']);
-            }
-
             if (! empty($dadosUser)) {
                 $user->update($dadosUser);
             }

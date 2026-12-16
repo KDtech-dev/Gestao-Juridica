@@ -1616,7 +1616,8 @@
     "password": {
       "required": "La contraseña es obligatoria.",
       "min": "La contraseña debe tener al menos 8 caracteres.",
-      "complexity": "La contraseña debe contener letras y números."
+      "complexity": "La contraseña debe contener letras y números.",
+      "prohibited": "La contraseña no se puede enviar aquí. Usa la opción de restablecer contraseña."
     },
     "password_confirmation": {
       "required": "La confirmación de contraseña es obligatoria.",
