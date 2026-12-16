@@ -163,6 +163,8 @@ export default function UserFormView({ mode, userId }: Props) {
     } finally {
       setSaving(false);
     }
+  }, (errors) => {
+    toast.error(firstErrorMessage(errors) ?? tf("errors.reviewFields"));
   });
 
   const pageTitle = mode === "create" ? tf("title.create") : mode === "edit" ? tf("title.edit") : tf("title.view");
@@ -371,6 +373,19 @@ export default function UserFormView({ mode, userId }: Props) {
       />}
     </Box>
   );
+}
+
+function firstErrorMessage(errors: unknown): string | undefined {
+  if (!errors || typeof errors !== "object") return undefined;
+  const { message } = errors as { message?: unknown };
+  if (typeof message === "string" && message) return message;
+  for (const value of Object.values(errors)) {
+    if (value && typeof value === "object" && !(value instanceof Element)) {
+      const found = firstErrorMessage(value);
+      if (found) return found;
+    }
+  }
+  return undefined;
 }
 
 function defaults(user: UserType | null): Partial<CreateUserPayload | UpdateUserPayload> {

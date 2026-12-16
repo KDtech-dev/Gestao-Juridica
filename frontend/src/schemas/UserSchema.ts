@@ -149,8 +149,8 @@ export const createUserBaseSchema = (t: TFunction) =>
     password_confirmation: z
       .string()
       .min(1, t("password_confirmation.required")),
-    role: roleEnum,
-    cor_perfil: z.enum(PROFILE_COLORS),
+    role: z.enum(roleEnum.options, { message: t("role.in") }),
+    cor_perfil: z.enum(PROFILE_COLORS, { message: t("cor_perfil.in") }),
     permissions: z.array(z.string()).optional(),
     endereco: createEnderecoSchema(t).optional(),
     funcionario: createFuncionarioSchema(t).optional(),

@@ -2,11 +2,14 @@
 
 import { Alert, Snackbar } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { subscribeToToasts, type ToastMessage } from "@/utils/toast";
+import { translateMessageKey } from "@/utils/translateMessageKey";
 
 const DEFAULT_AUTO_HIDE_DURATION = 3200;
 
 export default function ToastProvider() {
+  const t = useTranslations();
   const [queue, setQueue] = useState<ToastMessage[]>([]);
   const currentToast = queue[0];
 
@@ -47,7 +50,7 @@ export default function ToastProvider() {
             }),
           }}
         >
-          {currentToast.message}
+          {translateMessageKey(t, currentToast.message)}
         </Alert>
       ) : undefined}
     </Snackbar>

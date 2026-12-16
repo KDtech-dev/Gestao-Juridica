@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { isAxiosError } from "axios";
+import { translateMessageKey } from "@/utils/translateMessageKey";
 
 type ApiErrorPayload = {
   errors?: Record<string, string | string[]>;
@@ -18,23 +19,13 @@ export function useApiErrorTranslator() {
     if (data.errors) {
       const messages = Object.values(data.errors)
         .flat()
-        .map((key) => {
-          try {
-            return t(key as string);
-          } catch {
-            return key;
-          }
-        });
+        .map((key) => translateMessageKey(t, String(key)));
 
       return messages.join("\n");
     }
 
     if (data.message) {
-      try {
-        return t(data.message);
-      } catch {
-        return data.message;
-      }
+      return translateMessageKey(t, data.message);
     }
 
     return "";

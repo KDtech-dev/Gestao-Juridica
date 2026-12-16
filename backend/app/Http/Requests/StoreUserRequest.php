@@ -110,7 +110,8 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'password' => 'validation.password',
+            'password.required' => 'validation.password.required',
+            'password.min' => 'validation.password.min',
             'email.required' => 'validation.email.required',
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',

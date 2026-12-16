@@ -12,10 +12,12 @@ use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
 use App\Observers\AuditableObserver;
+use App\Validation\FieldKeyValidator;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -37,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         foreach ([User::class, Advogado::class, Funcionario::class, Cliente::class, Caso::class, Compromisso::class, Publicacao::class] as $model) {
             $model::observe(AuditableObserver::class);
         }
+
+        Validator::resolver(
+            fn ($translator, $data, $rules, $messages, $attributes) => new FieldKeyValidator($translator, $data, $rules, $messages, $attributes)
+        );
 
         RateLimiter::for('auth-login', function (Request $request) {
             $identifier = Str::lower(trim((string) $request->input('identifier')));
