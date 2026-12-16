@@ -8,6 +8,7 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use App\Providers\ServiceServiceProvider;
 use App\Http\Middleware\CorsHeaders;
 use App\Http\Middleware\EnsureCanManagePermissions;
@@ -56,6 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->renderable(function (HttpExceptionInterface $e, Request $request) {
             if (!$request->is('api/*')) return;
+            if ($e instanceof ThrottleRequestsException && $request->is('api/auth/*')) {
+                return ResponseService::exception($e, $e->getStatusCode(), 'auth.throttled');
+            }
             return ResponseService::exception(
                 $e,
                 $e->getStatusCode(),
@@ -80,7 +84,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if (!$request->is('api/*') && !$request->expectsJson()) {
                 return redirect()->guest(route('login'));
             }
-            return ResponseService::exception($e, Response::HTTP_UNAUTHORIZED, 'Não autenticado.');
+            return ResponseService::exception($e, Response::HTTP_UNAUTHORIZED, 'auth.unauthenticated');
         });
     })
     ->create();

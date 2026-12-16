@@ -123,7 +123,7 @@ class UserInviteTest extends TestCase
 
         $this->login('convidada@example.test', 'qualquer1')
             ->assertUnprocessable()
-            ->assertJsonPath('errors.login.0', 'Credenciais inválidas.');
+            ->assertJsonPath('errors.login.0', 'auth.login.invalidCredentials');
     }
 
     public function test_unverified_user_with_correct_password_gets_a_clear_message(): void

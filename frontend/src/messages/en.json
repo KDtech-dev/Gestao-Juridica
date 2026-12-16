@@ -52,7 +52,10 @@
       "heroText": "Manage clients, cases, and appointments in one secure, modern interface.",
       "rights": "© 2026 KD Tech. All rights reserved.",
       "error": "Could not sign in.",
-      "emailNotVerified": "Your email has not been confirmed yet. Use the invitation link we sent you or ask the administrator for a new one."
+      "emailNotVerified": "Your email has not been confirmed yet. Use the invitation link we sent you or ask the administrator for a new one.",
+      "identifierRequired": "Enter your CPF or e-mail.",
+      "invalidCredentials": "Invalid credentials.",
+      "inactive": "This user is deactivated. Contact the administrator."
     },
     "forgotPassword": {
       "title": "Forgot Password",
@@ -103,7 +106,15 @@
       "error": "Could not confirm the email.",
       "invalidToken": "This link is invalid, expired or already used.",
       "goToLogin": "Go to sign in"
-    }
+    },
+    "logout": {
+      "success": "You have signed out."
+    },
+    "refresh": {
+      "success": "Session renewed."
+    },
+    "unauthenticated": "Your session has expired. Please sign in again.",
+    "throttled": "Too many attempts. Wait a minute and try again."
   },
   "dashboard": {
     "welcome": "Welcome to the system"

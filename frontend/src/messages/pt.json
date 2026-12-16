@@ -52,7 +52,10 @@
       "heroText": "Controle clientes, processos e compromissos em um único lugar, com interface moderna e segura.",
       "rights": "© 2026 KD Tech Todos os direitos reservados.",
       "error": "Erro ao realizar login.",
-      "emailNotVerified": "Seu e-mail ainda não foi confirmado. Use o link do convite que enviamos ou peça um novo ao administrador."
+      "emailNotVerified": "Seu e-mail ainda não foi confirmado. Use o link do convite que enviamos ou peça um novo ao administrador.",
+      "identifierRequired": "Informe CPF ou e-mail.",
+      "invalidCredentials": "Credenciais inválidas.",
+      "inactive": "Este usuário está desativado. Fale com o administrador."
     },
     "forgotPassword": {
       "title": "Esqueci a senha",
@@ -103,7 +106,15 @@
       "error": "Não foi possível confirmar o e-mail.",
       "invalidToken": "Este link é inválido, expirou ou já foi usado.",
       "goToLogin": "Ir para o login"
-    }
+    },
+    "logout": {
+      "success": "Você saiu da sua conta."
+    },
+    "refresh": {
+      "success": "Sessão renovada."
+    },
+    "unauthenticated": "Sua sessão expirou. Entre novamente.",
+    "throttled": "Muitas tentativas. Aguarde um minuto e tente de novo."
   },
   "dashboard": {
     "welcome": "Bem-vindo ao sistema"

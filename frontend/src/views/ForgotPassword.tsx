@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 export default function ForgotPasswordView() {
   const t = useTranslations("auth.forgotPassword");
   const tLogin = useTranslations("auth.login");
+  const tRoot = useTranslations();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +31,7 @@ export default function ForgotPasswordView() {
     );
 
     if (error) {
-      toast.error(formatToastErrorMessage(error, t("error")));
+      toast.error(tRoot.has(error) ? tRoot(error) : formatToastErrorMessage(error, t("error")));
     } else {
       toast.success(t("success"));
     }

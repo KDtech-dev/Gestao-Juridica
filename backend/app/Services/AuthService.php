@@ -19,7 +19,7 @@ class AuthService implements IAuthService
 
         if (! $identifier) {
             throw ValidationException::withMessages([
-                'login' => 'Informe CPF ou e-mail.',
+                'login' => 'auth.login.identifierRequired',
             ]);
         }
 
@@ -28,7 +28,7 @@ class AuthService implements IAuthService
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'login' => 'Credenciais inválidas.',
+                'login' => 'auth.login.invalidCredentials',
             ]);
         }
 
@@ -40,7 +40,7 @@ class AuthService implements IAuthService
 
         if ($user->is_active === false) {
             throw ValidationException::withMessages([
-                'login' => 'Usuário inativo.',
+                'login' => 'auth.login.inactive',
             ]);
         }
 

@@ -26,14 +26,14 @@ class AuthController extends Controller
     {
         $this->service->logout($request->validated('token'));
 
-        return ResponseService::success([], 'Logout realizado com sucesso.');
+        return ResponseService::success([], 'auth.logout.success');
     }
 
     public function refresh(AuthRefreshRequest $request): JsonResponse
     {
         return ResponseService::success(
             $this->service->refresh($request->validated('token')),
-            'Token atualizado.'
+            'auth.refresh.success'
         );
     }
 }
