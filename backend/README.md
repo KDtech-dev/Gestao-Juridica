@@ -105,6 +105,53 @@ O comando agendado `php artisan djen:sincronizar` cria uma execução por caso a
 
 O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Se a última página vier cheia, a execução fica `failed`, mostra o limite em `last_error` e preserva o checkpoint para que a sincronização não aparente sucesso parcial. Ajuste o limite conforme o volume esperado. `DB_QUEUE_RETRY_AFTER` deve ficar acima do timeout do worker.
 
+## Produção: fila e agendador
+
+Em produção, dois processos precisam ficar ativos além do PHP-FPM: o worker da fila e o cron do Laravel Scheduler.
+
+| Recurso | Agendador | Worker |
+| --- | --- | --- |
+| Sincronização DJEN: `djen:sincronizar` (diário, 07:00) e os botões de sincronizar caso ou advogado | Só o comando diário | Sim: jobs `SyncDjenRunJob` (fila `djen`) |
+| Lembretes de compromisso: `compromissos:sincronizar-lembretes` (a cada minuto; envia só no horário configurado) | Sim | Sim: jobs `EnviarNotificacaoWhatsAppJob` (fila `whatsapp`) |
+| `whatsapp:limpar-historico` (diário, 03:30) | Sim | Não |
+| E-mail de redefinição de senha | Não | Não: o envio é síncrono, na própria requisição |
+
+A sincronização DJEN agendada só enfileira jobs com `DJEN_SYNC_ENABLED=true`. O padrão é `false`, para que ambientes de desenvolvimento e teste não consultem o DJEN nem gravem comunicações reais. Ative a variável apenas em produção.
+
+Cron do agendador (usuário do servidor web, a cada minuto):
+
+```cron
+* * * * * cd /var/www/advocacia-gestao/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Worker com Supervisor, em `/etc/supervisor/conf.d/advocacia-gestao-worker.conf`:
+
+```ini
+[program:advocacia-gestao-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/advocacia-gestao/backend/artisan queue:work --queue=djen,whatsapp,default --tries=3 --timeout=1800 --sleep=3 --max-time=3600
+directory=/var/www/advocacia-gestao/backend
+user=www-data
+numprocs=1
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=1860
+redirect_stderr=true
+stdout_logfile=/var/www/advocacia-gestao/backend/storage/logs/worker.log
+```
+
+Ative com:
+
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl status advocacia-gestao-worker:*
+```
+
+Ajuste os caminhos e o usuário ao servidor. `DB_QUEUE_RETRY_AFTER` (padrão `1900`) precisa ficar acima do `--timeout` do worker, e `stopwaitsecs` acima do `--timeout`, para que um job em andamento termine antes de o processo parar. O `--tries=3` vale para jobs sem limite próprio; o envio WhatsApp define quatro tentativas no próprio job. Depois de cada deploy, rode `php artisan queue:restart` para o worker carregar o código novo.
+
 ## Anexos privados
 
 Novos anexos de casos e compromissos são gravados no disco privado e servidos pelas rotas autenticadas documentadas na API. Para localizar os arquivos legados que ainda estão no disco público, rode `php artisan anexos:privatizar` (prévia sem alterações). Depois de revisar a saída, `php artisan anexos:privatizar --apply` copia e valida os arquivos privados antes de remover as cópias públicas.

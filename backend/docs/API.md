@@ -224,7 +224,7 @@ Listagem DJEN retorna `data.items` e `data.pagination` (`current_page`, `per_pag
 
 As execuções têm status `queued`, `running`, `completed` ou `failed`, contadores de páginas/comunicações criadas/atualizadas e `last_error` quando falham. Após uma execução bem-sucedida, o próximo pedido usa o checkpoint concluído com sobreposição de três dias para capturar publicações atrasadas; a chave externa `djen_id` mantém a gravação idempotente. Os jobs usam a fila `djen`, com até três tentativas e espera progressiva. O padrão limita cada consulta a 20 páginas; se esse limite for atingido, a execução falha explicitamente e não avança o checkpoint.
 
-Para processar os jobs, configure `QUEUE_CONNECTION=database`, aplique as migrations e mantenha um worker ativo, por exemplo `php artisan queue:work --queue=djen,default --tries=3 --timeout=1800`. O comando diário `php artisan djen:sincronizar` também apenas enfileira as execuções.
+Para processar os jobs, configure `QUEUE_CONNECTION=database`, aplique as migrations e mantenha um worker ativo, por exemplo `php artisan queue:work --queue=djen,whatsapp,default --tries=3 --timeout=1800`. O comando diário `php artisan djen:sincronizar` também apenas enfileira as execuções, e só quando `DJEN_SYNC_ENABLED=true`. Exemplos de Supervisor e do cron estão no `README.md` do backend.
 
 ## Exemplos
 
