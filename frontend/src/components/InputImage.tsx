@@ -74,11 +74,6 @@ const InputImage = ({
     onImageChange?.(undefined);
   };
 
-  useEffect(() => {
-    if (typeof onImageChange !== "undefined" && file instanceof File)
-      onImageChange(file);
-  }, [file]);
-
   const inputProps = getInputProps({ id });
   const backendOrigin = getPublicApiOrigin();
 
