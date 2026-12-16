@@ -144,6 +144,10 @@ class AccessControlService
 
     public function grantUserPermission(User $user, PermissionEnum $permission): array
     {
+        if ($user->getPermissionsViaRoles()->contains('name', $permission->value)) {
+            return $this->userPermissions($user);
+        }
+
         $user->givePermissionTo($permission->value);
         $this->permissionRegistrar->forgetCachedPermissions();
         $this->activityLogger->record(
