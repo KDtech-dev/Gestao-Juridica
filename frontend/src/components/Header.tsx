@@ -51,6 +51,11 @@ export function Header() {
   const pathname = usePathname();
   const [mobileMenuAnchor, setMobileMenuAnchor] =
     useState<HTMLElement | null>(null);
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setMobileMenuAnchor(null);
+  }
   const [floatingOpen, setFloatingOpen] = useState(false);
   const [floatingPosition, setFloatingPosition] = useState({ x: 16, y: 112 });
   const dragRef = useRef({
@@ -59,10 +64,6 @@ export function Header() {
     offsetX: 0,
     offsetY: 0,
   });
-
-  useEffect(() => {
-    setMobileMenuAnchor(null);
-  }, [pathname]);
 
   const isDark = theme.palette.mode === "dark";
   const accessHref =

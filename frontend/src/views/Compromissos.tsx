@@ -150,10 +150,10 @@ export default function CompromissoListView() {
     return filteredCompromissos.slice(start, start + pageSize);
   }, [filteredCompromissos, page, pageSize]);
 
-  useEffect(() => {
+  const resetPagination = () => {
     setPage(1);
     setSelectedIds(new Set());
-  }, [agendaPeriod, visao, statusFilter, tipoFilter, pageSize]);
+  };
 
   const allVisiblePageSelected =
     paginated.length > 0 &&
@@ -383,7 +383,10 @@ export default function CompromissoListView() {
           >
             <Tabs
               value={visao}
-              onChange={(_, value: CompromissoVisao) => setVisao(value)}
+              onChange={(_, value: CompromissoVisao) => {
+                setVisao(value);
+                resetPagination();
+              }}
               sx={{ px: 1 }}
             >
               <Tab value="publica" label={t("agenda.views.public")} />
@@ -419,6 +422,7 @@ export default function CompromissoListView() {
                 onChange={(_, value: AgendaPeriod | null) => {
                   if (!value) return;
                   setAgendaPeriod(value);
+                  resetPagination();
                 }}
                 sx={{
                   "& .MuiToggleButton-root": { textTransform: "none", px: 1.6 },
@@ -439,9 +443,10 @@ export default function CompromissoListView() {
                 <FormControl size="small" sx={{ minWidth: 140 }}>
                   <Select
                     value={statusFilter}
-                    onChange={(event) =>
-                      setStatusFilter(event.target.value as StatusFilter)
-                    }
+                    onChange={(event) => {
+                      setStatusFilter(event.target.value as StatusFilter);
+                      resetPagination();
+                    }}
                   >
                     <MenuItem value="todos">
                       {t("agenda.list.filters.allStatus")}
@@ -457,9 +462,10 @@ export default function CompromissoListView() {
                 <FormControl size="small" sx={{ minWidth: 140 }}>
                   <Select
                     value={tipoFilter}
-                    onChange={(event) =>
-                      setTipoFilter(event.target.value as TipoFilter)
-                    }
+                    onChange={(event) => {
+                      setTipoFilter(event.target.value as TipoFilter);
+                      resetPagination();
+                    }}
                   >
                     <MenuItem value="todos">
                       {t("agenda.list.filters.allTypes")}
@@ -712,9 +718,10 @@ export default function CompromissoListView() {
                   <FormControl size="small" sx={{ minWidth: 86 }}>
                     <Select
                       value={String(pageSize)}
-                      onChange={(event) =>
-                        setPageSize(Number(event.target.value) as 5 | 10 | 20)
-                      }
+                      onChange={(event) => {
+                        setPageSize(Number(event.target.value) as 5 | 10 | 20);
+                        resetPagination();
+                      }}
                     >
                       <MenuItem value="5">5</MenuItem>
                       <MenuItem value="10">10</MenuItem>
