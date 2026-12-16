@@ -745,7 +745,7 @@
           "extraSection": "Adicionales",
           "view": "Ver permisos",
           "adminTitle": "Permisos del perfil Administrador",
-          "adminDescription": "El Administrador recibe estos permisos por el perfil. No se pueden cambiar aquí, y Gestionar permisos siempre permanece activo."
+          "adminDescription": "El Administrador recibe todos los permisos por el perfil, y no se pueden quitar."
         },
         "actions": { "save": "Guardar usuario", "saving": "Guardando...", "cancel": "Cancelar", "back": "Volver", "edit": "Editar usuario" },
         "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." }
@@ -1380,7 +1380,7 @@
   },
   "validation": {
     "permissions": {
-      "adminManageRequired": "El perfil Administrador siempre debe poder gestionar permisos."
+      "adminLocked": "El perfil Administrador tiene todos los permisos, y ninguno se puede quitar."
     },
     "cor_perfil": {
       "in": "Elija un color disponible de la paleta.",

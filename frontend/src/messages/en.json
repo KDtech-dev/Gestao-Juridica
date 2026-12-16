@@ -745,7 +745,7 @@
           "extraSection": "Extras",
           "view": "View permissions",
           "adminTitle": "Administrator role permissions",
-          "adminDescription": "The Administrator gets these permissions from the role. They cannot be changed here, and Manage permissions always stays enabled."
+          "adminDescription": "The Administrator gets every permission from the role, and they cannot be removed."
         },
         "actions": { "save": "Save user", "saving": "Saving...", "cancel": "Cancel", "back": "Back", "edit": "Edit user" },
         "errors": { "load": "Unable to load the user.", "save": "Unable to save the user.", "permissions": "Unable to load permissions.", "reviewFields": "Review the highlighted fields.", "rolePermissions": "Unable to load the role permissions." }
@@ -1380,7 +1380,7 @@
   },
   "validation": {
     "permissions": {
-      "adminManageRequired": "The Administrator role must always be able to manage permissions."
+      "adminLocked": "The Administrator role has every permission, and none can be removed."
     },
     "cor_perfil": {
       "in": "Choose an available color from the palette.",

@@ -749,7 +749,7 @@
           "extraSection": "Extras",
           "view": "Ver permissões",
           "adminTitle": "Permissões do papel Administrador",
-          "adminDescription": "O Administrador recebe estas permissões pelo papel. Elas não podem ser alteradas aqui, e Gerenciar permissões fica sempre ativa."
+          "adminDescription": "O Administrador recebe todas as permissões pelo papel, e elas não podem ser removidas."
         },
         "actions": {
           "save": "Salvar usuário",
@@ -1396,7 +1396,7 @@
   },
   "validation": {
     "permissions": {
-      "adminManageRequired": "O papel Administrador precisa sempre poder gerenciar permissões."
+      "adminLocked": "O papel Administrador tem todas as permissões, e nenhuma pode ser removida."
     },
     "cor_perfil": {
       "in": "Escolha uma cor disponível da paleta.",

@@ -8,12 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CriaUsuariosComPapel;
 use Tests\TestCase;
 
-class AdminGerenciarPermissoesTest extends TestCase
+class AdminPermissoesTravadasTest extends TestCase
 {
     use CriaUsuariosComPapel;
     use RefreshDatabase;
 
-    private const MENSAGEM = 'validation.permissions.adminManageRequired';
+    private const MENSAGEM = 'validation.permissions.adminLocked';
 
     private function papelAdmin(): Role
     {
@@ -25,20 +25,34 @@ class AdminGerenciarPermissoesTest extends TestCase
         return $this->papelAdmin()->fresh()->permissions->pluck('name')->sort()->values()->all();
     }
 
-    private function todasMenosGerenciar(): array
+    private function todas(): array
     {
-        return array_values(array_filter(
-            array_map(static fn (PermissionEnum $permissao): string => $permissao->value, PermissionEnum::cases()),
-            static fn (string $nome): bool => $nome !== PermissionEnum::PermissoesGerenciar->value,
-        ));
+        return array_map(static fn (PermissionEnum $permissao): string => $permissao->value, PermissionEnum::cases());
     }
 
-    public function test_sync_sem_gerenciar_permissoes_no_admin_e_recusado_sem_alterar_nada(): void
+    private function todasMenos(string $removida): array
+    {
+        return array_values(array_filter($this->todas(), static fn (string $nome): bool => $nome !== $removida));
+    }
+
+    public function test_sync_sem_gerenciar_permissoes_e_recusado_sem_alterar_nada(): void
     {
         $this->entrarComo('admin');
         $antes = $this->permissoesDoAdmin();
 
-        $this->putJson('/api/access-control/roles/admin/permissions', ['permissions' => $this->todasMenosGerenciar()])
+        $this->putJson('/api/access-control/roles/admin/permissions', ['permissions' => $this->todasMenos('permissoes.gerenciar')])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['permissions' => self::MENSAGEM]);
+
+        $this->assertSame($antes, $this->permissoesDoAdmin());
+    }
+
+    public function test_sync_sem_qualquer_outra_permissao_tambem_e_recusado(): void
+    {
+        $this->entrarComo('admin');
+        $antes = $this->permissoesDoAdmin();
+
+        $this->putJson('/api/access-control/roles/admin/permissions', ['permissions' => $this->todasMenos('clientes.excluir')])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['permissions' => self::MENSAGEM]);
 
@@ -54,17 +68,29 @@ class AdminGerenciarPermissoesTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['permissions' => self::MENSAGEM]);
 
-        $this->assertContains(PermissionEnum::PermissoesGerenciar->value, $this->permissoesDoAdmin());
+        $this->assertCount(count(PermissionEnum::cases()), $this->permissoesDoAdmin());
     }
 
-    public function test_remover_gerenciar_permissoes_do_admin_e_recusado(): void
+    public function test_sync_com_todas_as_permissoes_e_aceito(): void
+    {
+        $this->entrarComo('admin');
+
+        $this->putJson('/api/access-control/roles/admin/permissions', ['permissions' => $this->todas()])
+            ->assertOk();
+
+        $this->assertCount(count(PermissionEnum::cases()), $this->permissoesDoAdmin());
+    }
+
+    public function test_remover_qualquer_permissao_do_admin_e_recusado(): void
     {
         $this->entrarComo('admin');
         $antes = $this->permissoesDoAdmin();
 
-        $this->deleteJson('/api/access-control/roles/admin/permissions/permissoes.gerenciar')
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['permission' => self::MENSAGEM]);
+        foreach (['permissoes.gerenciar', 'clientes.excluir', 'usuarios.visualizar'] as $permissao) {
+            $this->deleteJson("/api/access-control/roles/admin/permissions/{$permissao}")
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['permission' => self::MENSAGEM]);
+        }
 
         $this->assertSame($antes, $this->permissoesDoAdmin());
     }
@@ -75,7 +101,7 @@ class AdminGerenciarPermissoesTest extends TestCase
         $advogado->givePermissionTo(PermissionEnum::PermissoesGerenciar->value);
         $this->actingAs($advogado, 'sanctum');
 
-        $this->deleteJson('/api/access-control/roles/admin/permissions/permissoes.gerenciar')
+        $this->deleteJson('/api/access-control/roles/admin/permissions/clientes.visualizar')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['permission' => self::MENSAGEM]);
 
@@ -83,7 +109,7 @@ class AdminGerenciarPermissoesTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['permissions']);
 
-        $this->assertContains(PermissionEnum::PermissoesGerenciar->value, $this->permissoesDoAdmin());
+        $this->assertCount(count(PermissionEnum::cases()), $this->permissoesDoAdmin());
     }
 
     public function test_admin_continua_gerenciando_depois_da_tentativa(): void
@@ -96,22 +122,7 @@ class AdminGerenciarPermissoesTest extends TestCase
         $this->getJson('/api/access-control/permissions')->assertOk();
     }
 
-    public function test_demais_permissoes_do_admin_seguem_editaveis(): void
-    {
-        $this->entrarComo('admin');
-
-        $this->deleteJson('/api/access-control/roles/admin/permissions/clientes.excluir')
-            ->assertOk();
-        $this->assertNotContains('clientes.excluir', $this->permissoesDoAdmin());
-
-        $this->putJson('/api/access-control/roles/admin/permissions', [
-            'permissions' => [PermissionEnum::PermissoesGerenciar->value, 'clientes.visualizar'],
-        ])->assertOk();
-
-        $this->assertSame(['clientes.visualizar', 'permissoes.gerenciar'], $this->permissoesDoAdmin());
-    }
-
-    public function test_outros_papeis_podem_perder_gerenciar_permissoes(): void
+    public function test_outros_papeis_seguem_editaveis(): void
     {
         $this->entrarComo('admin');
 
