@@ -1,12 +1,7 @@
 import type { NextConfig } from "next";
 
-const isGithubPages = process.env.NEXT_PUBLIC_DEPLOY_TARGET === "gh-pages";
-
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost:3000"],
-  output: isGithubPages ? "export" : undefined,
-  basePath: isGithubPages ? "/advocacia-gestao" : "",
-  assetPrefix: isGithubPages ? "/advocacia-gestao/" : "",
   images: {
     unoptimized: true,
   },

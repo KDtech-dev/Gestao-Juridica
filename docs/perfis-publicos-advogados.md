@@ -61,7 +61,7 @@ Não foram adicionados campos públicos, endpoints Laravel, dependências ou mig
 
 ## Deploy
 
-Utilizar o ambiente Node/Next do projeto; esta rota é dinâmica e não é compatível com exportação estática para GitHub Pages.
+Utilizar o ambiente Node/Next do projeto; esta rota é dinâmica e precisa do servidor Next (`npm run start`), não de exportação estática.
 
 ```bash
 cd /home/diego/advocacia-gestao/frontend
