@@ -61,6 +61,25 @@
       "back": "Back to Login",
       "success": "If the email exists, we will send a link to reset your password.",
       "error": "No fue posible enviar el correo. Inténtalo de nuevo."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "subtitle": "Enter your new password to regain access to your account.",
+      "email": "Email",
+      "password": "New password",
+      "passwordConfirmation": "Confirm new password",
+      "submit": "Reset password",
+      "loading": "Resetting...",
+      "back": "Back to login",
+      "success": "Password reset successfully!",
+      "error": "We couldn't reset your password.",
+      "invalidToken": "The reset link is invalid or incomplete.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "validation": {
+        "passwordMinLength": "Password must be at least 8 characters long.",
+        "passwordMismatch": "Passwords do not match."
+      }
     }
   },
   "dashboard": {
