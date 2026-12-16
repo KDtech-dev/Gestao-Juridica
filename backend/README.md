@@ -67,6 +67,13 @@ php artisan route:list --path=api
 
 Para desenvolvimento com o frontend, veja [`../README.md`](../README.md). Ao criar ou alterar um endpoint, atualize `routes/api.php`, as Requests e Resources aplicáveis e os exemplos correspondentes em `docs/API.md`; a página `/api/docs/` usa esse Markdown.
 
+Os arquivos de autocompletar do IDE (`_ide_helper.php` e `.phpstorm.meta.php`) são gerados localmente e ficam fora do Git. Para recriá-los:
+
+```bash
+php artisan ide-helper:generate
+php artisan ide-helper:meta
+```
+
 ## Testes
 
 Execute a suíte Laravel com:
