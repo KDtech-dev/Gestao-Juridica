@@ -85,7 +85,7 @@ O histórico administrativo registra criação, edição e exclusão de registro
 - MUI X Date Pickers `^9.2`
 - Axios `^1.22`
 - React Hook Form `^7.75`
-- Zod `^4.4`
+- Zod `^4.6`
 - next-intl `^4.11`
 - Recharts `^3.8`
 - Tailwind CSS `^4`
