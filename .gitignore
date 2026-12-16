@@ -3,6 +3,7 @@
 !.env.example
 
 vendor/
+!backend/resources/views/vendor/
 node_modules/
 .next/
 

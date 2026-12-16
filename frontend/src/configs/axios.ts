@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from "axios";
 import auth from "./auth";
 import { getPublicApiOrigin } from "./apiUrl";
+import { getLanguageSnapshot } from "@/utils/preferences";
 
 const envUrl = getPublicApiOrigin();
 let API_BASE_URL: string;
@@ -59,6 +60,10 @@ export const getAxios = ({
   }
 
   headers["X-Requested-With"] = "XMLHttpRequest";
+
+  if (typeof document !== "undefined") {
+    headers["X-Locale"] = getLanguageSnapshot();
+  }
 
   const instance = axios.create({
     baseURL: API_BASE_URL,

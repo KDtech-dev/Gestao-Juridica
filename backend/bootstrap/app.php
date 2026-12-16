@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission.manage' => EnsureCanManagePermissions::class,
         ]);
         $middleware->appendToGroup('api', NormalizeApiResponse::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\ApplyRequestLocale::class);
         $middleware->redirectGuestsTo(fn() => null);
     })
     ->withProviders([

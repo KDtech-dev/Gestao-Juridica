@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\RoleEnum;
 use App\Notifications\ResetPasswordNotification;
 use App\Services\ProfileColorService;
+use App\Support\Locales;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @method \Laravel\Sanctum\PersonalAccessToken|null currentAccessToken()
  * @method \Illuminate\Support\Collection getRoleNames()
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, HasUuids;
 
@@ -49,6 +51,7 @@ class User extends Authenticatable
         'password',
         'cor_perfil',
         'foto_perfil',
+        'locale',
     ];
 
     protected $hidden = [
@@ -112,9 +115,16 @@ class User extends Authenticatable
         return $this->hasMany(Notificacao::class, 'usuario_id');
     }
 
+    public function preferredLocale(): string
+    {
+        return Locales::normalize($this->locale) ?? Locales::DEFAULT;
+    }
+
     public function sendPasswordResetNotification($token)
     {
-        $this->notify(new ResetPasswordNotification($token));
+        $locale = Locales::normalize(request()?->attributes->get('locale')) ?? $this->preferredLocale();
+
+        $this->notify((new ResetPasswordNotification($token))->locale($locale));
     }
     public function compromissos()
     {
