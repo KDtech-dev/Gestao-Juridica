@@ -795,7 +795,9 @@
         "create": "Error al crear usuario.",
         "update": "Error al actualizar usuario.",
         "delete": "Error al eliminar usuario.",
-        "lastAdmin": "Este usuario es el único administrador del sistema y no puede ser eliminado."
+        "lastAdmin": "Este usuario es el único administrador del sistema y no puede ser eliminado.",
+        "selfDeletion": "No puedes eliminar tu propia cuenta.",
+        "selfRoleChange": "No puedes cambiar tu propio rol."
       },
       "invite": {
         "pending": "Invitación pendiente",

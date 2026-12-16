@@ -119,6 +119,9 @@ export default function UsersView() {
       if (errorCode === "last_admin") {
         toast.error(t("errors.lastAdmin"));
         setDeleteTarget(null);
+      } else if (errorCode === "self_deletion") {
+        toast.error(t("errors.selfDeletion"));
+        setDeleteTarget(null);
       } else {
         toast.error(formatToastErrorMessage(err, t("errors.delete")));
       }

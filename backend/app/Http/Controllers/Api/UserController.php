@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Enums\PermissionEnum;
 use App\Exceptions\InvalidCurrentPasswordException;
 use App\Exceptions\LastAdminException;
+use App\Exceptions\SelfDeletionException;
+use App\Exceptions\SelfRoleChangeException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ResetUserPasswordRequest;
 use App\Http\Requests\StoreUserRequest;
@@ -84,10 +86,18 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(UpdateUserRequest $request, User $user): UserResource
+    public function update(UpdateUserRequest $request, User $user): UserResource|JsonResponse
     {
         $this->ensureCanManagePermissions($request);
-        $user = $this->userService->atualizar($user, $request->validated());
+
+        try {
+            $user = $this->userService->atualizar($user, $request->validated());
+        } catch (SelfRoleChangeException) {
+            return response()->json([
+                'error_code' => 'self_role_change',
+                'message' => 'internal.users.errors.selfRoleChange',
+            ], 403);
+        }
 
         return new UserResource($user);
     }
@@ -123,6 +133,11 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Usuário removido com sucesso.',
             ]);
+        } catch (SelfDeletionException) {
+            return response()->json([
+                'error_code' => 'self_deletion',
+                'message' => 'internal.users.errors.selfDeletion',
+            ], 403);
         } catch (LastAdminException) {
             return response()->json([
                 'error_code' => 'last_admin',

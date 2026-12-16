@@ -103,9 +103,9 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 | `GET` | `/api/users` | Lista usuários, exceto o usuário autenticado. Aceita `page`, `per_page` (1–100), `search` (nome, e-mail ou CPF) e `role` (`admin`, `advogado`, `funcionario`). |
 | `POST` | `/api/users` | Cria usuário e envia o convite por e-mail para ele definir a própria senha (o administrador não define senha; `password` é recusado). Campos-base: `name`, `email`, `cpf`, `role`, `cor_perfil`; aceita objetos `endereco`, `funcionario` ou `advogado` conforme o papel. `meta.convite_enviado` indica se o e-mail saiu. |
 | `GET` | `/api/users/{user}` | Detalhe de usuário. |
-| `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. |
+| `PUT` | `/api/users/{user}` | Atualiza usuário; consulte `UpdateUserRequest`. Trocar o `email` de quem já confirmou grava `email_pendente` e envia confirmação ao novo endereço; o atual continua valendo até a confirmação. Enviar o e-mail atual cancela a troca. Com o convite ainda pendente, o e-mail é corrigido direto e o convite é reenviado. Trocar o próprio papel devolve `403` com `error_code: self_role_change`. |
 | `POST` | `/api/users/{user}/reenviar-convite` | Reenvia o convite (convite pendente) ou a confirmação da troca de e-mail; o link anterior deixa de valer. `422` se não houver nada pendente. Limite: 1 por minuto por usuário (`429`). |
-| `DELETE` | `/api/users/{user}` | Remove usuário (não permite remover a própria conta nem o último administrador). |
+| `DELETE` | `/api/users/{user}` | Remove usuário. A própria conta devolve `403` com `error_code: self_deletion`; o último administrador devolve `422` com `error_code: last_admin`. |
 | `GET` | `/api/users/available-colors` | Paleta e cores usadas; query opcional `exclude_user_id`. |
 | `POST` | `/api/users/{user}/foto` | Atualiza foto de usuário (`foto_perfil`). |
 | `DELETE` | `/api/users/{user}/foto` | Remove foto de usuário. |

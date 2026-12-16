@@ -811,7 +811,9 @@
         "create": "Erro ao criar usuário.",
         "update": "Erro ao atualizar usuário.",
         "delete": "Erro ao remover usuário.",
-        "lastAdmin": "Este usuário é o único administrador do sistema e não pode ser removido."
+        "lastAdmin": "Este usuário é o único administrador do sistema e não pode ser removido.",
+        "selfDeletion": "Você não pode excluir a sua própria conta.",
+        "selfRoleChange": "Você não pode alterar o seu próprio papel."
       },
       "invite": {
         "pending": "Convite pendente",

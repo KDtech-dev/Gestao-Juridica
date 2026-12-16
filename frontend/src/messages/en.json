@@ -795,7 +795,9 @@
         "create": "Error creating user.",
         "update": "Error updating user.",
         "delete": "Error removing user.",
-        "lastAdmin": "This user is the only administrator of the system and cannot be removed."
+        "lastAdmin": "This user is the only administrator of the system and cannot be removed.",
+        "selfDeletion": "You cannot delete your own account.",
+        "selfRoleChange": "You cannot change your own role."
       },
       "invite": {
         "pending": "Invitation pending",
