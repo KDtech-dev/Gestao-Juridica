@@ -99,7 +99,7 @@ enum PermissionEnum: string
             throw new \InvalidArgumentException('Informe ao menos uma permissão.');
         }
 
-        return 'permission:' . implode('|', array_unique(array_map(
+        return 'permission:'.implode('|', array_unique(array_map(
             static fn (self $permission): string => $permission->value,
             $permissions,
         )));
@@ -113,7 +113,7 @@ enum PermissionEnum: string
         }
 
         return array_map(
-            static fn (self $permission): string => 'permission:' . $permission->value,
+            static fn (self $permission): string => 'permission:'.$permission->value,
             array_values(array_unique($permissions, SORT_REGULAR)),
         );
     }
