@@ -25,6 +25,7 @@ class ComunicacaoDjen extends Model
         'data_cancelamento',
         'data_disponibilizacao',
         'texto',
+        'texto_limpo',
         'link',
         'payload',
         'lida_em',

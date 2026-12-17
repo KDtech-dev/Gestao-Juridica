@@ -185,6 +185,10 @@
         "page_limit": "Um único dia passou do limite de páginas (DJEN_MAX_PAGES).",
         "lawyer_removed": "O advogado foi removido antes da sincronização.",
         "unknown": "Erro inesperado."
+      },
+      "text": {
+        "showOriginal": "Ver texto original",
+        "showClean": "Ver texto formatado"
       }
     },
     "whatsapp": {

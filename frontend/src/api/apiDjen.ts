@@ -39,7 +39,8 @@ export type ComunicacaoDjen = {
   status_djen?: string | null;
   motivo_cancelamento?: string | null;
   data_cancelamento?: string | null;
-  texto: string | null; 
+  texto: string | null;
+  texto_limpo?: string | null;
   link: string | null;
   lida: boolean;
   lida_em: string | null;

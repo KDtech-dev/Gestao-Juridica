@@ -20,6 +20,7 @@ class ComunicacaoDjenResource extends JsonResource
             'data_cancelamento' => $this->data_cancelamento?->toDateString(),
             'data_disponibilizacao' => $this->data_disponibilizacao?->toDateString(),
             'texto' => $this->texto,
+            'texto_limpo' => $this->texto_limpo,
             'link' => $this->link,
             'lida' => ! is_null($this->lida_em),
             'lida_em' => $this->lida_em?->toISOString(),

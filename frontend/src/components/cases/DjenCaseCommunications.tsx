@@ -19,6 +19,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { ApiDjen, type ComunicacaoDjen, type DjenSyncRun } from "@/api/apiDjen";
 import { Icon } from "@/components/AppIcon";
+import { DjenTextoComunicacao } from "@/components/djen/DjenTextoComunicacao";
 import usePermission from "@/@core/hooks/custom/usePermission";
 import { formatToastErrorMessage, toast } from "@/utils/toast";
 
@@ -312,19 +313,11 @@ export default function DjenCaseCommunications({ casoId, hasProcessNumber }: Pro
                         {t("court")}: {communication.nome_orgao}
                       </Typography>
                     )}
-                    <Box
-                      sx={{
-                        p: 1.5,
-                        borderRadius: 2,
-                        bgcolor: "action.hover",
-                        maxHeight: 360,
-                        overflow: "auto",
-                      }}
-                    >
-                      <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                        {communication.texto || t("textUnavailable")}
-                      </Typography>
-                    </Box>
+                    <DjenTextoComunicacao
+                      texto={communication.texto}
+                      textoLimpo={communication.texto_limpo}
+                      indisponivel={t("textUnavailable")}
+                    />
                     <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                       {safeExternalUrl(communication.link) && (
                         <Button

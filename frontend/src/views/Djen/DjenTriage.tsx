@@ -13,6 +13,7 @@ import { getCasos } from "@/api/apiCasos";
 import type { CasoType } from "@/@core/types";
 import { Icon } from "@/components/AppIcon";
 import { DjenSyncStatus } from "@/components/djen/DjenSyncStatus";
+import { DjenTextoComunicacao } from "@/components/djen/DjenTextoComunicacao";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import usePermission from "@/@core/hooks/custom/usePermission";
@@ -216,9 +217,7 @@ export default function DjenTriage() {
                             {item.status_djen && <Chip size="small" variant="outlined" label={item.status_djen} />}
                           </Stack>
                           {item.nome_orgao && <Typography variant="body2" color="text.secondary">{t("court")}: {item.nome_orgao}</Typography>}
-                          <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: "action.hover", maxHeight: 360, overflow: "auto" }}>
-                            <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.texto || t("textUnavailable")}</Typography>
-                          </Box>
+                          <DjenTextoComunicacao texto={item.texto} textoLimpo={item.texto_limpo} indisponivel={t("textUnavailable")} />
                           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                             {officialUrl && <Button component="a" href={officialUrl} target="_blank" rel="noopener noreferrer" variant="outlined" startIcon={<Icon icon="mdi:open-in-new" width={18} />}>{t("officialLink")}</Button>}
                             {canLink && <Button variant="contained" onClick={() => openLinkDialog(item)} startIcon={<Icon icon="mdi:link-variant" width={18} />}>{t("linkCase")}</Button>}

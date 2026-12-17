@@ -10,6 +10,7 @@ use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Services\Djen\DjenClient;
+use App\Services\Djen\LimpadorTextoDjen;
 use App\Services\Djen\ProgressoSincronizacao;
 use Carbon\Carbon;
 
@@ -17,7 +18,7 @@ class DjenService
 {
     private const SUFIXOS_OAB = ['', 'A', 'B', 'O'];
 
-    public function __construct(private DjenClient $client) {}
+    public function __construct(private DjenClient $client, private LimpadorTextoDjen $limpador) {}
 
     public function sincronizarCaso(Caso $caso, ?Carbon $desde = null, ?callable $onPage = null): int
     {
@@ -147,6 +148,7 @@ class DjenService
             'tipo_comunicacao' => $item['tipoComunicacao'] ?? null,
             'data_disponibilizacao' => $this->parseData($item['data_disponibilizacao'] ?? $item['datadisponibilizacao'] ?? null),
             'texto' => $item['texto'] ?? null,
+            'texto_limpo' => $this->limpador->limpar($item['texto'] ?? null),
             'link' => $item['link'] ?? null,
             'status_djen' => $item['status'] ?? null,
             'motivo_cancelamento' => $item['motivo_cancelamento'] ?? null,
