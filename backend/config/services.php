@@ -45,6 +45,7 @@ return [
         'url' => env('BAILEYS_SERVICE_URL', 'http://127.0.0.1:3100'),
         'token' => env('BAILEYS_SERVICE_TOKEN'),
         'retention_days' => (int) env('WHATSAPP_RETENTION_DAYS', 90),
+        'send_interval_ms' => (int) env('WHATSAPP_SEND_INTERVAL_MS', 3000),
     ],
     'djen' => [
         'sync_enabled' => (bool) env('DJEN_SYNC_ENABLED', false),

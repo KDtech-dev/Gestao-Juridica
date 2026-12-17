@@ -11,7 +11,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Throwable;
 
 class EnviarNotificacaoWhatsAppJob implements ShouldQueue
@@ -74,6 +76,8 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
             return;
         }
 
+        $this->aguardarIntervaloEntreEnvios();
+
         try {
             $messageId = $whatsApp->enviar($telefone, $notificacao->mensagem);
         } catch (WhatsAppEnvioFalhouException $exception) {
@@ -92,6 +96,27 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
             'whatsapp_status' => 'sent',
             'whatsapp_message_id' => $messageId,
         ]);
+    }
+
+    private function aguardarIntervaloEntreEnvios(): void
+    {
+        $intervalo = max(0, (int) config('services.baileys.send_interval_ms', 3000));
+
+        if ($intervalo === 0) {
+            return;
+        }
+
+        $espera = Cache::lock('whatsapp:intervalo-envio', 10)->block(10, function () use ($intervalo): int {
+            $agora = (int) now()->getPreciseTimestamp(3);
+            $proximo = max($agora, (int) Cache::get('whatsapp:proximo-envio', 0));
+            Cache::put('whatsapp:proximo-envio', $proximo + $intervalo, now()->addHour());
+
+            return $proximo - $agora;
+        });
+
+        if ($espera > 0) {
+            Sleep::for($espera)->milliseconds();
+        }
     }
 
     public function failed(Throwable $exception): void
