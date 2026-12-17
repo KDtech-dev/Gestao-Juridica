@@ -181,7 +181,7 @@ Os demais usuários são criados pela tela de usuários. O sistema envia um conv
 
 - `APP_NAME`: nome exibido nos e-mails (padrão `Central Jurídico`);
 - `FRONTEND_URL`: endereço do frontend usado nos links dos e-mails;
-- `MAIL_MAILER`, `MAIL_FROM_ADDRESS` e `MAIL_FROM_NAME`: envio de e-mail. O `.env.example` usa o Resend (`MAIL_MAILER=resend`), que exige `RESEND_KEY`; com SMTP, use `MAIL_MAILER=smtp` e preencha `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD`.
+- `MAIL_MAILER`, `MAIL_FROM_ADDRESS` e `MAIL_FROM_NAME`: envio de e-mail. O `.env.example` usa o Resend (`MAIL_MAILER=resend`), que exige `RESEND_API_KEY`; com SMTP, use `MAIL_MAILER=smtp` e preencha `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD`.
 
 Em desenvolvimento, `MAIL_MAILER=log` grava os e-mails em `storage/logs/laravel.log`, de onde dá para copiar o link do convite.
 

@@ -289,7 +289,7 @@ Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de
 | `SANCTUM_STATEFUL_DOMAINS` / `SANCTUM_EXPIRATION` | domínio do frontend / validade dos tokens em minutos |
 | `FRONTEND_URL` / `FRONTEND_ALLOWED_ORIGINS` | URL do frontend / origens permitidas |
 | `TRUSTED_PROXIES` | IP do proxy reverso (veja a seção anterior) |
-| `MAIL_MAILER`, `RESEND_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | provedor de e-mail e remetente |
+| `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | provedor de e-mail e remetente |
 | `DJEN_SYNC_ENABLED` | `true` (só em produção) |
 | `DJEN_SYNC_TIMES` | `07:00,13:00` ou outros horários `HH:MM` |
 | `DJEN_BACKFILL_DAYS`, `DJEN_MAX_PAGES` | `60` e `20`, salvo necessidade |
