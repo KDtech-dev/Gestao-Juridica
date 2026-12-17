@@ -142,9 +142,7 @@ class WhatsAppController extends Controller
             'phone' => ['required', 'string', 'max:30', 'regex:/^[+0-9().\s-]+$/'],
             'message' => ['required', 'string', 'max:4096'],
         ]);
-        $digitos = preg_replace('/\D/', '', $validated['phone']);
-
-        if (strlen($digitos) < 10 || strlen($digitos) > 15) {
+        if ($whatsApp->normalizarNumero($validated['phone']) === null) {
             return response()->json([
                 'success' => false,
                 'message' => 'Informe um número com código do país e DDD.',

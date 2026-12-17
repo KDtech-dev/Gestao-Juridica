@@ -203,10 +203,56 @@ class WhatsAppEnvioTest extends TestCase
         return [
             'celular com DDD' => ['(38) 99999-8888', '5538999998888'],
             'fixo com DDD' => ['38 3221-0000', '553832210000'],
+            'celular com DDD 55' => ['(55) 99999-8888', '5555999998888'],
+            'fixo com DDD 55' => ['(55) 3221-0000', '555532210000'],
+            'celular com DDD 11' => ['(11) 98765-4321', '5511987654321'],
             'com +55' => ['+55 (38) 99999-8888', '5538999998888'],
+            'com +55 e DDD 55' => ['+55 (55) 99999-8888', '5555999998888'],
             'com 55 sem +' => ['5538999998888', '5538999998888'],
-            'internacional' => ['+1 202 555 0100', '12025550100'],
+            'com 55 e DDD 55 sem +' => ['55 55 99999-8888', '5555999998888'],
+            'com 0 de longa distância e DDD 55' => ['0 55 99999-8888', '5555999998888'],
+            'com 0 de longa distância e DDD 11' => ['011 98765-4321', '5511987654321'],
+            'estrangeiro com +' => ['+351 912 345 678', '351912345678'],
+            'estrangeiro com + dos Estados Unidos' => ['+1 202 555 0100', '12025550100'],
         ];
+    }
+
+    public static function telefonesInvalidos(): array
+    {
+        return [
+            'doze dígitos sem 55 e sem +' => ['351912345678'],
+            'treze dígitos sem 55 e sem +' => ['4915112345678'],
+            'sem DDD' => ['99999-8888'],
+            'longo demais' => ['55389999988881'],
+            'vazio' => ['---'],
+            'só o +' => ['+'],
+        ];
+    }
+
+    #[DataProvider('telefonesInvalidos')]
+    public function test_servico_recusa_numero_invalido_sem_chamar_o_baileys(string $telefone): void
+    {
+        Http::fake();
+
+        try {
+            app(WhatsAppService::class)->enviar($telefone, 'Olá');
+            $this->fail('Deveria recusar o número.');
+        } catch (WhatsAppEnvioFalhouException $erro) {
+            $this->assertFalse($erro->retryable);
+            $this->assertStringContainsString('Número de celular inválido', $erro->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_job_com_numero_invalido_falha_sem_novas_tentativas(): void
+    {
+        Http::fake();
+        $notificacao = $this->lembrete($this->responsavel('351912345678'));
+
+        $this->processar($notificacao)->assertFailedWith(WhatsAppEnvioFalhouException::class);
+
+        Http::assertNothingSent();
     }
 
     #[DataProvider('telefones')]
@@ -261,6 +307,23 @@ class WhatsAppEnvioTest extends TestCase
         }
 
         Http::assertNothingSent();
+    }
+
+    public function test_mensagem_de_teste_usa_a_mesma_regra_de_numero(): void
+    {
+        Http::fake([
+            self::URL.'/status' => Http::response(['success' => true, 'status' => 'connected'], 200),
+            self::URL.'/messages' => Http::response(['message_id' => 'T'], 200),
+        ]);
+        $this->entrarComo('admin');
+
+        $this->postJson('/api/admin/whatsapp/test-message', ['phone' => '351912345678', 'message' => 'Teste'])
+            ->assertUnprocessable();
+        Http::assertNothingSent();
+
+        $this->postJson('/api/admin/whatsapp/test-message', ['phone' => '(55) 99999-8888', 'message' => 'Teste'])
+            ->assertOk();
+        Http::assertSent(fn (Request $request) => $request->url() === self::URL.'/messages' && $request['phone'] === '5555999998888');
     }
 
     private function recibo(array $dados, ?string $token = self::TOKEN)

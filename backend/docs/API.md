@@ -209,9 +209,11 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 | `POST` | `/api/admin/whatsapp/messages/{notificacao}/retry` | Reenfileira um lembrete com falha, se os lembretes estiverem ativos e o responsável tiver celular e estiver ativo. |
 | `GET` | `/api/admin/whatsapp/status` | Estado da conexão Baileys e telefone pareado. |
 | `GET` | `/api/admin/whatsapp/qr` | QR temporário para parear a sessão; disponível enquanto o serviço aguarda leitura. |
-| `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` com DDI e DDD e `message` com o texto. |
+| `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` e `message` com o texto. O número segue a mesma regra dos lembretes; se for inválido, responde `422`. |
 
 Os lembretes de compromisso do dia são enviados ao responsável por meio da fila `whatsapp`. O horário padrão pode ser alterado na tela administrativa do WhatsApp; antes da primeira alteração, o sistema usa `COMPROMISSO_LEMBRETE_HORARIO` (padrão `07:00`). Configure também `BAILEYS_SERVICE_URL` e `BAILEYS_SERVICE_TOKEN` no Laravel e no processo Node em `backend/whatsapp`. Instruções para iniciar o serviço e parear a sessão estão em [`whatsapp/README.md`](../whatsapp/README.md).
+
+Regra do número de WhatsApp: zeros à esquerda são removidos; números com 10 ou 11 dígitos (DDD + número) recebem o código 55; números com 12 ou 13 dígitos só são aceitos se começarem com 55; números estrangeiros precisam começar com `+`. Fora disso, o envio é recusado sem nova tentativa.
 
 O processo Baileys envia confirmações de status para `POST /api/internal/whatsapp/delivery`, autenticado pelo mesmo token compartilhado, com `status` 1 (enviada ao servidor do WhatsApp), 2 (entregue no aparelho) ou 3 (lida, ou áudio/vídeo reproduzido). O serviço Node converte os códigos do Baileys (2, 3, 4 e 5) para esses valores e ignora os demais. Configure `BAILEYS_CALLBACK_URL` no ambiente Node se a API Laravel não estiver em `http://127.0.0.1:8000`.
 

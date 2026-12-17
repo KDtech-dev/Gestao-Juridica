@@ -16,12 +16,15 @@ class WhatsAppService
             throw new WhatsAppEnvioFalhouException('Serviço Baileys não configurado.', false);
         }
 
+        $numero = $this->normalizarNumero($telefone)
+            ?? throw new WhatsAppEnvioFalhouException('Número de celular inválido para o WhatsApp.', false);
+
         $response = Http::acceptJson()
             ->withToken($token)
             ->connectTimeout(5)
             ->timeout(20)
             ->post($url . '/messages', [
-                'phone' => $this->formatarNumero($telefone),
+                'phone' => $numero,
                 'message' => $mensagem,
             ]);
 
@@ -39,12 +42,25 @@ class WhatsAppService
         return $response->json('message_id');
     }
 
-    private function formatarNumero(string $telefone): string
+    public function normalizarNumero(string $telefone): ?string
     {
         $numero = preg_replace('/\D/', '', $telefone);
 
-        $informouCodigoPais = str_starts_with(trim($telefone), '+') || str_starts_with($numero, '55');
+        if (str_starts_with(trim($telefone), '+')) {
+            return preg_match('/^[1-9]\d{7,14}$/', $numero) === 1 ? $numero : null;
+        }
 
-        return $informouCodigoPais || strlen($numero) > 11 ? $numero : '55' . $numero;
+        $numero = ltrim($numero, '0');
+        $tamanho = strlen($numero);
+
+        if ($tamanho === 10 || $tamanho === 11) {
+            return '55'.$numero;
+        }
+
+        if (($tamanho === 12 || $tamanho === 13) && str_starts_with($numero, '55')) {
+            return $numero;
+        }
+
+        return null;
     }
 }
