@@ -23,7 +23,7 @@ class WhatsAppService
             ->withToken($token)
             ->connectTimeout(5)
             ->timeout(20)
-            ->post($url . '/messages', [
+            ->post($url.'/messages', [
                 'phone' => $numero,
                 'message' => $mensagem,
             ]);

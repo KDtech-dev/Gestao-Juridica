@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Http;
-use App\Services\WhatsAppService;
+use App\Models\Notificacao;
 use App\Services\ConfiguracaoSistemaService;
 use App\Services\NotificacaoService;
-use App\Models\Notificacao;
+use App\Services\WhatsAppService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class WhatsAppController extends Controller
@@ -24,7 +24,7 @@ class WhatsAppController extends Controller
 
     public function retryMessage(Notificacao $notificacao, NotificacaoService $notificacoes): JsonResponse
     {
-        if (!$notificacoes->reenviarWhatsApp($notificacao)) {
+        if (! $notificacoes->reenviarWhatsApp($notificacao)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Somente mensagens com falha podem ser reenviadas; os lembretes devem estar ativos e o responsável precisa ter celular cadastrado.',
@@ -74,10 +74,10 @@ class WhatsAppController extends Controller
             };
         }
 
-        if ($status >= 2 && !$notificacao->whatsapp_entregue_em) {
+        if ($status >= 2 && ! $notificacao->whatsapp_entregue_em) {
             $atualizacoes['whatsapp_entregue_em'] = now();
         }
-        if ($status >= 3 && !$notificacao->whatsapp_lido_em) {
+        if ($status >= 3 && ! $notificacao->whatsapp_lido_em) {
             $atualizacoes['whatsapp_lido_em'] = now();
         }
 
@@ -164,9 +164,9 @@ class WhatsAppController extends Controller
                 ->withToken($token)
                 ->connectTimeout(3)
                 ->timeout(5)
-                ->get($url . '/status');
+                ->get($url.'/status');
 
-            if (!$status->successful() || $status->json('status') !== 'connected') {
+            if (! $status->successful() || $status->json('status') !== 'connected') {
                 return response()->json([
                     'success' => false,
                     'message' => 'Conecte um número de WhatsApp antes de enviar a mensagem de teste.',
@@ -204,8 +204,8 @@ class WhatsAppController extends Controller
                 ->withToken($token)
                 ->connectTimeout(3)
                 ->timeout(5)
-                ->get($url . $path);
-        } catch (\Throwable) {
+                ->get($url.$path);
+        } catch (Throwable) {
             return response()->json([
                 'success' => false,
                 'message' => 'Não foi possível acessar o serviço Baileys.',
@@ -223,13 +223,14 @@ class WhatsAppController extends Controller
 
         return response()->json($data, $response->status())->header('Cache-Control', 'no-store');
     }
+
     public function disconnect()
     {
         try {
             $response = Http::withToken(config('services.baileys.token'))
                 ->timeout(20)
-                ->post(rtrim(config('services.baileys.url'), '/') . '/logout');
-        } catch (\Throwable $e) {
+                ->post(rtrim(config('services.baileys.url'), '/').'/logout');
+        } catch (Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Serviço do WhatsApp indisponível.',

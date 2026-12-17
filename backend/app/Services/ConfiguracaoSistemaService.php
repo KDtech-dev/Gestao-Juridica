@@ -10,9 +10,11 @@ use Illuminate\Support\Facades\DB;
 class ConfiguracaoSistemaService
 {
     private const HORARIO_LEMBRETE_WHATSAPP = 'compromisso_horario_lembrete_whatsapp';
+
     private const LEMBRETES_WHATSAPP_ATIVOS = 'whatsapp_lembretes_ativos';
 
     private const ULTIMA_RODADA_LEMBRETES = 'lembretes_ultima_rodada';
+
     private const OPCOES_MENSAGEM_WHATSAPP = [
         'incluir_nome' => 'whatsapp_mensagem_incluir_nome',
         'incluir_tipo' => 'whatsapp_mensagem_incluir_tipo',
@@ -43,7 +45,7 @@ class ConfiguracaoSistemaService
                 ['valor' => $ativo ? '1' : '0'],
             );
 
-            if (!$ativo) {
+            if (! $ativo) {
                 Notificacao::query()
                     ->where('whatsapp_status', 'queued')
                     ->whereNull('whatsapp_enviado_em')

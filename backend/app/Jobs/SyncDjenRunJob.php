@@ -2,11 +2,11 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\DjenIndisponivelException;
+use App\Exceptions\DjenPageLimitReachedException;
 use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\DjenSyncRun;
-use App\Exceptions\DjenIndisponivelException;
-use App\Exceptions\DjenPageLimitReachedException;
 use App\Services\AlertasSistemaService;
 use App\Services\DjenService;
 use Illuminate\Bus\Queueable;

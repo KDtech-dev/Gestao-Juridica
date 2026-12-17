@@ -11,8 +11,11 @@ class DjenSyncRun extends Model
     use HasUuids;
 
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_RUNNING = 'running';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_FAILED = 'failed';
 
     public const ERRO_BLOQUEIO_GEOGRAFICO = 'geo_block';

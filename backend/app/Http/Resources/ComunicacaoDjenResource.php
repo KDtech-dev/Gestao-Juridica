@@ -24,7 +24,7 @@ class ComunicacaoDjenResource extends JsonResource
             'link' => $this->link,
             'lida' => ! is_null($this->lida_em),
             'lida_em' => $this->lida_em?->toISOString(),
-            'caso' => $this->whenLoaded('caso', fn() => [
+            'caso' => $this->whenLoaded('caso', fn () => [
                 'id' => $this->caso->id,
                 'titulo' => $this->caso->titulo,
                 'numero_processo' => $this->caso->numero_processo,

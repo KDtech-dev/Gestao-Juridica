@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\AdvogadoSemOabException;
+use App\Exceptions\CasoSemNumeroProcessoException;
 use App\Jobs\SyncDjenRunJob;
 use App\Models\Advogado;
 use App\Models\Caso;
@@ -32,11 +34,11 @@ class DjenSyncCoordinator
         }
 
         if ($target instanceof Caso && ! $target->numero_processo_limpo) {
-            throw new \App\Exceptions\CasoSemNumeroProcessoException;
+            throw new CasoSemNumeroProcessoException;
         }
 
         if ($target instanceof Advogado && (! preg_replace('/\D/', '', (string) $target->oab_numero) || ! $target->oab_uf)) {
-            throw new \App\Exceptions\AdvogadoSemOabException;
+            throw new AdvogadoSemOabException;
         }
 
         $run = DjenSyncRun::query()->create([

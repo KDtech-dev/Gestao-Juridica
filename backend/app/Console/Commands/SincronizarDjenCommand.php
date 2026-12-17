@@ -54,6 +54,7 @@ class SincronizarDjenCommand extends Command
         );
 
         $this->info("Enfileiradas: {$enfileiradas}; ignoradas ou já em andamento: {$ignoradas}.");
+
         return self::SUCCESS;
     }
 }
