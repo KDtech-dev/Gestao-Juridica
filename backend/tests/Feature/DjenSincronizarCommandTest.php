@@ -46,4 +46,23 @@ class DjenSincronizarCommandTest extends TestCase
         Queue::assertPushed(SyncDjenRunJob::class);
         $this->assertSame(1, DjenSyncRun::query()->where('target_type', 'caso')->count());
     }
+
+    public function test_sincroniza_casos_que_nao_estao_encerrados_nem_arquivados(): void
+    {
+        config(['services.djen.sync_enabled' => true]);
+        $andamento = Caso::factory()->create(['numero_processo' => '5002222-56.2026.8.13.0024', 'status' => 'em_andamento']);
+        Caso::factory()->create(['numero_processo' => '5003333-56.2026.8.13.0024', 'status' => 'encerrado']);
+        Caso::factory()->create(['numero_processo' => '5004444-56.2026.8.13.0024', 'status' => 'arquivado']);
+        Caso::factory()->create(['numero_processo' => null, 'status' => 'em_andamento']);
+
+        $this->artisan('djen:sincronizar')->assertSuccessful();
+
+        $sincronizados = DjenSyncRun::query()->where('target_type', 'caso')->pluck('target_id');
+        $this->assertCount(2, $sincronizados);
+        $this->assertContains($andamento->id, $sincronizados);
+        $this->assertEqualsCanonicalizing(
+            ['aberto', 'em_andamento'],
+            Caso::query()->whereIn('id', $sincronizados)->pluck('status')->all(),
+        );
+    }
 }

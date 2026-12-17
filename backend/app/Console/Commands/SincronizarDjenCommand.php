@@ -25,7 +25,7 @@ class SincronizarDjenCommand extends Command
         $enfileiradas = 0;
         $ignoradas = 0;
 
-        Caso::query()->where('status', 'aberto')->whereNotNull('numero_processo_limpo')->each(
+        Caso::query()->whereNotIn('status', Caso::STATUS_FINALIZADOS)->whereNotNull('numero_processo_limpo')->each(
             function (Caso $caso) use ($coordinator, $retroativo, &$enfileiradas, &$ignoradas): void {
                 try {
                     [$run, $created] = $coordinator->enqueue($caso, retroativo: $retroativo);

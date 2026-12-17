@@ -17,6 +17,8 @@ class Caso extends Model
 
     public const STATUS_EM_ABERTO = ['aberto', 'em_andamento'];
 
+    public const STATUS_FINALIZADOS = ['encerrado', 'arquivado'];
+
     protected $fillable = [
         'numero_processo',
         'titulo',
