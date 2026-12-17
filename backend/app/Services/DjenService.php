@@ -18,8 +18,6 @@ class DjenService
 
     public function __construct(private DjenClient $client) {}
 
-
-
     public function sincronizarCaso(Caso $caso, ?Carbon $desde = null, ?callable $onPage = null): int
     {
         $numero = $caso->numero_processo_limpo;
@@ -92,13 +90,11 @@ class DjenService
             $dados['caso_id'] = $casoId;
         }
 
-
         return ComunicacaoDjen::withTrashed()->updateOrCreate(
             ['djen_id' => $dados['djen_id']],
             $dados
         );
     }
-
 
     private function mapear(array $item): array
     {

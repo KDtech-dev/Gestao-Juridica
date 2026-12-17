@@ -18,7 +18,6 @@ class NumeroCnj
         return strlen($limpo) === 20 ? $limpo : null;
     }
 
-
     public static function siglaTribunal(?string $numero): ?string
     {
         $limpo = self::limpar($numero);
