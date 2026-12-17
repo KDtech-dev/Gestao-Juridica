@@ -24,6 +24,21 @@ class Advogado extends Model
         'endereco_id',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (Advogado $advogado) {
+            if (! $advogado->wasChanged(['oab_numero', 'oab_uf'])) {
+                return;
+            }
+
+            DjenSyncRun::registrarChaveAnterior(
+                'advogado',
+                (string) $advogado->getKey(),
+                DjenSyncRun::chaveDoAdvogado($advogado->getOriginal('oab_numero'), $advogado->getOriginal('oab_uf')),
+            );
+        });
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -18,6 +18,7 @@ class DjenSyncRun extends Model
     protected $fillable = [
         'target_type',
         'target_id',
+        'target_key',
         'initiated_by',
         'status',
         'from_date',
@@ -39,6 +40,32 @@ class DjenSyncRun extends Model
             'started_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
         ];
+    }
+
+    public static function chaveDoCaso(?string $numeroLimpo): ?string
+    {
+        return $numeroLimpo ?: null;
+    }
+
+    public static function chaveDoAdvogado(?string $oabNumero, ?string $oabUf): ?string
+    {
+        $numero = preg_replace('/\D/', '', (string) $oabNumero);
+        $uf = strtoupper(trim((string) $oabUf));
+
+        return $numero !== '' && $uf !== '' ? "{$numero}/{$uf}" : null;
+    }
+
+    public static function registrarChaveAnterior(string $tipo, string $alvoId, ?string $chaveAnterior): void
+    {
+        if (! $chaveAnterior) {
+            return;
+        }
+
+        static::query()
+            ->where('target_type', $tipo)
+            ->where('target_id', $alvoId)
+            ->whereNull('target_key')
+            ->update(['target_key' => $chaveAnterior]);
     }
 
     public function initiator(): BelongsTo

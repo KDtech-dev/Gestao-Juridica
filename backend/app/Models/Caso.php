@@ -62,6 +62,14 @@ class Caso extends Model
         });
 
         static::saved(function (Caso $caso) {
+            if ($caso->wasChanged('numero_processo_limpo')) {
+                DjenSyncRun::registrarChaveAnterior(
+                    'caso',
+                    (string) $caso->getKey(),
+                    DjenSyncRun::chaveDoCaso($caso->getOriginal('numero_processo_limpo')),
+                );
+            }
+
             if (! $caso->numero_processo_limpo) {
                 return;
             }

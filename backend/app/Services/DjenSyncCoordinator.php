@@ -12,11 +12,11 @@ use Illuminate\Support\Carbon;
 
 class DjenSyncCoordinator
 {
-    public function enqueue(Model $target, ?User $actor = null): array
+    public function enqueue(Model $target, ?User $actor = null, bool $retroativo = false): array
     {
-        [$type, $fromDate] = match (true) {
-            $target instanceof Caso => ['caso', $this->checkpointDate('caso', (string) $target->getKey())],
-            $target instanceof Advogado => ['advogado', $this->checkpointDate('advogado', (string) $target->getKey())],
+        [$type, $key] = match (true) {
+            $target instanceof Caso => ['caso', DjenSyncRun::chaveDoCaso($target->numero_processo_limpo)],
+            $target instanceof Advogado => ['advogado', DjenSyncRun::chaveDoAdvogado($target->oab_numero, $target->oab_uf)],
             default => throw new \InvalidArgumentException('Tipo de destino DJEN inválido.'),
         };
 
@@ -42,9 +42,12 @@ class DjenSyncCoordinator
         $run = DjenSyncRun::query()->create([
             'target_type' => $type,
             'target_id' => (string) $target->getKey(),
+            'target_key' => $key,
             'initiated_by' => $actor?->id,
             'status' => DjenSyncRun::STATUS_QUEUED,
-            'from_date' => $fromDate,
+            'from_date' => $retroativo
+                ? $this->backfillDate()
+                : $this->checkpointDate($type, (string) $target->getKey(), (string) $key),
         ]);
 
         SyncDjenRunJob::dispatch($run->id)->afterCommit()->onQueue('djen');
@@ -52,11 +55,12 @@ class DjenSyncCoordinator
         return [$run->fresh(), true];
     }
 
-    private function checkpointDate(string $type, string $targetId): string
+    private function checkpointDate(string $type, string $targetId, string $key): string
     {
         $checkpoint = DjenSyncRun::query()
             ->where('target_type', $type)
             ->where('target_id', $targetId)
+            ->where(fn ($query) => $query->where('target_key', $key)->orWhereNull('target_key'))
             ->where('status', DjenSyncRun::STATUS_COMPLETED)
             ->whereNotNull('checkpoint_at')
             ->latest('checkpoint_at')
@@ -64,6 +68,11 @@ class DjenSyncCoordinator
 
         return $checkpoint
             ? Carbon::parse($checkpoint)->subDays(3)->toDateString()
-            : now()->subDays(3)->toDateString();
+            : $this->backfillDate();
+    }
+
+    private function backfillDate(): string
+    {
+        return now()->subDays(max(1, (int) config('services.djen.backfill_days', 60)))->toDateString();
     }
 }
