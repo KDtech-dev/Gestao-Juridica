@@ -10,6 +10,7 @@ use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Services\Djen\DjenClient;
+use App\Services\Djen\ProgressoSincronizacao;
 use Carbon\Carbon;
 
 class DjenService
@@ -29,52 +30,92 @@ class DjenService
         $filtros = array_filter([
             'numeroProcesso' => $numero,
             'siglaTribunal' => NumeroCnj::siglaTribunal($numero),
-            'dataDisponibilizacaoInicio' => $desde?->format('Y-m-d'),
             'itensPorPagina' => config('services.djen.per_page'),
         ]);
 
-        return $this->buscarEGravar($filtros, $caso, $onPage);
+        $progresso = new ProgressoSincronizacao($onPage !== null ? $onPage(...) : null);
+        $this->buscarDesde($filtros, $desde, $caso, $progresso);
+
+        return $progresso->total();
     }
 
-    private function buscarEGravar(array $filtros, ?Caso $caso = null, ?callable $onPage = null): int
+    private function buscarDesde(array $filtros, ?Carbon $desde, ?Caso $caso, ProgressoSincronizacao $progresso): void
     {
-        $total = 0;
-        $criados = 0;
-        $atualizados = 0;
-        $porPagina = (int) config('services.djen.per_page');
+        if (! $desde) {
+            $this->buscar($filtros, null, null, $caso, $progresso);
+
+            return;
+        }
+
+        $inicio = $desde->copy()->startOfDay();
+        $fim = Carbon::today();
+
+        $this->buscar($filtros, $inicio, $fim->greaterThan($inicio) ? $fim : $inicio->copy(), $caso, $progresso);
+    }
+
+    private function buscar(array $filtros, ?Carbon $inicio, ?Carbon $fim, ?Caso $caso, ProgressoSincronizacao $progresso): void
+    {
+        $porPagina = max(1, (int) config('services.djen.per_page'));
         $limitePaginas = max(1, (int) config('services.djen.max_pages', 20));
+        $periodo = $inicio && $fim ? [
+            'dataDisponibilizacaoInicio' => $inicio->format('Y-m-d'),
+            'dataDisponibilizacaoFim' => $fim->format('Y-m-d'),
+        ] : [];
 
         for ($pagina = 1; $pagina <= $limitePaginas; $pagina++) {
-            $resposta = $this->client->consultar($filtros + ['pagina' => $pagina]);
+            $resposta = $this->client->consultar($filtros + $periodo + ['pagina' => $pagina]);
+
+            if ($pagina === 1 && isset($resposta['count']) && (int) ceil((int) $resposta['count'] / $porPagina) > $limitePaginas) {
+                $this->dividir($filtros, $inicio, $fim, $caso, $progresso, $limitePaginas);
+
+                return;
+            }
+
             $itens = $resposta['items'] ?? [];
 
             foreach ($itens as $item) {
-                $registro = $this->gravar($item, $caso);
-                $total++;
-                $registro->wasRecentlyCreated ? $criados++ : $atualizados++;
+                $this->gravarUmaVez($item, $caso, $progresso);
             }
 
-            if ($onPage !== null) {
-                $onPage([
-                    'pages_completed' => $pagina,
-                    'items_processed' => $total,
-                    'items_created' => $criados,
-                    'items_updated' => $atualizados,
-                ]);
-            }
+            $progresso->paginaConcluida();
 
             if (count($itens) < $porPagina) {
-                break;
+                return;
             }
 
             if ($pagina === $limitePaginas) {
-                throw DjenPageLimitReachedException::forLimit($limitePaginas);
+                $this->dividir($filtros, $inicio, $fim, $caso, $progresso, $limitePaginas);
+
+                return;
             }
 
             $this->waitBetweenRequests();
         }
+    }
 
-        return $total;
+    private function dividir(array $filtros, ?Carbon $inicio, ?Carbon $fim, ?Caso $caso, ProgressoSincronizacao $progresso, int $limitePaginas): void
+    {
+        if (! $inicio || ! $fim || $inicio->isSameDay($fim)) {
+            throw DjenPageLimitReachedException::forLimit($limitePaginas, $inicio?->format('Y-m-d'));
+        }
+
+        $meio = $inicio->copy()->addDays(intdiv((int) $inicio->diffInDays($fim), 2));
+
+        $this->waitBetweenRequests();
+        $this->buscar($filtros, $inicio, $meio, $caso, $progresso);
+        $this->waitBetweenRequests();
+        $this->buscar($filtros, $meio->copy()->addDay(), $fim, $caso, $progresso);
+    }
+
+    private function gravarUmaVez(array $item, ?Caso $caso, ProgressoSincronizacao $progresso): void
+    {
+        $djenId = (string) ($item['id'] ?? $item['hash']);
+
+        if ($progresso->jaVisto($djenId)) {
+            return;
+        }
+
+        $progresso->registrar($djenId, $this->gravar($item, $caso)->wasRecentlyCreated);
     }
 
     private function gravar(array $item, ?Caso $caso): ComunicacaoDjen
@@ -139,41 +180,23 @@ class DjenService
             throw new AdvogadoSemOabException;
         }
 
-        $total = 0;
-        $totais = [
-            'pages_completed' => 0,
-            'items_processed' => 0,
-            'items_created' => 0,
-            'items_updated' => 0,
-        ];
+        $progresso = new ProgressoSincronizacao($onPage !== null ? $onPage(...) : null);
 
-        foreach (self::SUFIXOS_OAB as $sufixo) {
+        foreach (self::SUFIXOS_OAB as $indice => $sufixo) {
+            if ($indice > 0) {
+                $this->waitBetweenRequests();
+            }
+
             $filtros = array_filter([
                 'numeroOab' => $sufixo ? "{$numero}-{$sufixo}" : $numero,
                 'ufOab' => $advogado->oab_uf,
-                'dataDisponibilizacaoInicio' => $desde?->format('Y-m-d'),
                 'itensPorPagina' => config('services.djen.per_page'),
             ]);
 
-            $stats = $totais;
-            $processados = $this->buscarEGravar($filtros, onPage: function (array $pageStats) use (&$stats, $totais, $onPage): void {
-                $stats = [
-                    'pages_completed' => $totais['pages_completed'] + $pageStats['pages_completed'],
-                    'items_processed' => $totais['items_processed'] + $pageStats['items_processed'],
-                    'items_created' => $totais['items_created'] + $pageStats['items_created'],
-                    'items_updated' => $totais['items_updated'] + $pageStats['items_updated'],
-                ];
-                if ($onPage !== null) {
-                    $onPage($stats);
-                }
-            });
-            $total += $processados;
-            $totais = $stats;
-
-            $this->waitBetweenRequests();
+            $this->buscarDesde($filtros, $desde, null, $progresso);
         }
 
-        return $total;
+        return $progresso->total();
     }
 
     private function waitBetweenRequests(): void

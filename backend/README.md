@@ -112,7 +112,7 @@ O comando agendado `php artisan djen:sincronizar` cria uma execução por caso a
 
 A primeira sincronização de um caso ou advogado, e a primeira depois de trocar o número do processo ou a OAB, busca os últimos `DJEN_BACKFILL_DAYS` dias (padrão 60). As seguintes partem da última sincronização concluída, com três dias de sobreposição; sincronizações concluídas antes desta regra continuam valendo como ponto de partida. Para buscar os últimos `DJEN_BACKFILL_DAYS` dias de todos os casos e advogados uma única vez, rode `php artisan djen:sincronizar --retroativo`.
 
-O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Se a última página vier cheia, a execução fica `failed`, mostra o limite em `last_error` e preserva o checkpoint para que a sincronização não aparente sucesso parcial. Ajuste o limite conforme o volume esperado. `DB_QUEUE_RETRY_AFTER` deve ficar acima do timeout do worker.
+O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consulta vai até a data de hoje. Se o período tiver mais páginas que o limite (pelo total informado pelo DJEN ou porque a última página permitida veio cheia), a busca é dividida em períodos menores e continua; comunicações já gravadas não se repetem. A execução só fica `failed` se um único dia passar do limite: nesse caso `last_error` mostra o dia e o checkpoint é preservado, para que a sincronização não aparente sucesso parcial. `DB_QUEUE_RETRY_AFTER` deve ficar acima do timeout do worker.
 
 ## Produção: origens e proxy
 
