@@ -14,6 +14,7 @@ use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Models\DjenSyncRun;
 use App\Services\DjenSyncCoordinator;
+use App\Services\DjenSyncStatusService;
 use Illuminate\Http\Request;
 
 class ComunicacaoDjenController extends Controller
@@ -144,6 +145,13 @@ class ComunicacaoDjenController extends Controller
                 ->status(422)
                 ->send();
         }
+    }
+
+    public function resumoSincronizacao(DjenSyncStatusService $status)
+    {
+        return Response::success()
+            ->data($status->resumo())
+            ->send();
     }
 
     public function syncRun(DjenSyncRun $djenSyncRun, Request $request)

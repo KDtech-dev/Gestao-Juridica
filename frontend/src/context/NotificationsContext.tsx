@@ -11,6 +11,7 @@ import {
   type NotificationKind,
 } from "@/services/notificacaoService";
 import { toast } from "@/utils/toast";
+import { useTextoNotificacao } from "@/hooks/useTextoNotificacao";
 
 export type NotificationItem = {
   id: string;
@@ -19,6 +20,8 @@ export type NotificationItem = {
   createdAt: string;
   read: boolean;
   type?: NotificationKind;
+  apiType?: string | null;
+  data?: Record<string, unknown>;
 };
 
 type NotificationsContextValue = {
@@ -46,6 +49,11 @@ export function NotificationsProvider({
   const { isAuthenticated, loading } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [hiddenMenuIds, setHiddenMenuIds] = useState<Set<string>>(new Set());
+  const textoNotificacao = useTextoNotificacao();
+  const traduzidas = useMemo(
+    () => notifications.map((n) => ({ ...n, ...textoNotificacao(n) })),
+    [notifications, textoNotificacao],
+  );
 
   useEffect(() => {
     if (loading) return;
@@ -73,8 +81,8 @@ export function NotificationsProvider({
 
   const value = useMemo<NotificationsContextValue>(() => {
     return {
-      notifications,
-      menuNotifications: notifications.filter((n) => !hiddenMenuIds.has(n.id)),
+      notifications: traduzidas,
+      menuNotifications: traduzidas.filter((n) => !hiddenMenuIds.has(n.id)),
       unreadCount: notifications.filter((n) => !n.read).length,
       menuUnreadCount: notifications.filter(
         (n) => !n.read && !hiddenMenuIds.has(n.id),
@@ -147,7 +155,7 @@ export function NotificationsProvider({
         });
       },
     };
-  }, [hiddenMenuIds, notifications]);
+  }, [hiddenMenuIds, notifications, traduzidas]);
 
   return (
     <NotificationsContext.Provider value={value}>

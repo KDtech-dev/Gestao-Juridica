@@ -15,6 +15,18 @@ class DjenSyncRun extends Model
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_FAILED = 'failed';
 
+    public const ERRO_BLOQUEIO_GEOGRAFICO = 'geo_block';
+
+    public const ERRO_HTTP = 'http_error';
+
+    public const ERRO_INDISPONIVEL = 'unavailable';
+
+    public const ERRO_LIMITE_PAGINAS = 'page_limit';
+
+    public const ERRO_ADVOGADO_REMOVIDO = 'lawyer_removed';
+
+    public const ERRO_DESCONHECIDO = 'unknown';
+
     protected $fillable = [
         'target_type',
         'target_id',
@@ -28,6 +40,7 @@ class DjenSyncRun extends Model
         'items_created',
         'items_updated',
         'last_error',
+        'error_code',
         'started_at',
         'completed_at',
     ];

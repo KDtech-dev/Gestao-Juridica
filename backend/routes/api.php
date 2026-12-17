@@ -143,6 +143,9 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::DjenVincular));
     });
 
+    Route::get('/djen-sync-runs/resumo', [ComunicacaoDjenController::class, 'resumoSincronizacao'])
+        ->middleware(PermissionEnum::middlewareAny(PermissionEnum::DjenSincronizar));
+
     Route::get('/djen-sync-runs/{djenSyncRun}', [ComunicacaoDjenController::class, 'syncRun'])
         ->middleware(PermissionEnum::middlewareAny(PermissionEnum::DjenVisualizar, PermissionEnum::DjenSincronizar));
 

@@ -160,6 +160,31 @@
       },
       "errors": {
         "lawyerInactive": "O usuário deste advogado está desativado."
+      },
+      "syncStatus": {
+        "title": "Sincronização com o DJEN",
+        "refresh": "Atualizar",
+        "loading": "Carregando a situação da sincronização...",
+        "loadError": "Não foi possível carregar a situação da sincronização.",
+        "retry": "Tentar novamente",
+        "lastSuccess": "Última sincronização concluída",
+        "lastSuccessNone": "Nenhuma sincronização concluída até agora.",
+        "itemsCreated": "{count, plural, =0 {nenhuma comunicação nova} one {# comunicação nova} other {# comunicações novas}}",
+        "pending": "{count, plural, one {# sincronização na fila} other {# sincronizações na fila}}",
+        "recentFailures": "Falhas nos últimos 7 dias",
+        "noFailures": "Nenhuma falha nos últimos 7 dias.",
+        "targetCase": "Processo {name}",
+        "targetLawyer": "Advogado(a) {name}",
+        "unknownCase": "removido",
+        "unknownLawyer": "removido(a)"
+      },
+      "syncErrors": {
+        "geo_block": "O DJEN recusou o acesso (403). O servidor precisa estar no Brasil.",
+        "http_error": "O DJEN respondeu com erro.",
+        "unavailable": "Não foi possível conectar ao DJEN.",
+        "page_limit": "Um único dia passou do limite de páginas (DJEN_MAX_PAGES).",
+        "lawyer_removed": "O advogado foi removido antes da sincronização.",
+        "unknown": "Erro inesperado."
       }
     },
     "whatsapp": {
@@ -1125,6 +1150,13 @@
       "dialog": {
         "noDescription": "Esta notificação não possui descrição.",
         "close": "Fechar"
+      }
+    },
+    "systemNotifications": {
+      "djenSyncFailed": {
+        "title": "Falha na sincronização do DJEN",
+        "description": "A sincronização do DJEN falhou {count, plural, one {# vez} other {# vezes}} em {day, date, short}. {reason}",
+        "descriptionNoDay": "A sincronização do DJEN falhou {count, plural, one {# vez} other {# vezes}}. {reason}"
       }
     }
   },

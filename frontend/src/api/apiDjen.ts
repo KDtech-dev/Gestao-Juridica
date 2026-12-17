@@ -74,6 +74,28 @@ export type DjenSyncRun = {
   completed_at: string | null;
 };
 
+export type DjenCodigoFalha =
+  | "geo_block"
+  | "http_error"
+  | "unavailable"
+  | "page_limit"
+  | "lawyer_removed"
+  | "unknown";
+
+export type DjenResumoAlvo = {
+  id: string;
+  alvo_tipo: "caso" | "advogado";
+  alvo: string | null;
+  alvo_detalhe: string | null;
+  caso_id: string | null;
+};
+
+export type DjenResumoSincronizacao = {
+  ultima_concluida: (DjenResumoAlvo & { concluida_em: string; itens_criados: number }) | null;
+  falhas: (DjenResumoAlvo & { codigo: DjenCodigoFalha; ocorrida_em: string | null })[];
+  em_andamento: number;
+};
+
 export const ApiDjen = {
   listar: (filtros?: FiltrosComunicacaoDjen) =>
     getAxios().get<ResponseType<PaginatedData<ComunicacaoDjen>>>("/comunicacoes-djen", {
@@ -108,6 +130,9 @@ export const ApiDjen = {
     getAxios().post<ResponseType<DjenSyncRun>>(
       `/advogados/${advogadoId}/sincronizar-djen`,
     ),
+
+  resumoSincronizacao: () =>
+    getAxios().get<ResponseType<DjenResumoSincronizacao>>("/djen-sync-runs/resumo"),
 
   obterSincronizacao: (runId: string) =>
     getAxios().get<ResponseType<DjenSyncRun>>(`/djen-sync-runs/${runId}`),

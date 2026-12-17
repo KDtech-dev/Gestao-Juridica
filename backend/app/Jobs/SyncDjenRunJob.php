@@ -5,11 +5,14 @@ namespace App\Jobs;
 use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\DjenSyncRun;
+use App\Exceptions\DjenIndisponivelException;
 use App\Exceptions\DjenPageLimitReachedException;
+use App\Services\AlertasSistemaService;
 use App\Services\DjenService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
@@ -43,6 +46,7 @@ class SyncDjenRunJob implements ShouldQueue
             'started_at' => $run->started_at ?? now(),
             'completed_at' => null,
             'last_error' => null,
+            'error_code' => null,
             'pages_completed' => 0,
             'items_processed' => 0,
             'items_created' => 0,
@@ -61,11 +65,7 @@ class SyncDjenRunJob implements ShouldQueue
             } elseif ($run->target_type === 'advogado') {
                 $advogado = Advogado::query()->comUsuario()->find($run->target_id);
                 if (! $advogado) {
-                    $run->forceFill([
-                        'status' => DjenSyncRun::STATUS_FAILED,
-                        'completed_at' => now(),
-                        'last_error' => 'Advogado removido antes da sincronização.',
-                    ])->save();
+                    $this->registrarFalha($run, DjenSyncRun::ERRO_ADVOGADO_REMOVIDO, 'Advogado removido antes da sincronização.');
 
                     return;
                 }
@@ -74,11 +74,15 @@ class SyncDjenRunJob implements ShouldQueue
                 throw new \InvalidArgumentException('Tipo de sincronização DJEN inválido.');
             }
         } catch (DjenPageLimitReachedException $exception) {
-            $run->forceFill([
-                'status' => DjenSyncRun::STATUS_FAILED,
-                'completed_at' => now(),
-                'last_error' => $exception->getMessage(),
-            ])->save();
+            $this->registrarFalha($run, DjenSyncRun::ERRO_LIMITE_PAGINAS, $exception->getMessage());
+
+            return;
+        } catch (DjenIndisponivelException $exception) {
+            if ($exception->temporaria) {
+                throw $exception;
+            }
+
+            $this->registrarFalha($run, $exception->codigo, $exception->getMessage());
 
             return;
         }
@@ -88,16 +92,39 @@ class SyncDjenRunJob implements ShouldQueue
             'checkpoint_at' => now(),
             'completed_at' => now(),
             'last_error' => null,
+            'error_code' => null,
         ])->save();
     }
 
     public function failed(Throwable $exception): void
     {
-        DjenSyncRun::query()->whereKey($this->runId)->update([
+        $run = DjenSyncRun::query()->find($this->runId);
+
+        if (! $run) {
+            return;
+        }
+
+        $codigo = match (true) {
+            $exception instanceof DjenIndisponivelException => $exception->codigo,
+            $exception instanceof ConnectionException => DjenSyncRun::ERRO_INDISPONIVEL,
+            $exception instanceof DjenPageLimitReachedException => DjenSyncRun::ERRO_LIMITE_PAGINAS,
+            default => DjenSyncRun::ERRO_DESCONHECIDO,
+        };
+
+        $this->registrarFalha($run, $codigo, $exception->getMessage());
+    }
+
+    private function registrarFalha(DjenSyncRun $run, string $codigo, string $mensagem): void
+    {
+        $run->forceFill([
             'status' => DjenSyncRun::STATUS_FAILED,
             'completed_at' => now(),
-            'last_error' => Str::limit($exception->getMessage(), 2000, ''),
-            'updated_at' => now(),
-        ]);
+            'last_error' => Str::limit($mensagem, 2000, ''),
+            'error_code' => $codigo,
+        ])->save();
+
+        if ($codigo !== DjenSyncRun::ERRO_ADVOGADO_REMOVIDO) {
+            app(AlertasSistemaService::class)->falhaDjen($run);
+        }
     }
 }

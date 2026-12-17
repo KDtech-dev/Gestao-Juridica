@@ -12,6 +12,7 @@ import { ApiDjen, type ComunicacaoDjen } from "@/api/apiDjen";
 import { getCasos } from "@/api/apiCasos";
 import type { CasoType } from "@/@core/types";
 import { Icon } from "@/components/AppIcon";
+import { DjenSyncStatus } from "@/components/djen/DjenSyncStatus";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { SidebarDashboard } from "@/components/Sidebar";
 import usePermission from "@/@core/hooks/custom/usePermission";
@@ -41,6 +42,7 @@ export default function DjenTriage() {
   const locale = useLocale();
   const { hasPermission } = usePermission();
   const canView = hasPermission("djen.visualizar");
+  const canSync = hasPermission("djen.sincronizar");
   const canLink = hasPermission("djen.vincular") && hasPermission("casos.visualizar");
   const [items, setItems] = useState<ComunicacaoDjen[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,6 +163,8 @@ export default function DjenTriage() {
               <Typography variant="h4" fontWeight={800} color="text.primary">{t("title")}</Typography>
               <Typography color="text.secondary">{t("subtitle", { total })}</Typography>
             </Box>
+
+            {canSync && <DjenSyncStatus />}
 
             <Paper elevation={0} sx={{ p: { xs: 2, md: 2.5 }, border: "1px solid", borderColor: "divider", borderRadius: "18px" }}>
               <Stack spacing={1.75}>

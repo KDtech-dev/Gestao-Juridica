@@ -13,6 +13,8 @@ export type NotificacaoApi = {
   createdAt: string;
   read: boolean;
   type: NotificationKind;
+  apiType: string | null;
+  data: Record<string, unknown>;
 };
 
 type UnknownRecord = Record<string, unknown>;
@@ -50,6 +52,8 @@ function normalizeNotificacao(raw: unknown): NotificacaoApi {
     createdAt: asOptionalString(obj.created_at) ?? new Date().toISOString(),
     read: Boolean(obj.lida_em),
     type: mapNotificationKind(tipo),
+    apiType: tipo,
+    data: asRecord(obj.dados),
   };
 }
 
