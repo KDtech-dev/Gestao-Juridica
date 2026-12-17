@@ -208,6 +208,7 @@ Na página, abra os accordions por grupo e depois a operação desejada para ver
 ## Documentação adicional
 
 - [Perfis públicos de advogados](docs/perfis-publicos-advogados.md)
+- [Produção: serviços, agendador, variáveis e backups](backend/README.md#produção-checklist-do-servidor)
 
 ## Verificações
 

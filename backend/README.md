@@ -128,7 +128,7 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consult
 
 ## Produção: fila e agendador
 
-Em produção, dois processos precisam ficar ativos além do PHP-FPM: o worker da fila e o cron do Laravel Scheduler.
+Em produção, além do PHP-FPM, precisam ficar ativos o cron do Laravel Scheduler, os workers das filas `djen` e `whatsapp` e o serviço Node do WhatsApp (`backend/whatsapp`).
 
 | Recurso | Agendador | Worker |
 | --- | --- | --- |
@@ -146,6 +146,88 @@ Cron do agendador (usuário do servidor web, a cada minuto):
 ```cron
 * * * * * cd /var/www/advocacia-gestao/backend && php artisan schedule:run >> /dev/null 2>&1
 ```
+
+### Serviços systemd
+
+Use três serviços: o processo Node do WhatsApp e um worker para cada fila. Workers separados evitam que um lembrete de WhatsApp espere atrás de uma sincronização longa do DJEN (que pode levar até 30 minutos). Os exemplos usam `/var/www/advocacia-gestao` e o usuário `www-data`; ajuste os caminhos, o usuário e o caminho do `node` (`which node`) ao servidor.
+
+`/etc/systemd/system/advocacia-whatsapp.service` (serviço Node com Baileys). Ele lê `BAILEYS_SERVICE_TOKEN` e `BAILEYS_CALLBACK_URL` de `backend/.env` (o `../.env` do diretório de trabalho) e grava a sessão em `backend/whatsapp/storage/auth` (ou em `BAILEYS_AUTH_DIR`); o usuário do serviço precisa de escrita nessa pasta. Instale as dependências antes com `npm ci --omit=dev` em `backend/whatsapp`:
+
+```ini
+[Unit]
+Description=Central Jurídico - serviço WhatsApp (Baileys)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/advocacia-gestao/backend/whatsapp
+ExecStart=/usr/bin/node src/server.mjs
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3100
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`/etc/systemd/system/advocacia-fila-djen.service`:
+
+```ini
+[Unit]
+Description=Central Jurídico - fila djen
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/advocacia-gestao/backend
+ExecStart=/usr/bin/php artisan queue:work --queue=djen --tries=3 --timeout=1800 --sleep=3 --max-time=3600
+Restart=always
+RestartSec=5
+TimeoutStopSec=1860
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`/etc/systemd/system/advocacia-fila-whatsapp.service`:
+
+```ini
+[Unit]
+Description=Central Jurídico - fila whatsapp
+After=network-online.target advocacia-whatsapp.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/advocacia-gestao/backend
+ExecStart=/usr/bin/php artisan queue:work --queue=whatsapp,default --tries=3 --timeout=120 --sleep=1 --max-time=3600
+Restart=always
+RestartSec=5
+TimeoutStopSec=150
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Ative e confira:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now advocacia-whatsapp.service advocacia-fila-djen.service advocacia-fila-whatsapp.service
+systemctl --no-pager status advocacia-whatsapp.service advocacia-fila-djen.service advocacia-fila-whatsapp.service
+journalctl --no-pager -u advocacia-whatsapp.service -n 50
+```
+
+`DB_QUEUE_RETRY_AFTER` (padrão `1900`) precisa ficar acima do maior `--timeout` (1800, da fila `djen`), e `TimeoutStopSec` acima do `--timeout` de cada worker, para que um job em andamento termine antes de o processo parar. O envio WhatsApp define quatro tentativas no próprio job; o `--tries=3` vale para os demais. Depois de cada deploy, rode `php artisan queue:restart` (os workers terminam o job atual e o systemd os reinicia com o código novo) e `sudo systemctl restart advocacia-whatsapp.service` se `backend/whatsapp` mudou.
+
+### Alternativa: Supervisor
 
 Worker com Supervisor, em `/etc/supervisor/conf.d/advocacia-gestao-worker.conf`:
 
@@ -174,6 +256,50 @@ sudo supervisorctl status advocacia-gestao-worker:*
 ```
 
 Ajuste os caminhos e o usuário ao servidor. `DB_QUEUE_RETRY_AFTER` (padrão `1900`) precisa ficar acima do `--timeout` do worker, e `stopwaitsecs` acima do `--timeout`, para que um job em andamento termine antes de o processo parar. O `--tries=3` vale para jobs sem limite próprio; o envio WhatsApp define quatro tentativas no próprio job. Depois de cada deploy, rode `php artisan queue:restart` para o worker carregar o código novo.
+
+Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de cada sincronização do DJEN; prefira dois programas, um por fila, com os mesmos comandos das units acima. O serviço Node também precisa de um programa próprio (`command=/usr/bin/node src/server.mjs`, `directory=/var/www/advocacia-gestao/backend/whatsapp`).
+
+## Produção: checklist do servidor
+
+- **Servidor no Brasil.** A API do DJEN responde `403` a acessos de fora do Brasil. Nesse caso cada sincronização falha com o motivo `geo_block` e os administradores recebem o aviso.
+- **Número de WhatsApp dedicado.** Use um chip só para o sistema, pareado na tela WhatsApp. A integração Baileys não é oficial: mantenha o volume baixo (o intervalo `WHATSAPP_SEND_INTERVAL_MS` ajuda) e envie só lembretes esperados.
+- **Backups.** Diários, guardados fora do servidor:
+  - o banco de dados (por exemplo `mysqldump --single-transaction`);
+  - `backend/storage/app` (anexos privados e arquivos enviados);
+  - `backend/whatsapp/storage/auth` (sessão do WhatsApp; sem ela é preciso parear de novo). Trate como credencial: acesso restrito e cópia cifrada.
+- **Processos.** Cron do `schedule:run` a cada minuto e os três serviços systemd acima.
+- **Depois do primeiro deploy desta versão:**
+  1. `php artisan migrate --force`;
+  2. `php artisan djen:limpar-textos --dry-run` e depois `php artisan djen:limpar-textos`, para preencher o texto legível das comunicações já gravadas;
+  3. opcional: `php artisan djen:sincronizar --retroativo`, para buscar os últimos `DJEN_BACKFILL_DAYS` dias de todos os casos e advogados.
+- **Deploy de rotina.** `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan config:cache`, `php artisan queue:restart` e, no frontend, `npm ci` e `npm run build`.
+
+### Variáveis de produção
+
+| Variável | Valor em produção |
+| --- | --- |
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` |
+| `APP_KEY` | gere com `php artisan key:generate`; nunca reaproveite a chave do `.env.example` |
+| `APP_URL` / `APP_TIMEZONE` | URL pública da API / `America/Sao_Paulo` |
+| `DB_*` | banco e usuário próprios do sistema (nunca `root`) |
+| `DB_QUEUE_RETRY_AFTER` | `1900` (acima do maior `--timeout` dos workers) |
+| `QUEUE_CONNECTION` | `database` |
+| `CACHE_STORE` | `database`, `redis` ou `file` (precisa suportar locks, usados no intervalo entre envios do WhatsApp) |
+| `SESSION_DOMAIN` / `SESSION_SECURE_COOKIE` | domínio do sistema / `true` |
+| `SANCTUM_STATEFUL_DOMAINS` / `SANCTUM_EXPIRATION` | domínio do frontend / validade dos tokens em minutos |
+| `FRONTEND_URL` / `FRONTEND_ALLOWED_ORIGINS` | URL do frontend / origens permitidas |
+| `TRUSTED_PROXIES` | IP do proxy reverso (veja a seção anterior) |
+| `MAIL_MAILER`, `RESEND_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | provedor de e-mail e remetente |
+| `DJEN_SYNC_ENABLED` | `true` (só em produção) |
+| `DJEN_SYNC_TIMES` | `07:00,13:00` ou outros horários `HH:MM` |
+| `DJEN_BACKFILL_DAYS`, `DJEN_MAX_PAGES` | `60` e `20`, salvo necessidade |
+| `BAILEYS_SERVICE_URL` | `http://127.0.0.1:3100` (o serviço Node não deve ficar exposto na internet) |
+| `BAILEYS_SERVICE_TOKEN` | token longo e aleatório (`openssl rand -hex 32`), o mesmo para o Laravel e o Node |
+| `BAILEYS_CALLBACK_URL` | endereço interno da API para os recibos de entrega, terminando em `/api/internal/whatsapp/delivery` |
+| `WHATSAPP_SEND_INTERVAL_MS` | `3000` |
+| `WHATSAPP_RETENTION_DAYS` | `90` |
+| `COMPROMISSO_LEMBRETE_HORARIO` | horário inicial dos lembretes (depois vale o da tela WhatsApp) |
+| `NEXT_PUBLIC_API_URL` (frontend) | URL da API usada pelo frontend |
 
 ## Anexos privados
 
