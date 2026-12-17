@@ -7,6 +7,7 @@ import makeWASocket, {
   useMultiFileAuthState,
 } from '@whiskeysockets/baileys';
 import QRCode from 'qrcode';
+import { statusParaLaravel } from './status.mjs';
 
 const port = Number(process.env.PORT || 3100);
 const host = process.env.HOST || '127.0.0.1';
@@ -80,8 +81,8 @@ async function connect() {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('messages.update', (updates) => {
     for (const { key, update } of updates) {
-      const status = Number(update?.status);
-      if (key?.fromMe && key.id && [1, 2, 3].includes(status)) {
+      const status = statusParaLaravel(update?.status);
+      if (key?.fromMe && key.id && status) {
         void reportMessageStatus(key.id, status);
       }
     }

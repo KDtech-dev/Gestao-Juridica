@@ -47,6 +47,14 @@ jobs:
       - name: Testes
         run: php artisan test
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Testes do serviço WhatsApp
+        working-directory: backend/whatsapp
+        run: npm test
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

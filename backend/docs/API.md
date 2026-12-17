@@ -213,7 +213,7 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 
 Os lembretes de compromisso do dia são enviados ao responsável por meio da fila `whatsapp`. O horário padrão pode ser alterado na tela administrativa do WhatsApp; antes da primeira alteração, o sistema usa `COMPROMISSO_LEMBRETE_HORARIO` (padrão `07:00`). Configure também `BAILEYS_SERVICE_URL` e `BAILEYS_SERVICE_TOKEN` no Laravel e no processo Node em `backend/whatsapp`. Instruções para iniciar o serviço e parear a sessão estão em [`whatsapp/README.md`](../whatsapp/README.md).
 
-O processo Baileys envia confirmações de status para `POST /api/internal/whatsapp/delivery`, autenticado pelo mesmo token compartilhado. Configure `BAILEYS_CALLBACK_URL` no ambiente Node se a API Laravel não estiver em `http://127.0.0.1:8000`.
+O processo Baileys envia confirmações de status para `POST /api/internal/whatsapp/delivery`, autenticado pelo mesmo token compartilhado, com `status` 1 (enviada ao servidor do WhatsApp), 2 (entregue no aparelho) ou 3 (lida, ou áudio/vídeo reproduzido). O serviço Node converte os códigos do Baileys (2, 3, 4 e 5) para esses valores e ignora os demais. Configure `BAILEYS_CALLBACK_URL` no ambiente Node se a API Laravel não estiver em `http://127.0.0.1:8000`.
 
 ### DJEN
 
