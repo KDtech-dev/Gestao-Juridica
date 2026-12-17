@@ -185,6 +185,7 @@ const server = createServer(async (request, response) => {
       status: state.status,
       phone: state.phone,
       last_error: state.lastError,
+      qr_pending: Boolean(state.qr),
     });
     return;
   }

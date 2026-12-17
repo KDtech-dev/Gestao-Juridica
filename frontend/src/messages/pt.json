@@ -1161,6 +1161,21 @@
         "title": "Falha na sincronização do DJEN",
         "description": "A sincronização do DJEN falhou {count, plural, one {# vez} other {# vezes}} em {day, date, short}. {reason}",
         "descriptionNoDay": "A sincronização do DJEN falhou {count, plural, one {# vez} other {# vezes}}. {reason}"
+      },
+      "whatsappDown": {
+        "title": "WhatsApp fora do ar",
+        "description": "Os lembretes por WhatsApp estão parados: {reason} Verifique a tela do WhatsApp.",
+        "reasons": {
+          "unreachable": "o serviço do WhatsApp não respondeu.",
+          "disconnected": "o WhatsApp está desconectado.",
+          "logged_out": "a sessão do WhatsApp foi encerrada no celular.",
+          "qr_pending": "o WhatsApp está aguardando a leitura do QR Code.",
+          "unknown": "erro inesperado."
+        }
+      },
+      "whatsappUp": {
+        "title": "WhatsApp conectado de novo",
+        "description": "A conexão do WhatsApp voltou e os lembretes voltam a ser enviados."
       }
     }
   },

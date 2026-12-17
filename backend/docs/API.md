@@ -207,7 +207,7 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 | `PUT` | `/api/admin/whatsapp/settings` | Atualiza `lembretes_ativos`, o horário padrão e os booleanos `mensagem.incluir_nome`, `incluir_tipo`, `incluir_data` e `incluir_hora`. Quando `lembretes_ativos` é `false`, novos lembretes não são enfileirados e jobs pendentes são marcados como pausados; envios já iniciados podem terminar. Reativar não envia os lembretes pausados; o envio manual de teste permanece disponível. |
 | `GET` | `/api/admin/whatsapp/messages` | Lista os últimos 30 lembretes com status, destinatário e horários de envio, entrega ou leitura. Falhas trazem `erro_codigo` (`missing_phone`, `not_configured`, `send_failed` ou `user_inactive`, quando o responsável foi desativado antes do envio). |
 | `POST` | `/api/admin/whatsapp/messages/{notificacao}/retry` | Reenfileira um lembrete com falha, se os lembretes estiverem ativos e o responsável tiver celular e estiver ativo. |
-| `GET` | `/api/admin/whatsapp/status` | Estado da conexão Baileys e telefone pareado. |
+| `GET` | `/api/admin/whatsapp/status` | Estado da conexão Baileys, telefone pareado e `qr_pending` (verdadeiro quando há QR aguardando leitura). |
 | `GET` | `/api/admin/whatsapp/qr` | QR temporário para parear a sessão; disponível enquanto o serviço aguarda leitura. |
 | `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` e `message` com o texto. O número segue a mesma regra dos lembretes; se for inválido, responde `422`. |
 

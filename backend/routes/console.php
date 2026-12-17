@@ -21,6 +21,10 @@ foreach (HorariosDiarios::de(config('services.djen.sync_times'), ['07:00', '13:0
         ->withoutOverlapping();
 }
 
+Schedule::command('whatsapp:verificar-conexao')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
+
 Schedule::command('whatsapp:limpar-historico')
     ->dailyAt('03:30')
     ->timezone(config('app.timezone'))

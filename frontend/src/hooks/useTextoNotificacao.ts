@@ -14,6 +14,14 @@ const CODIGOS_FALHA_DJEN = [
 
 type CodigoFalhaDjen = (typeof CODIGOS_FALHA_DJEN)[number];
 
+const MOTIVOS_WHATSAPP = ["unreachable", "disconnected", "logged_out", "qr_pending"] as const;
+
+type MotivoWhatsApp = (typeof MOTIVOS_WHATSAPP)[number] | "unknown";
+
+function motivoWhatsApp(valor: unknown): MotivoWhatsApp {
+  return MOTIVOS_WHATSAPP.find((motivo) => motivo === valor) ?? "unknown";
+}
+
 type NotificacaoTraduzivel = {
   title: string;
   description: string;
@@ -37,6 +45,19 @@ export function useTextoNotificacao() {
 
   return useCallback(
     (notificacao: NotificacaoTraduzivel) => {
+      if (notificacao.apiType === "WHATSAPP_CONEXAO_CAIU") {
+        return {
+          title: t("whatsappDown.title"),
+          description: t("whatsappDown.description", {
+            reason: t(`whatsappDown.reasons.${motivoWhatsApp(notificacao.data?.motivo)}`),
+          }),
+        };
+      }
+
+      if (notificacao.apiType === "WHATSAPP_CONEXAO_VOLTOU") {
+        return { title: t("whatsappUp.title"), description: t("whatsappUp.description") };
+      }
+
       if (notificacao.apiType !== "DJEN_SINCRONIZACAO_FALHOU") {
         return { title: notificacao.title, description: notificacao.description };
       }

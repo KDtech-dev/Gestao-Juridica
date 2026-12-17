@@ -19,7 +19,7 @@ Por padrão, o serviço escuta apenas em `127.0.0.1:3100` e guarda credenciais e
 1. Inicie o serviço Node.
 2. Autentique como administrador e consulte `GET /api/admin/whatsapp/status`.
 3. Enquanto o status indicar `connecting`, abra a tela **WhatsApp** no menu administrativo ou consulte `GET /api/admin/whatsapp/qr`; escaneie a imagem do QR usando **Aparelhos conectados** no WhatsApp.
-4. Consulte o status até retornar `connected`.
+4. Consulte o status até retornar `connected`. O `GET /status` também informa `qr_pending`, usado pela verificação periódica do Laravel (`whatsapp:verificar-conexao`) para avisar os administradores quando a sessão precisa ser pareada de novo.
 
 O QR é sensível: trate a resposta como credencial de acesso e não a compartilhe. A sessão pareada persiste no diretório de autenticação e não deve ser versionada.
 
