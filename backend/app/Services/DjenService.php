@@ -5,12 +5,12 @@ namespace App\Services;
 use App\Exceptions\AdvogadoSemOabException;
 use App\Exceptions\CasoSemNumeroProcessoException;
 use App\Exceptions\DjenPageLimitReachedException;
+use App\Helpers\NumeroCnj;
 use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Services\Djen\DjenClient;
 use Carbon\Carbon;
-use NumeroCnj as GlobalNumeroCnj;
 
 class DjenService
 {
@@ -30,7 +30,7 @@ class DjenService
 
         $filtros = array_filter([
             'numeroProcesso' => $numero,
-            'siglaTribunal' => GlobalNumeroCnj::siglaTribunal($numero),
+            'siglaTribunal' => NumeroCnj::siglaTribunal($numero),
             'dataDisponibilizacaoInicio' => $desde?->format('Y-m-d'),
             'itensPorPagina' => config('services.djen.per_page'),
         ]);
@@ -104,7 +104,7 @@ class DjenService
     {
         return [
             'djen_id' => (string) ($item['id'] ?? $item['hash']),
-            'numero_processo' => GlobalNumeroCnj::limpar($item['numero_processo'] ?? $item['numeroprocessocommascara'] ?? null),
+            'numero_processo' => NumeroCnj::limpar($item['numero_processo'] ?? $item['numeroprocessocommascara'] ?? null),
             'sigla_tribunal' => $item['siglaTribunal'] ?? null,
             'nome_orgao' => $item['nomeOrgao'] ?? null,
             'tipo_comunicacao' => $item['tipoComunicacao'] ?? null,

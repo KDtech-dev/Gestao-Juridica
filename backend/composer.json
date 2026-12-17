@@ -42,8 +42,7 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/cpf.php",
-            "app/Helpers/NumeroCnj.php"
+            "app/Helpers/cpf.php"
         ]
     },
     "autoload-dev": {
