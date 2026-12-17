@@ -28,4 +28,12 @@ class EnvExampleTest extends TestCase
         $this->assertArrayHasKey('RESEND_API_KEY', $variaveis);
         $this->assertArrayNotHasKey('RESEND_KEY', $variaveis);
     }
+
+    public function test_env_example_nao_traz_chave_da_aplicacao(): void
+    {
+        $variaveis = $this->variaveis();
+
+        $this->assertArrayHasKey('APP_KEY', $variaveis);
+        $this->assertSame('', $variaveis['APP_KEY']);
+    }
 }

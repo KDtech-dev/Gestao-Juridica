@@ -279,7 +279,7 @@ Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de
 | Variável | Valor em produção |
 | --- | --- |
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
-| `APP_KEY` | gere com `php artisan key:generate`; nunca reaproveite a chave do `.env.example` |
+| `APP_KEY` | gere com `php artisan key:generate` (o `.env.example` vem sem chave) |
 | `APP_URL` / `APP_TIMEZONE` | URL pública da API / `America/Sao_Paulo` |
 | `DB_*` | banco e usuário próprios do sistema (nunca `root`) |
 | `DB_QUEUE_RETRY_AFTER` | `1900` (acima do maior `--timeout` dos workers) |
