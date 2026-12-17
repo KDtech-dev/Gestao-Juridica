@@ -1,5 +1,6 @@
 <?php
 
+use App\Helpers\HorariosDiarios;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -13,10 +14,12 @@ Schedule::command('compromissos:sincronizar-lembretes')
     ->withoutOverlapping();
 
 
-Schedule::command('djen:sincronizar')
-    ->dailyAt('07:00')
-    ->timezone('America/Sao_Paulo')
-    ->withoutOverlapping();
+foreach (HorariosDiarios::de(config('services.djen.sync_times'), ['07:00', '13:00']) as $horario) {
+    Schedule::command('djen:sincronizar')
+        ->dailyAt($horario)
+        ->timezone('America/Sao_Paulo')
+        ->withoutOverlapping();
+}
 
 Schedule::command('whatsapp:limpar-historico')
     ->dailyAt('03:30')

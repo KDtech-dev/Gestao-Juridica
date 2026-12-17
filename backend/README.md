@@ -128,13 +128,13 @@ Em produção, dois processos precisam ficar ativos além do PHP-FPM: o worker d
 
 | Recurso | Agendador | Worker |
 | --- | --- | --- |
-| Sincronização DJEN: `djen:sincronizar` (diário, 07:00) e os botões de sincronizar caso ou advogado | Só o comando diário | Sim: jobs `SyncDjenRunJob` (fila `djen`) |
+| Sincronização DJEN: `djen:sincronizar` (diário, nos horários de `DJEN_SYNC_TIMES`, padrão 07:00 e 13:00) e os botões de sincronizar caso ou advogado | Só o comando diário | Sim: jobs `SyncDjenRunJob` (fila `djen`) |
 | Lembretes de compromisso: `compromissos:sincronizar-lembretes` (a cada minuto; envia só no horário configurado) | Sim | Sim: jobs `EnviarNotificacaoWhatsAppJob` (fila `whatsapp`) |
 | `whatsapp:limpar-historico` (diário, 03:30) | Sim | Não |
 | `sanctum:prune-expired --hours=24` (diário, 03:45): apaga tokens de acesso vencidos | Sim | Não |
 | E-mail de redefinição de senha | Não | Não: o envio é síncrono, na própria requisição |
 
-A sincronização DJEN agendada só enfileira jobs com `DJEN_SYNC_ENABLED=true`. O padrão é `false`, para que ambientes de desenvolvimento e teste não consultem o DJEN nem gravem comunicações reais. Ative a variável apenas em produção.
+A sincronização DJEN agendada só enfileira jobs com `DJEN_SYNC_ENABLED=true`. O padrão é `false`, para que ambientes de desenvolvimento e teste não consultem o DJEN nem gravem comunicações reais. Ative a variável apenas em produção. Os horários ficam em `DJEN_SYNC_TIMES`, separados por vírgula no formato `HH:MM` e no fuso de Brasília (padrão `07:00,13:00`); horários inválidos são ignorados e, se nenhum for válido, vale o padrão.
 
 Cron do agendador (usuário do servidor web, a cada minuto):
 
