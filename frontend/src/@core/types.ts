@@ -165,6 +165,7 @@ export type UserType = {
   name: string;
   email: string;
   cpf: string;
+  celular?: string | null;
   email_verified_at: string | null;
   desativado_em?: string | null;
   email_pendente?: string | null;

@@ -48,6 +48,7 @@ class UserService
                 'name' => $dados['name'],
                 'email' => $dados['email'],
                 'cpf' => $dados['cpf'],
+                'celular' => $dados['role'] === 'admin' ? ($dados['celular'] ?? null) : null,
                 'password' => Hash::make(($dados['modo_senha'] ?? 'convite') === 'definir' ? $dados['password'] : Str::random(64)),
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
                 'locale' => Locales::normalize(request()?->attributes->get('locale')) ?? Locales::DEFAULT,
@@ -127,6 +128,10 @@ class UserService
                 'cpf' => $dados['cpf'] ?? null,
                 'cor_perfil' => $dados['cor_perfil'] ?? null,
             ]);
+
+            if (array_key_exists('celular', $dados)) {
+                $dadosUser['celular'] = $dados['celular'] ?: null;
+            }
 
             if (! empty($dadosUser)) {
                 $user->update($dadosUser);

@@ -22,7 +22,7 @@ class ProfileService
     public function updateProfile(User $user, array $data): array
     {
         return DB::transaction(function () use ($user, $data) {
-            $user->update(Arr::only($data, ['name', 'cpf', 'cor_perfil']));
+            $user->update(Arr::only($data, ['name', 'cpf', 'cor_perfil', 'celular']));
 
             if (isset($data['email'])) {
                 $this->emailVerification->alterarEmail($user, $data['email']);

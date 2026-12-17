@@ -92,6 +92,7 @@ export default function ProfileView() {
       name: "",
       email: "",
       cpf: "",
+      celular: "",
       advogado: {
         celular: "",
         oab_numero: "",
@@ -129,6 +130,7 @@ export default function ProfileView() {
           name: fetchedUser.name ?? "",
           email: fetchedUser.email ?? "",
           cpf: fetchedUser.cpf ?? "",
+          celular: fetchedUser.celular ?? "",
           advogado:
             isAdvogadoRef.current || fetchedUser.advogado
               ? {
@@ -181,6 +183,7 @@ export default function ProfileView() {
   try {
     const updatedUser = await updateOwnProfile({
       ...payload,
+      celular: !exibirAdvogado && !exibirFuncionario ? payload.celular ?? null : undefined,
       advogado: exibirAdvogado
         ? {
             celular: payload.advogado?.celular,

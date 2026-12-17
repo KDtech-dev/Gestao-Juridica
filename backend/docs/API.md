@@ -87,7 +87,7 @@ Os filtros podem ser combinados, por exemplo `?from=2026-10-01&to=2026-10-28&mod
 | `POST` | `/api/auth/logout` | Sanctum. Revoga o token bearer atual. |
 | `POST` | `/api/auth/refresh` | Sanctum. Revoga o token atual e retorna outro. |
 | `GET` | `/api/profile` | Perfil do usuário autenticado. |
-| `PUT` | `/api/profile` | Atualiza os dados permitidos do próprio perfil. Não aceita alteração de papel, ID ou perfil de outro usuário. |
+| `PUT` | `/api/profile` | Atualiza os dados permitidos do próprio perfil. Não aceita alteração de papel, ID ou perfil de outro usuário. `celular` (do usuário) só é aceito para administradores; os demais usam o celular do perfil de advogado ou funcionário. |
 | `POST` | `/api/profile/foto` | Atualiza a própria foto (`foto_perfil`, imagem). |
 | `PUT` | `/api/profile/password` | Altera a própria senha; consulte `UpdateProfilePasswordRequest`. |
 | `GET` | `/api/profile/available-colors` | Retorna paleta e cores em uso, excluindo a do usuário autenticado. |
@@ -211,7 +211,7 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 | `GET` | `/api/admin/whatsapp/qr` | QR temporário para parear a sessão; disponível enquanto o serviço aguarda leitura. |
 | `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` e `message` com o texto. O número segue a mesma regra dos lembretes; se for inválido, responde `422`. |
 
-Os lembretes de compromisso do dia são enviados ao responsável por meio da fila `whatsapp`. O horário padrão pode ser alterado na tela administrativa do WhatsApp; antes da primeira alteração, o sistema usa `COMPROMISSO_LEMBRETE_HORARIO` (padrão `07:00`). Configure também `BAILEYS_SERVICE_URL` e `BAILEYS_SERVICE_TOKEN` no Laravel e no processo Node em `backend/whatsapp`. Instruções para iniciar o serviço e parear a sessão estão em [`whatsapp/README.md`](../whatsapp/README.md).
+Os lembretes de compromisso do dia são enviados ao responsável por meio da fila `whatsapp`. O número usado é o celular do perfil (advogado ou funcionário); se estiver vazio, vale o `celular` do usuário, que só pode ser cadastrado para administradores (`POST/PUT /api/users` e `PUT /api/profile`; em outro papel a API responde `422` com `validation.celular.prohibited`). O horário padrão pode ser alterado na tela administrativa do WhatsApp; antes da primeira alteração, o sistema usa `COMPROMISSO_LEMBRETE_HORARIO` (padrão `07:00`). Configure também `BAILEYS_SERVICE_URL` e `BAILEYS_SERVICE_TOKEN` no Laravel e no processo Node em `backend/whatsapp`. Instruções para iniciar o serviço e parear a sessão estão em [`whatsapp/README.md`](../whatsapp/README.md).
 
 Regra do número de WhatsApp: zeros à esquerda são removidos; números com 10 ou 11 dígitos (DDD + número) recebem o código 55; números com 12 ou 13 dígitos só são aceitos se começarem com 55; números estrangeiros precisam começar com `+`. Fora disso, o envio é recusado sem nova tentativa.
 

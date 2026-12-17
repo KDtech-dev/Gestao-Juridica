@@ -34,6 +34,10 @@ class StoreUserRequest extends FormRequest
             $data['advogado']['data_nascimento'] = $this->formatDate($data['advogado']['data_nascimento']);
         }
 
+        if (isset($data['celular'])) {
+            $data['celular'] = preg_replace('/\D/', '', $data['celular']);
+        }
+
         if (isset($data['funcionario']['celular'])) {
             $data['funcionario']['celular'] = preg_replace('/\D/', '', $data['funcionario']['celular']);
         }
@@ -87,6 +91,7 @@ class StoreUserRequest extends FormRequest
                 : ['prohibited'],
             'password_confirmation' => $this->definirSenha() ? ['required'] : [],
             'role' => ['required', 'string', 'in:funcionario,advogado,admin'],
+            'celular' => ['nullable', 'string', 'max:20', Rule::prohibitedIf(fn () => $this->input('role') !== 'admin')],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
             'cor_perfil' => ['required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')],

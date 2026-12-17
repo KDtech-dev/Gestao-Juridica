@@ -179,7 +179,7 @@ class NotificacaoService
         Notificacao $notificacao,
         Compromisso $compromisso
     ): void {
-        $telefone = $this->resolverTelefone($compromisso->criador);
+        $telefone = $compromisso->criador?->celularWhatsApp();
 
         if (! $telefone) {
             $notificacao->update([
@@ -249,7 +249,7 @@ class NotificacaoService
             ->limit($limite)
             ->get()
             ->map(function (Notificacao $notificacao) use ($lembretesAtivos): array {
-                $telefone = $this->resolverTelefone($notificacao->usuario);
+                $telefone = $notificacao->usuario?->celularWhatsApp();
                 $status = $notificacao->whatsapp_status
                     ?? ($telefone ? 'pending' : 'failed');
                 $desativado = (bool) $notificacao->usuario?->estaDesativado();
@@ -314,12 +314,6 @@ class NotificacaoService
         $this->enviarWhatsAppSeNecessario($notificacao, $compromisso);
 
         return $notificacao->fresh()->whatsapp_status === 'queued';
-    }
-
-    private function resolverTelefone(User $usuario): ?string
-    {
-        return $usuario->funcionario?->celular
-            ?? $usuario->advogado?->celular;
     }
 
     private function dadosCompromisso(Compromisso $compromisso, string $janela): array

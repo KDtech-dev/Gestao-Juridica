@@ -51,6 +51,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'name',
         'email',
         'cpf',
+        'celular',
         'api_token',
         'password',
         'cor_perfil',
@@ -110,6 +111,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function estaDesativado(): bool
     {
         return $this->desativado_em !== null;
+    }
+
+    public function celularWhatsApp(): ?string
+    {
+        return $this->funcionario?->celular
+            ?: $this->advogado?->celular
+            ?: $this->celular
+            ?: null;
     }
 
     public function isAdmin(): bool

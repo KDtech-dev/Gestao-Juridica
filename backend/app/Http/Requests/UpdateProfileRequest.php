@@ -21,6 +21,9 @@ class UpdateProfileRequest extends UpdateUserRequest
         if (isset($data['cor_perfil'])) {
             $data['cor_perfil'] = strtolower($data['cor_perfil']);
         }
+        if (isset($data['celular'])) {
+            $data['celular'] = preg_replace('/\D/', '', (string) $data['celular']);
+        }
 
         $this->replace($data);
     }

@@ -67,8 +67,7 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
 
             return;
         }
-        $telefone = $notificacao->usuario?->funcionario?->celular
-            ?? $notificacao->usuario?->advogado?->celular;
+        $telefone = $notificacao->usuario?->celularWhatsApp();
 
         if (! $telefone) {
             $this->fail(new WhatsAppEnvioFalhouException('O responsável pelo compromisso não tem celular cadastrado.', false));

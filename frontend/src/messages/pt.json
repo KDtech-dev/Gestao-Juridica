@@ -778,7 +778,8 @@
           "confirmPassword": "Confirmar senha",
           "confirmPasswordPlaceholder": "Confirme a senha",
           "showPassword": "Mostrar senha",
-          "hidePassword": "Ocultar senha"
+          "hidePassword": "Ocultar senha",
+          "adminMobileHelp": "Usado nos lembretes de compromisso por WhatsApp."
         }
       },
       "form": {
@@ -791,7 +792,8 @@
           "account": "Dados de acesso",
           "profile": "Dados do perfil profissional",
           "access": "Permissões extras",
-          "accessDescription": "Permissões adicionais ao papel selecionado."
+          "accessDescription": "Permissões adicionais ao papel selecionado.",
+          "contact": "Contato"
         },
         "permissions": {
           "title": "Permissões extras",
@@ -1702,7 +1704,9 @@
       "same": "As senhas não coincidem."
     },
     "celular": {
-      "size": "O celular deve ter 10 ou 11 dígitos."
+      "size": "O celular deve ter 10 ou 11 dígitos.",
+      "prohibited": "O celular do usuário só pode ser informado para administradores.",
+      "max": "O celular deve ter no máximo 20 caracteres."
     },
     "fields": {
       "name": "Nome",

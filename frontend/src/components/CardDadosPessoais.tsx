@@ -51,7 +51,7 @@ export function CardDadosPessoais({
         />
 
         <Controller
-          name={isAdvogado ? "advogado.celular" : "funcionario.celular"}
+          name={isAdvogado ? "advogado.celular" : isFuncionario ? "funcionario.celular" : "celular"}
           control={control}
           render={({ field, fieldState }) => (
             <TextField

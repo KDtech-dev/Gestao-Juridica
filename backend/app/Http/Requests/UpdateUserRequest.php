@@ -32,6 +32,10 @@ class UpdateUserRequest extends FormRequest
         if ($this->filled('cor_perfil')) {
             $this->merge(['cor_perfil' => strtolower($this->input('cor_perfil'))]);
         }
+
+        if ($this->filled('celular')) {
+            $this->merge(['celular' => preg_replace('/\D/', '', (string) $this->input('celular'))]);
+        }
     }
 
     public function rules(): array
@@ -46,6 +50,7 @@ class UpdateUserRequest extends FormRequest
             'cpf' => ['sometimes', 'string', 'size:11', new Cpf, "unique:users,cpf,{$userId}"],
             'password' => ['prohibited'],
             'role' => ['sometimes', 'string', 'in:funcionario,advogado,admin'],
+            'celular' => ['sometimes', 'nullable', 'string', 'max:20', Rule::prohibitedIf(fn () => $this->papelFinal() !== 'admin')],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
             'cor_perfil' => ['sometimes', 'required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')->ignore($userId)],
@@ -82,6 +87,11 @@ class UpdateUserRequest extends FormRequest
     protected function targetUser(): ?User
     {
         return $this->route('user');
+    }
+
+    protected function papelFinal(): ?string
+    {
+        return $this->input('role') ?? $this->targetUser()?->getRoleNames()->first();
     }
 
     public function messages(): array

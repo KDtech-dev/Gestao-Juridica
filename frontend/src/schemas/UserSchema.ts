@@ -51,6 +51,25 @@ const isUfSigla = (value: string): value is (typeof UF_SIGLAS)[number] =>
 
 const OAB_REGEX = /^\d{1,6}[ABD]?$/;
 
+const celularValido = (valor: string) => valor.length === 0 || valor.length === 10 || valor.length === 11;
+
+const createCelularSchema = (t: TFunction) =>
+  z
+    .string()
+    .transform((val) => onlyNumbers(val))
+    .refine(celularValido, { message: t("celular.size") })
+    .optional()
+    .nullable();
+
+const checkCelularDoAdmin = (valor: string | null | undefined, ctx: z.RefinementCtx, t: TFunction) => {
+  if (!celularValido(onlyNumbers(valor ?? ""))) {
+    ctx.addIssue({ code: "custom", message: t("celular.size"), path: ["celular"] });
+  }
+};
+
+const celularDoAdmin = (role: string | undefined, valor: string | null | undefined) =>
+  role === "admin" ? onlyNumbers(valor ?? "") || null : undefined;
+
 const sexoEnum = z.enum([
   "masculino",
   "feminino",
@@ -149,6 +168,7 @@ export const createUserBaseSchema = (t: TFunction) =>
       .refine((val) => val.length === 11, t("cpf.size"))
       .refine((val) => val.length !== 11 || isValidCpf(val), t("cpf.invalid")),
     role: z.enum(roleEnum.options, { message: t("role.in") }),
+    celular: createCelularSchema(t),
     cor_perfil: z.enum(PROFILE_COLORS, { message: t("cor_perfil.in") }),
     modo_senha: z.enum(PASSWORD_MODES, { message: t("modo_senha.in") }),
     password: z.string().optional(),
@@ -181,11 +201,13 @@ export const createUserSchema = (t: TFunction) => {
   const advogadoSchema = createAdvogadoSchema(t);
 
   return createUserBaseSchema(t).extend({
+    celular: z.string().optional().nullable(),
     funcionario: looseBlock<typeof funcionarioSchema>(),
     advogado: looseBlock<typeof advogadoSchema>(),
   }).superRefine((data, ctx) => {
     if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
     if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
+    if (data.role === "admin") checkCelularDoAdmin(data.celular, ctx, t);
 
     if (data.modo_senha === "definir") {
       const password = passwordRules(t).safeParse(data.password ?? "");
@@ -236,6 +258,7 @@ export const createUserSchema = (t: TFunction) => {
     advogado?: z.output<typeof advogadoSchema>;
   } => ({
     ...data,
+    celular: celularDoAdmin(data.role, data.celular),
     password: data.modo_senha === "definir" ? data.password : undefined,
     password_confirmation: data.modo_senha === "definir" ? data.password_confirmation : undefined,
     funcionario: data.role === "funcionario" ? funcionarioSchema.parse(data.funcionario ?? {}) : undefined,
@@ -258,6 +281,7 @@ export const updateUserBaseSchema = (t: TFunction) =>
       .refine((val) => !val || val.length !== 11 || isValidCpf(val), t("cpf.invalid"))
       .optional(),
     role: roleEnum.optional(),
+    celular: createCelularSchema(t),
     permissions: z.array(z.string()).optional(),
     cor_perfil: z.enum(PROFILE_COLORS).nullable().optional(),
     endereco: createEnderecoSchema(t).partial().optional().nullable(),
@@ -270,11 +294,13 @@ export const updateUserSchema = (t: TFunction) => {
   const advogadoSchema = createAdvogadoSchema(t).partial();
 
   return updateUserBaseSchema(t).extend({
+    celular: z.string().optional().nullable(),
     funcionario: looseBlock<typeof funcionarioSchema>(),
     advogado: looseBlock<typeof advogadoSchema>(),
   }).superRefine((data, ctx) => {
     if (data.role === "funcionario") checkRoleBlock(funcionarioSchema, data.funcionario, "funcionario", ctx);
     if (data.role === "advogado") checkRoleBlock(advogadoSchema, data.advogado, "advogado", ctx);
+    if (data.role === "admin") checkCelularDoAdmin(data.celular, ctx, t);
 
     if (data.role === "advogado") {
       const oabNumero = data.advogado?.oab_numero?.trim().toUpperCase();
@@ -316,6 +342,7 @@ export const updateUserSchema = (t: TFunction) => {
     advogado?: z.output<typeof advogadoSchema>;
   } => ({
     ...data,
+    celular: celularDoAdmin(data.role, data.celular),
     funcionario: data.role === "funcionario" ? funcionarioSchema.parse(data.funcionario ?? {}) : undefined,
     advogado: data.role === "advogado" ? advogadoSchema.parse(data.advogado ?? {}) : undefined,
   }));

@@ -387,6 +387,13 @@ export default function UserFormView({ mode, userId }: Props) {
                 </Box>
               </Paper>
 
+              {role === "admin" && (
+                <Paper elevation={0} sx={{ borderRadius: "20px", border: `1px solid ${theme.palette.divider}`, p: { xs: 2, md: 3 } }}>
+                  <Typography fontWeight={700} mb={2}>{tf("sections.contact")}</Typography>
+                  <Controller name="celular" control={methods.control} render={({ field, fieldState }) => <TextField {...field} fullWidth value={formatTelefone(field.value ?? "")} label={td("fields.mobile")} placeholder={td("fields.mobilePlaceholder")} disabled={isView} error={!!fieldState.error} helperText={fieldState.error?.message ?? td("fields.adminMobileHelp")} onChange={(event) => field.onChange(formatTelefone(event.target.value))} />} />
+                </Paper>
+              )}
+
               {(role === "advogado" || role === "funcionario") && (
                 <Paper elevation={0} sx={{ borderRadius: "20px", border: `1px solid ${theme.palette.divider}`, p: { xs: 2, md: 3 } }}>
                   <Typography fontWeight={700} mb={2}>{tf("sections.profile")}</Typography>
@@ -497,6 +504,7 @@ function defaults(user: UserType | null): Partial<CreateUserPayload | UpdateUser
     name: user?.name ?? "",
     email: user?.email ?? "",
     cpf: user?.cpf ?? "",
+    celular: user?.celular ?? "",
     cor_perfil: profileColor,
     ...(user ? {} : { modo_senha: "convite" as const, password: "", password_confirmation: "" }),
     permissions: user?.permissions_extras ?? [],
