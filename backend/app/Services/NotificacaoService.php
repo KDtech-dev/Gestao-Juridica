@@ -24,6 +24,8 @@ class NotificacaoService
             ->where('compromisso_id', $compromisso->id)
             ->where('tipo', 'COMPROMISSO_CRIADO')
             ->delete();
+
+        $this->sincronizarCompromissoAtualizado($compromisso);
     }
 
     public function sincronizarLembretesCompromissos(User $usuario, bool $enviarWhatsApp = false): void
@@ -76,38 +78,40 @@ class NotificacaoService
     {
         $compromisso->refresh();
 
-        $this->removerLembretesDoCompromisso($compromisso);
-
-        if ($compromisso->status !== 'PENDENTE' || $compromisso->criador?->estaDesativado()) {
-            return;
-        }
-
         $hoje = CarbonImmutable::today();
         $fimDaSemana = $hoje->endOfWeek();
         $data = CarbonImmutable::parse($compromisso->data);
 
-        if ($data->lt($hoje) || $data->gt($fimDaSemana)) {
-            return;
-        }
-
-        if ($data->isSameDay($hoje)) {
-            $this->criarSeNaoExiste(
-                compromisso: $compromisso,
-                tipo: 'COMPROMISSO_HOJE',
-                titulo: 'Compromisso para hoje',
-                mensagem: $this->formatarMensagemCompromisso($compromisso, 'hoje'),
-                dados: $this->dadosCompromisso($compromisso, 'hoje')
-            );
+        if (
+            $compromisso->status !== 'PENDENTE'
+            || $compromisso->criador?->estaDesativado()
+            || $data->lt($hoje)
+            || $data->gt($fimDaSemana)
+        ) {
+            $this->removerLembretesDoCompromisso($compromisso);
 
             return;
         }
+
+        $ehHoje = $data->isSameDay($hoje);
+        $tipo = $ehHoje ? 'COMPROMISSO_HOJE' : 'COMPROMISSO_SEMANA';
+
+        $this->notificacoesDoCompromisso($compromisso)
+            ->whereIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO)
+            ->reject(fn (Notificacao $notificacao) => $notificacao->tipo === $tipo)
+            ->each(fn (Notificacao $notificacao) => $notificacao->delete());
+
+        $configuracoes = app(ConfiguracaoSistemaService::class);
 
         $this->criarSeNaoExiste(
             compromisso: $compromisso,
-            tipo: 'COMPROMISSO_SEMANA',
-            titulo: 'Compromisso nesta semana',
-            mensagem: $this->formatarMensagemCompromisso($compromisso, 'nesta semana'),
-            dados: $this->dadosCompromisso($compromisso, 'semana')
+            tipo: $tipo,
+            titulo: $ehHoje ? 'Compromisso para hoje' : 'Compromisso nesta semana',
+            mensagem: $this->formatarMensagemCompromisso($compromisso, $ehHoje ? 'hoje' : 'nesta semana'),
+            dados: $this->dadosCompromisso($compromisso, $ehHoje ? 'hoje' : 'semana'),
+            enviarWhatsApp: $ehHoje
+                && $configuracoes->lembretesWhatsappAtivos()
+                && $configuracoes->horarioDoLembretePassou(),
         );
     }
 

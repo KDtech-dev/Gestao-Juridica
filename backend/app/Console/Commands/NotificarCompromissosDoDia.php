@@ -20,7 +20,7 @@ class NotificarCompromissosDoDia extends Command
         $hoje = $agora->toDateString();
 
         if (
-            $agora->lt($agora->setTimeFromTimeString($configuracoes->horarioLembreteWhatsapp()))
+            ! $configuracoes->horarioDoLembretePassou($agora)
             || $configuracoes->ultimaRodadaLembretes() === $hoje
         ) {
             return self::SUCCESS;

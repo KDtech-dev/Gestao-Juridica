@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ConfiguracaoSistema;
 use App\Models\Notificacao;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class ConfiguracaoSistemaService
@@ -55,6 +56,13 @@ class ConfiguracaoSistemaService
         });
 
         return $ativo;
+    }
+
+    public function horarioDoLembretePassou(?CarbonImmutable $agora = null): bool
+    {
+        $agora ??= CarbonImmutable::now();
+
+        return $agora->gte($agora->setTimeFromTimeString($this->horarioLembreteWhatsapp()));
     }
 
     public function ultimaRodadaLembretes(): ?string
