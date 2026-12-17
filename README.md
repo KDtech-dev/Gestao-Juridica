@@ -220,6 +220,12 @@ cd ../frontend && npm run typecheck && npm run lint && npm run build
 
 O CI do GitHub (`.github/workflows/ci.yml`) roda essas mesmas verificações a cada push e pull request na `main`.
 
+Traduções: as chaves novas entram só em `frontend/src/messages/pt.json`; o `en.json` e o `es.json` usam o pt como reserva, então uma chave sem tradução aparece em português, nunca como chave crua. Para listar o que falta traduzir:
+
+```bash
+cd frontend && npm run i18n:faltando
+```
+
 O backend inclui testes de autorização, filtros e privacidade da trilha de movimentações, além dos testes existentes para perfil, publicações e downloads. O frontend ainda não tem um framework de testes de componentes; `typecheck`, `lint` e `build` verificam tipos, regras estáticas e compilação.
 
 ## Autoria

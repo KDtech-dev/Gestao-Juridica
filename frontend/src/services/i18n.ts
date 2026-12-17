@@ -1,14 +1,5 @@
-import pt from "@/messages/pt.json";
-import en from "@/messages/en.json";
-import es from "@/messages/es.json";
-
 import { Language } from "@/context/LanguageContext";
-
-const messages = {
-  pt,
-  en,
-  es,
-};
+import { mensagens } from "@/messages";
 
 function isTranslationObject(
   value: unknown,
@@ -19,7 +10,7 @@ function isTranslationObject(
 export function getTranslation(language: Language, path: string): string {
   const keys = path.split(".");
 
-  let current: unknown = messages[language];
+  let current: unknown = mensagens[language];
 
   for (const key of keys) {
     if (isTranslationObject(current) && key in current) {

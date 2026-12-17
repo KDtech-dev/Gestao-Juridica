@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "i18n:faltando": "node scripts/i18n-faltando.mjs",
     "lint": "eslint",
     "format": "prettier --write ."
   },
