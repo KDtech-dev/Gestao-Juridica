@@ -141,6 +141,29 @@ class WhatsAppEnvioTest extends TestCase
         $this->processar($notificacao)->assertFailedWith(WhatsAppEnvioFalhouException::class);
     }
 
+    public function test_responsavel_sem_celular_falha_sem_novas_tentativas(): void
+    {
+        Http::fake();
+        $notificacao = $this->lembrete($this->responsavel(null));
+
+        $this->processar($notificacao)->assertFailedWith(WhatsAppEnvioFalhouException::class);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_responsavel_sem_celular_fica_com_o_motivo_registrado(): void
+    {
+        Http::fake();
+        $notificacao = $this->lembrete($this->responsavel(null));
+
+        EnviarNotificacaoWhatsAppJob::dispatch($notificacao->id);
+
+        $notificacao->refresh();
+        $this->assertSame('failed', $notificacao->whatsapp_status);
+        $this->assertStringContainsString('não tem celular cadastrado', $notificacao->whatsapp_erro);
+        $this->assertNull($notificacao->whatsapp_enfileirado_em);
+    }
+
     public function test_lembretes_pausados_nao_enviam(): void
     {
         Http::fake();
