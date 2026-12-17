@@ -10,6 +10,8 @@ class ConfiguracaoSistemaService
 {
     private const HORARIO_LEMBRETE_WHATSAPP = 'compromisso_horario_lembrete_whatsapp';
     private const LEMBRETES_WHATSAPP_ATIVOS = 'whatsapp_lembretes_ativos';
+
+    private const ULTIMA_RODADA_LEMBRETES = 'lembretes_ultima_rodada';
     private const OPCOES_MENSAGEM_WHATSAPP = [
         'incluir_nome' => 'whatsapp_mensagem_incluir_nome',
         'incluir_tipo' => 'whatsapp_mensagem_incluir_tipo',
@@ -53,6 +55,21 @@ class ConfiguracaoSistemaService
         });
 
         return $ativo;
+    }
+
+    public function ultimaRodadaLembretes(): ?string
+    {
+        return ConfiguracaoSistema::query()
+            ->whereKey(self::ULTIMA_RODADA_LEMBRETES)
+            ->value('valor');
+    }
+
+    public function registrarRodadaLembretes(string $data): void
+    {
+        ConfiguracaoSistema::query()->updateOrCreate(
+            ['chave' => self::ULTIMA_RODADA_LEMBRETES],
+            ['valor' => $data],
+        );
     }
 
     public function atualizarHorarioLembreteWhatsapp(string $horario): string

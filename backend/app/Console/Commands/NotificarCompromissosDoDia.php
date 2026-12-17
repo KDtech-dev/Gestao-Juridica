@@ -16,7 +16,13 @@ class NotificarCompromissosDoDia extends Command
 
     public function handle(NotificacaoService $service, ConfiguracaoSistemaService $configuracoes): int
     {
-        if (CarbonImmutable::now()->format('H:i') !== $configuracoes->horarioLembreteWhatsapp()) {
+        $agora = CarbonImmutable::now();
+        $hoje = $agora->toDateString();
+
+        if (
+            $agora->lt($agora->setTimeFromTimeString($configuracoes->horarioLembreteWhatsapp()))
+            || $configuracoes->ultimaRodadaLembretes() === $hoje
+        ) {
             return self::SUCCESS;
         }
 
@@ -34,6 +40,8 @@ class NotificarCompromissosDoDia extends Command
                 $usuario,
                 enviarWhatsApp: $enviarWhatsApp,
             ));
+
+        $configuracoes->registrarRodadaLembretes($hoje);
 
         $this->info($enviarWhatsApp
             ? 'Lembretes sincronizados e envios WhatsApp enfileirados.'

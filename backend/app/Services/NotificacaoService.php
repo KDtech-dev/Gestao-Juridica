@@ -145,7 +145,7 @@ class NotificacaoService
                 'dados' => $dados,
             ]);
 
-            if ($enviarWhatsApp && $tipo === 'COMPROMISSO_HOJE') {
+            if ($enviarWhatsApp && $tipo === 'COMPROMISSO_HOJE' && $this->aguardaPrimeiroEnvio($notificacao)) {
                 $this->enviarWhatsAppSeNecessario($notificacao, $compromisso);
             }
 
@@ -164,6 +164,11 @@ class NotificacaoService
         if ($enviarWhatsApp && $tipo === 'COMPROMISSO_HOJE') {
             $this->enviarWhatsAppSeNecessario($notificacao, $compromisso);
         }
+    }
+
+    private function aguardaPrimeiroEnvio(Notificacao $notificacao): bool
+    {
+        return in_array($notificacao->whatsapp_status, [null, 'paused'], true);
     }
 
     private function enviarWhatsAppSeNecessario(
