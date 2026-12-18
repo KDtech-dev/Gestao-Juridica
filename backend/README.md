@@ -123,6 +123,7 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consult
 ## Produção: origens e proxy
 
 - `FRONTEND_ALLOWED_ORIGINS`: lista, separada por vírgula, das origens do frontend que podem chamar a API (aceita curinga, como `https://*.dominio.com`). Os valores são lidos da configuração, então valem também com `php artisan config:cache`. Se a variável estiver vazia ou ausente, nenhuma origem cruzada é aceita: as respostas saem sem `Access-Control-Allow-Origin`. Só com `APP_ENV=local` e a variável ausente vale o padrão `http://localhost:3000`. Não há curinga de túnel embutido; para testar por um túnel, inclua a origem exata dele na lista.
+- `REVERB_ALLOWED_ORIGINS`: hosts, separados por vírgula, que podem abrir conexão WebSocket com o Reverb (por exemplo `app.dominio.com`; aceita curinga e URL completa, da qual só o host é usado). Vazia, o Reverb recusa todas as origens; só com `APP_ENV=local` e a variável ausente vale `localhost`. O limite de mensagens por conexão fica ligado por padrão (`REVERB_APP_RATE_LIMITING_ENABLED=true`, `REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS=60` em `REVERB_APP_RATE_LIMIT_DECAY_SECONDS=60`). O `.env.example` vem sem `REVERB_APP_SECRET`: gere um valor longo e aleatório (`openssl rand -hex 32`). O broadcaster padrão continua `log` (`BROADCAST_CONNECTION=log`).
 - `SANCTUM_EXPIRATION`: validade dos tokens de acesso, em minutos (padrão `10080`, 7 dias). Depois disso o usuário precisa entrar de novo.
 - `TRUSTED_PROXIES`: endereços dos proxies reversos cujos cabeçalhos `X-Forwarded-*` são aceitos. O padrão `127.0.0.1,::1` serve para nginx ou Apache na mesma máquina. Se o proxy ou balanceador estiver em outra máquina, informe o IP ou a faixa dele (por exemplo `10.0.0.0/8`). Evite `*`: com ele, qualquer cliente pode forjar o próprio IP e escapar dos limites de tentativas de login e de redefinição de senha.
 
@@ -289,6 +290,7 @@ Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de
 | `SANCTUM_STATEFUL_DOMAINS` / `SANCTUM_EXPIRATION` | domínio do frontend / validade dos tokens em minutos |
 | `FRONTEND_URL` / `FRONTEND_ALLOWED_ORIGINS` | URL do frontend / origens permitidas (vazia: nenhuma origem cruzada é aceita) |
 | `TRUSTED_PROXIES` | IP do proxy reverso (veja a seção anterior) |
+| `REVERB_APP_SECRET` / `REVERB_ALLOWED_ORIGINS` | segredo aleatório / host do frontend, se o Reverb for usado |
 | `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | provedor de e-mail e remetente |
 | `DJEN_SYNC_ENABLED` | `true` (só em produção) |
 | `DJEN_SYNC_TIMES` | `07:00,13:00` ou outros horários `HH:MM` |
