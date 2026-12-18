@@ -122,7 +122,7 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consult
 
 ## Produção: origens e proxy
 
-- `FRONTEND_ALLOWED_ORIGINS`: lista, separada por vírgula, das origens do frontend que podem chamar a API (aceita curinga, como `https://*.dominio.com`). Os valores são lidos da configuração, então valem também com `php artisan config:cache`.
+- `FRONTEND_ALLOWED_ORIGINS`: lista, separada por vírgula, das origens do frontend que podem chamar a API (aceita curinga, como `https://*.dominio.com`). Os valores são lidos da configuração, então valem também com `php artisan config:cache`. Se a variável estiver vazia ou ausente, nenhuma origem cruzada é aceita: as respostas saem sem `Access-Control-Allow-Origin`. Só com `APP_ENV=local` e a variável ausente vale o padrão `http://localhost:3000`. Não há curinga de túnel embutido; para testar por um túnel, inclua a origem exata dele na lista.
 - `SANCTUM_EXPIRATION`: validade dos tokens de acesso, em minutos (padrão `10080`, 7 dias). Depois disso o usuário precisa entrar de novo.
 - `TRUSTED_PROXIES`: endereços dos proxies reversos cujos cabeçalhos `X-Forwarded-*` são aceitos. O padrão `127.0.0.1,::1` serve para nginx ou Apache na mesma máquina. Se o proxy ou balanceador estiver em outra máquina, informe o IP ou a faixa dele (por exemplo `10.0.0.0/8`). Evite `*`: com ele, qualquer cliente pode forjar o próprio IP e escapar dos limites de tentativas de login e de redefinição de senha.
 
@@ -287,7 +287,7 @@ Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de
 | `CACHE_STORE` | `database`, `redis` ou `file` (precisa suportar locks, usados no intervalo entre envios do WhatsApp) |
 | `SESSION_DOMAIN` / `SESSION_SECURE_COOKIE` | domínio do sistema / `true` |
 | `SANCTUM_STATEFUL_DOMAINS` / `SANCTUM_EXPIRATION` | domínio do frontend / validade dos tokens em minutos |
-| `FRONTEND_URL` / `FRONTEND_ALLOWED_ORIGINS` | URL do frontend / origens permitidas |
+| `FRONTEND_URL` / `FRONTEND_ALLOWED_ORIGINS` | URL do frontend / origens permitidas (vazia: nenhuma origem cruzada é aceita) |
 | `TRUSTED_PROXIES` | IP do proxy reverso (veja a seção anterior) |
 | `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | provedor de e-mail e remetente |
 | `DJEN_SYNC_ENABLED` | `true` (só em produção) |

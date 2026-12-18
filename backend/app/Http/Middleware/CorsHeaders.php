@@ -30,7 +30,7 @@ class CorsHeaders
         $parts = parse_url($originLower);
         $host = is_array($parts) ? ($parts['host'] ?? null) : null;
         $port = is_array($parts) ? ($parts['port'] ?? null) : null;
-        $hostPort = $host ? ($host . ($port ? ':' . $port : '')) : null;
+        $hostPort = $host ? ($host.($port ? ':'.$port : '')) : null;
 
         foreach ($allowed as $entry) {
             $entry = strtolower(rtrim(trim((string) $entry), '/'));
@@ -38,15 +38,14 @@ class CorsHeaders
                 continue;
             }
 
-            // Full origin match / wildcard (e.g. "https://*.devtunnels.ms")
             if (Str::contains($entry, '://')) {
                 if (Str::is($entry, $originLower)) {
                     return true;
                 }
+
                 continue;
             }
 
-            // Host (optionally with port) match / wildcard (e.g. "*.devtunnels.ms" or "localhost:3000")
             if ($hostPort && Str::is($entry, $hostPort)) {
                 return true;
             }
@@ -69,13 +68,13 @@ class CorsHeaders
         $allowed = $this->allowedOrigins();
         $origin = $request->headers->get('Origin');
 
-        if ($origin && $this->isOriginAllowed($origin, $allowed)) {
-            $response->headers->set('Access-Control-Allow-Origin', rtrim($origin, '/'));
-            $response->headers->set('Vary', 'Origin', false);
-        } else {
-            $response->headers->set('Access-Control-Allow-Origin', (string) config('app.url', 'http://localhost'));
+        $response->headers->set('Vary', 'Origin', false);
+
+        if (! $origin || ! $this->isOriginAllowed($origin, $allowed)) {
+            return $response;
         }
 
+        $response->headers->set('Access-Control-Allow-Origin', rtrim($origin, '/'));
         $response->headers->set('Access-Control-Allow-Credentials', 'true');
         $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
         $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, X-Requested-With, X-CSRF-TOKEN, X-Locale');
