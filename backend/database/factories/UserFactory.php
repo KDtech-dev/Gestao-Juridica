@@ -49,6 +49,11 @@ class UserFactory extends Factory
         });
     }
 
+    public function comPapel(RoleEnum $papel): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->syncRoles([$papel->value]));
+    }
+
     public function unverified(): static
     {
         return $this->state(fn(array $attributes) => [

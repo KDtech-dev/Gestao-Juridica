@@ -114,10 +114,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function celularWhatsApp(): ?string
     {
-        return $this->funcionario?->celular
-            ?: $this->advogado?->celular
+        return $this->perfilAtual()?->celular
             ?: $this->celular
             ?: null;
+    }
+
+    public function perfilAtual(): Advogado|Funcionario|null
+    {
+        return match (true) {
+            $this->isAdvogado() => $this->advogado,
+            $this->isFuncionario() => $this->funcionario,
+            default => null,
+        };
     }
 
     public function isAdmin(): bool

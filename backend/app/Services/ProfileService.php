@@ -44,7 +44,7 @@ class ProfileService
             }
 
             if (array_key_exists('endereco', $data)) {
-                $profile = $user->funcionario ?? $user->advogado;
+                $profile = $user->perfilAtual();
                 if ($profile) {
                     if ($data['endereco'] === null) {
                         $profile->update(['endereco_id' => null]);

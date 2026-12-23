@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\RoleEnum;
 use App\Exceptions\DjenIndisponivelException;
 use App\Exceptions\DjenPageLimitReachedException;
 use App\Jobs\SyncDjenRunJob;
@@ -88,7 +89,7 @@ class DjenSyncTest extends TestCase
     {
         config(['services.djen.per_page' => 50, 'services.djen.page_delay_us' => 0]);
         $advogado = Advogado::create([
-            'user_id' => User::factory()->create()->id,
+            'user_id' => User::factory()->comPapel(RoleEnum::ADVOGADO)->create()->id,
             'oab_numero' => '12.345',
             'oab_uf' => 'MG',
         ]);
