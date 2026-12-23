@@ -87,7 +87,7 @@ class StoreUserRequest extends FormRequest
             'cpf' => ['required', 'string', 'size:11', new Cpf, 'unique:users,cpf'],
             'modo_senha' => ['sometimes', 'string', Rule::in(['convite', 'definir'])],
             'password' => $this->definirSenha()
-                ? ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()]
+                ? ['required', 'string', 'confirmed', Password::defaults()]
                 : ['prohibited'],
             'password_confirmation' => $this->definirSenha() ? ['required'] : [],
             'role' => ['required', 'string', 'in:funcionario,advogado,admin'],

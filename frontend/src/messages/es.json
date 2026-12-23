@@ -1054,7 +1054,7 @@
         },
         "validation": {
           "currentRequired": "Ingresa la contraseña actual.",
-          "newMin": "La nueva contraseña debe tener al menos 6 caracteres.",
+          "newMin": "La nueva contraseña debe tener al menos 8 caracteres.",
           "confirmRequired": "Confirma la nueva contraseña.",
           "passwordsMatch": "Las contraseñas deben coincidir."
         },

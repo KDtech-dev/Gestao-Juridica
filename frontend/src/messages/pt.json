@@ -851,7 +851,8 @@
           "adminRequired": "Confirme sua senha para continuar.",
           "newMin": "A nova senha deve ter pelo menos 8 caracteres.",
           "confirmRequired": "Confirme a nova senha.",
-          "passwordsMatch": "As senhas precisam ser iguais."
+          "passwordsMatch": "As senhas precisam ser iguais.",
+          "newComplexity": "A nova senha deve conter letras e números."
         },
         "toast": {
           "reviewFields": "Revise os campos destacados.",
@@ -1101,9 +1102,10 @@
         },
         "validation": {
           "currentRequired": "Informe a senha atual.",
-          "newMin": "A nova senha deve ter pelo menos 6 caracteres.",
+          "newMin": "A nova senha deve ter pelo menos 8 caracteres.",
           "confirmRequired": "Confirme a nova senha.",
-          "passwordsMatch": "As senhas precisam ser iguais."
+          "passwordsMatch": "As senhas precisam ser iguais.",
+          "newComplexity": "A nova senha deve conter letras e números."
         },
         "toast": {
           "reviewFields": "Revise os campos destacados.",
@@ -1697,7 +1699,9 @@
       "required": "A senha é obrigatória.",
       "min": "A senha deve ter pelo menos 8 caracteres.",
       "complexity": "A senha deve conter letras e números.",
-      "prohibited": "A senha não pode ser enviada aqui. Use a opção de redefinir senha."
+      "prohibited": "A senha não pode ser enviada aqui. Use a opção de redefinir senha.",
+      "letters": "A senha deve conter letras.",
+      "numbers": "A senha deve conter números."
     },
     "password_confirmation": {
       "required": "A confirmação de senha é obrigatória.",
@@ -1817,6 +1821,20 @@
     },
     "advogado_id": {
       "inactive": "O advogado escolhido está desativado."
+    },
+    "new_password": {
+      "required": "Informe a nova senha.",
+      "min": "A nova senha deve ter pelo menos 8 caracteres.",
+      "letters": "A nova senha deve conter letras.",
+      "numbers": "A nova senha deve conter números.",
+      "confirmed": "As senhas não coincidem."
+    },
+    "current_password": {
+      "required": "Informe a senha atual.",
+      "incorrect": "A senha atual está incorreta."
+    },
+    "admin_password": {
+      "required": "Confirme sua senha para continuar."
     }
   }
 }

@@ -65,7 +65,7 @@ class ProfileService
     {
         if (! Hash::check($data['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => 'A senha atual está incorreta.',
+                'current_password' => 'validation.current_password.incorrect',
             ]);
         }
 

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
         Validator::resolver(
             fn ($translator, $data, $rules, $messages, $attributes) => new FieldKeyValidator($translator, $data, $rules, $messages, $attributes)
         );
+
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
         RateLimiter::for('auth-login', function (Request $request) {
             $identifier = Str::lower(trim((string) $request->input('identifier')));
