@@ -2,12 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
-use App\Http\Controllers\Api\PostController;
-
-Route::get('/posts/anexos/{anexo}', [
-    PostController::class,
-    'anexo'
-])->name('posts.anexos.show');
 
 Route::get('/api/docs', function () {
     $markdown = file_get_contents(base_path('docs/API.md'));
