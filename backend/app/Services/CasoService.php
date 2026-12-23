@@ -30,10 +30,6 @@ class CasoService
                 fn ($q) => $q->where('status', $filters['status'])
             )
             ->when(
-                isset($filters['area_direito']),
-                fn ($q) => $q->where('area_direito', $filters['area_direito'])
-            )
-            ->when(
                 isset($filters['categoria_id']),
                 fn ($q) => $q->whereHas(
                     'categorias',

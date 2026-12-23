@@ -14,6 +14,7 @@ use App\Support\ProfileColors;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -44,8 +45,14 @@ class DjenAdvogadoRemovidoTest extends TestCase
 
     private function removerUsuarioSemCascata(Advogado $advogado): void
     {
-        DB::statement('PRAGMA defer_foreign_keys = ON');
-        DB::table('advogados')->where('id', $advogado->id)->update(['user_id' => (string) Str::uuid()]);
+        $remover = fn () => DB::table('advogados')->where('id', $advogado->id)->update(['user_id' => (string) Str::uuid()]);
+
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('PRAGMA defer_foreign_keys = ON');
+            $remover();
+        } else {
+            Schema::withoutForeignKeyConstraints($remover);
+        }
 
         $this->assertFalse($advogado->fresh()->user()->exists());
     }

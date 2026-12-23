@@ -143,7 +143,7 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `area_direito`, `categoria_id`, `advogado_id` e `abertos=1` (status `aberto` ou `em_andamento`). Cada item traz `advogado.desativado`. |
+| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `categoria_id`, `advogado_id` e `abertos=1` (status `aberto` ou `em_andamento`). Cada item traz `advogado.desativado`. |
 | `POST` | `/api/casos` | `casos.criar`; campos em `StoreCasoRequest`; `advogado_id` de usuário desativado responde `422` com `validation.advogado_id.inactive` (na edição, manter o valor atual é aceito). Para anexos use multipart `anexos[]`; pode incluir `categorias[]` e `clientes[index][id/papel]`. |
 | `GET` | `/api/casos/{caso}` | `casos.visualizar`. |
 | `PUT` | `/api/casos/{caso}` | `casos.editar`; aceita os campos de atualização, `anexos[]` e `anexos_remover[]`. |

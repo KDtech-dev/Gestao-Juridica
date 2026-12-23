@@ -23,7 +23,6 @@ class CasoController extends Controller
         $filters = $request->validate([
             'search' => ['sometimes', 'nullable', 'string', 'max:255'],
             'status' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'area_direito' => ['sometimes', 'nullable', 'string', 'max:100'],
             'categoria_id' => ['sometimes', 'nullable', 'integer'],
             'advogado_id' => ['sometimes', 'nullable', 'uuid'],
             'abertos' => ['sometimes', 'boolean'],
