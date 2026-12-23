@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useCallback } from "react";
 import { useEditor, EditorContent, Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -49,11 +50,11 @@ interface RichTextEditorProps {
 
 
 const HEADING_OPTIONS = [
-  { label: "Texto normal", level: 0 as const },
-  { label: "Título 1", level: 1 as const },
-  { label: "Título 2", level: 2 as const },
-  { label: "Título 3", level: 3 as const },
-];
+  { label: "editor.normalText", level: 0 },
+  { label: "editor.heading1", level: 1 },
+  { label: "editor.heading2", level: 2 },
+  { label: "editor.heading3", level: 3 },
+] as const;
 
 function ToolbarButton({
   active,
@@ -97,6 +98,7 @@ function ToolbarButton({
 }
 
 function HeadingMenu({ editor }: { editor: Editor }) {
+  const tu = useTranslations("common.ui");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
@@ -104,7 +106,7 @@ function HeadingMenu({ editor }: { editor: Editor }) {
     ([1, 2, 3] as const).find((l) => editor.isActive("heading", { level: l })) ?? 0;
 
   const currentLabel =
-    HEADING_OPTIONS.find((o) => o.level === currentLevel)?.label ?? "Texto normal";
+    HEADING_OPTIONS.find((o) => o.level === currentLevel)?.label ?? "editor.normalText";
 
   const handleSelect = (level: 0 | 1 | 2 | 3) => {
     if (level === 0) {
@@ -117,7 +119,7 @@ function HeadingMenu({ editor }: { editor: Editor }) {
 
   return (
     <>
-      <Tooltip title="Estilo do parágrafo">
+      <Tooltip title={tu("editor.paragraphStyle")}>
         <IconButton
           size="small"
           onClick={(e) => setAnchorEl(e.currentTarget)}
@@ -125,7 +127,7 @@ function HeadingMenu({ editor }: { editor: Editor }) {
         >
           <TitleIcon fontSize="small" />
           <Typography variant="caption" sx={{ minWidth: 72, textAlign: "left" }}>
-            {currentLabel}
+            {tu(currentLabel)}
           </Typography>
           <ArrowDropDownIcon fontSize="small" />
         </IconButton>
@@ -141,7 +143,7 @@ function HeadingMenu({ editor }: { editor: Editor }) {
               variant={opt.level === 0 ? "body2" : (`h${Math.min(opt.level + 3, 6)}` as TypographyProps["variant"])}
               sx={{ fontWeight: opt.level === 0 ? 400 : 700 }}
             >
-              {opt.label}
+              {tu(opt.label)}
             </Typography>
           </MenuItem>
         ))}
@@ -151,17 +153,18 @@ function HeadingMenu({ editor }: { editor: Editor }) {
 }
 
 function Toolbar({ editor }: { editor: Editor | null }) {
+  const tu = useTranslations("common.ui");
   const setLink = useCallback(() => {
     if (!editor) return;
     const previousUrl = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("URL do link:", previousUrl ?? "");
+    const url = window.prompt(tu("editor.linkUrl"), previousUrl ?? "");
     if (url === null) return;
     if (url === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
       return;
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }, [editor]);
+  }, [editor, tu]);
 
   if (!editor) return null;
 
@@ -181,28 +184,28 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
 
       <ToolbarButton
-        title="Negrito (Ctrl+B)"
+        title={tu("editor.bold")}
         active={editor.isActive("bold")}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
         <FormatBoldIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Itálico (Ctrl+I)"
+        title={tu("editor.italic")}
         active={editor.isActive("italic")}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
         <FormatItalicIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Sublinhado (Ctrl+U)"
+        title={tu("editor.underline")}
         active={editor.isActive("underline")}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
       >
         <FormatUnderlinedIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Tachado"
+        title={tu("editor.strike")}
         active={editor.isActive("strike")}
         onClick={() => editor.chain().focus().toggleStrike().run()}
       >
@@ -212,21 +215,21 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
 
       <ToolbarButton
-        title="Lista com marcadores"
+        title={tu("editor.bulletList")}
         active={editor.isActive("bulletList")}
         onClick={() => editor.chain().focus().toggleBulletList().run()}
       >
         <FormatListBulletedIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Lista numerada"
+        title={tu("editor.orderedList")}
         active={editor.isActive("orderedList")}
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
       >
         <FormatListNumberedIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Citação"
+        title={tu("editor.quote")}
         active={editor.isActive("blockquote")}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
@@ -235,11 +238,11 @@ function Toolbar({ editor }: { editor: Editor | null }) {
 
       <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
 
-      <ToolbarButton title="Inserir link" active={editor.isActive("link")} onClick={setLink}>
+      <ToolbarButton title={tu("editor.insertLink")} active={editor.isActive("link")} onClick={setLink}>
         <LinkIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Remover link"
+        title={tu("editor.removeLink")}
         disabled={!editor.isActive("link")}
         onClick={() => editor.chain().focus().unsetLink().run()}
       >
@@ -249,14 +252,14 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
 
       <ToolbarButton
-        title="Desfazer (Ctrl+Z)"
+        title={tu("editor.undo")}
         disabled={!editor.can().undo()}
         onClick={() => editor.chain().focus().undo().run()}
       >
         <UndoIcon fontSize="small" />
       </ToolbarButton>
       <ToolbarButton
-        title="Refazer (Ctrl+Shift+Z)"
+        title={tu("editor.redo")}
         disabled={!editor.can().redo()}
         onClick={() => editor.chain().focus().redo().run()}
       >
@@ -276,6 +279,7 @@ export default function RichTextEditor({
   minRows = 4,
   placeholder,
 }: RichTextEditorProps) {
+  const tu = useTranslations("common.ui");
   const theme = useTheme();
 
   const editor = useEditor({
@@ -286,7 +290,7 @@ export default function RichTextEditor({
       Underline,
       Link.configure({ openOnClick: false, autolink: true }),
       Placeholder.configure({
-        placeholder: placeholder ?? "Digite aqui...",
+        placeholder: placeholder ?? tu("editor.placeholder"),
       }),
     ],
     content: value || "",

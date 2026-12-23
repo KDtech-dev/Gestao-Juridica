@@ -83,6 +83,7 @@ type Props = {
 };
 
 export default function CasoFormView({ mode, casoId }: Props) {
+  const tu = useTranslations("common.ui");
   const translateError = useApiErrorTranslator();
   const t = useTranslations("internal.cases.form");
   const tv = useTranslations("validation");
@@ -392,7 +393,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/casos")}>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/casos")}>
               <Icon icon="mdi:arrow-left" width={22} />
             </IconButton>
             <Typography
@@ -723,7 +724,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
 
                           {!isView && (
                             <TableCell align="right">
-                              <IconButton
+                              <IconButton aria-label={tu("removeClient")}
                                 size="small"
                                 onClick={() => handleRemoveCliente(cliente.id)}
                               >
@@ -802,11 +803,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
                           title={anexo.nome ?? ""}
                           onClick={() => handleViewAnexo(String(anexo.id))}
                         >
-                          {anexo.nome || "Anexo"}
+                          {anexo.nome || tu("attachment")}
                         </Typography>
 
                         <Stack direction="row" spacing={0.5}>
-                          <Tooltip title="Visualizar">
+                          <Tooltip title={tu("view")}>
                             <IconButton
                               size="small"
                               onClick={() => handleViewAnexo(String(anexo.id))}
@@ -819,7 +820,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
                             </IconButton>
                           </Tooltip>
 
-                          <Tooltip title="Download">
+                          <Tooltip title={tu("download")}>
                             <IconButton
                               size="small"
                               onClick={(e) => {
@@ -832,7 +833,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
                           </Tooltip>
 
                           {!isView && (
-                            <Tooltip title="Excluir">
+                            <Tooltip title={tu("delete")}>
                               <IconButton
                                 size="small"
                                 color="error"

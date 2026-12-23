@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Badge,
   Box,
@@ -38,6 +39,7 @@ export function HeaderDashboard({
   showSearch = true,
   showMenuButton = true,
 }: Props) {
+  const tu = useTranslations("common.ui");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [searchValue, setSearchValue] = useState("");
   const theme = useTheme();
@@ -132,9 +134,9 @@ export function HeaderDashboard({
       }}
     >
       {isMobile && showMenuButton && (
-        <Tooltip title="Abrir menu">
+        <Tooltip title={tu("openMenu")}>
           <IconButton
-            aria-label="Abrir menu lateral"
+            aria-label={tu("openSideMenu")}
             onClick={handleOpenSidebar}
             sx={{
               color: "text.primary",
@@ -181,7 +183,7 @@ export function HeaderDashboard({
           value={searchValue}
           onChange={(event) => handleSearchInputChange(event.target.value)}
           onKeyDown={handleSearchKeyDown}
-          placeholder="Buscar casos ou clientes..."
+          placeholder={tu("searchPlaceholder")}
           sx={{
             order: { xs: 3, md: 0 },
             flexBasis: { xs: "100%", md: "auto" },
@@ -230,7 +232,7 @@ export function HeaderDashboard({
             placeItems: "center",
           }}
         >
-          <IconButton
+          <IconButton aria-label={tu("notifications")}
             sx={{ color: "text.secondary", p: 0.45 }}
             onClick={handleOpenNotifications}
           >

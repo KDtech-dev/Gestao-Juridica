@@ -54,6 +54,7 @@ function detailValue(value?: string | null) {
 }
 
 export default function ClienteFormView({ mode, clienteId }: Props) {
+  const tu = useTranslations("common.ui");
   const [cliente, setCliente] = useState<ClienteType | null>(null);
   const [casos, setCasos] = useState<CasoType[]>([]);
   const { carregando: loading, falhou, concluir, tentarNovamente } =
@@ -144,7 +145,7 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/clientes")}>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/clientes")}>
               <Icon icon="mdi:arrow-left" width={22} />
             </IconButton>
             <Typography variant="h4" fontWeight={800} color="text.primary">

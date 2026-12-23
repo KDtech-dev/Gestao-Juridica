@@ -58,6 +58,7 @@ type Mode = "create" | "edit" | "view";
 type Props = { mode: Mode; userId?: string };
 
 export default function UserFormView({ mode, userId }: Props) {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("internal.users");
   const locale = useLocale() as "pt" | "en" | "es";
   const tf = useTranslations("internal.users.form");
@@ -275,7 +276,7 @@ export default function UserFormView({ mode, userId }: Props) {
         <HeaderDashboard showSearch={false} />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/users")}><Icon icon="mdi:arrow-left" width={22} /></IconButton>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/users")}><Icon icon="mdi:arrow-left" width={22} /></IconButton>
             <Box>
               <Typography variant="h4" fontWeight={800} color="text.primary">{pageTitle}</Typography>
               {user && <Typography color="text.secondary">{user.name}</Typography>}

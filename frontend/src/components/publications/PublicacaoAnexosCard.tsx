@@ -23,6 +23,7 @@ type PublicacaoAnexosCardProps = {
 export function PublicacaoAnexosCard({
   publicacao,
 }: PublicacaoAnexosCardProps) {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("public.publicationDetail");
   const slug = slugifyPublicacao(
     publicacao.titulo ?? "publicacao",
@@ -88,7 +89,7 @@ export function PublicacaoAnexosCard({
                     window.open(viewerUrl, "_blank");
                   }}
                 >
-                  {anexo.nome_arquivo || "Anexo"}
+                  {anexo.nome_arquivo || tu("attachment")}
                 </Typography>
 
                 <Stack direction="row" spacing={0.5}>

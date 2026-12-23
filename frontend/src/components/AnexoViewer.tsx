@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   AppBar,
   Box,
@@ -24,6 +25,7 @@ export function AnexoViewer({
   url,
   downloadUrl,
 }: AnexoViewerProps) {
+  const tu = useTranslations("common.ui");
   const [zoom, setZoom] = useState(1);
   const [arquivoUrl, setArquivoUrl] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -178,7 +180,7 @@ export function AnexoViewer({
             px: { xs: 1, md: 2 },
           }}
         >
-          <Tooltip title="Voltar">
+          <Tooltip title={tu("back")}>
             <IconButton
               onClick={voltar}
               sx={{
@@ -218,7 +220,7 @@ export function AnexoViewer({
           >
             {isImage && (
               <>
-                <Tooltip title="Diminuir zoom">
+                <Tooltip title={tu("zoomOut")}>
                   <IconButton
                     onClick={diminuirZoom}
                     sx={{ color: "white" }}
@@ -230,7 +232,7 @@ export function AnexoViewer({
                   </IconButton>
                 </Tooltip>
 
-                <Tooltip title="Redefinir zoom">
+                <Tooltip title={tu("zoomReset")}>
                   <IconButton
                     onClick={resetZoom}
                     sx={{
@@ -243,7 +245,7 @@ export function AnexoViewer({
                   </IconButton>
                 </Tooltip>
 
-                <Tooltip title="Aumentar zoom">
+                <Tooltip title={tu("zoomIn")}>
                   <IconButton
                     onClick={aumentarZoom}
                     sx={{ color: "white" }}
@@ -257,7 +259,7 @@ export function AnexoViewer({
               </>
             )}
 
-            <Tooltip title="Baixar">
+            <Tooltip title={tu("download")}>
               <IconButton
                 onClick={handleDownload}
                 disabled={baixando}
@@ -267,7 +269,7 @@ export function AnexoViewer({
               </IconButton>
             </Tooltip>
             
-            <Tooltip title="Abrir em nova aba">
+            <Tooltip title={tu("openNewTab")}>
               <IconButton
                 component="a"
                 href={arquivoUrl ?? "#"}
@@ -316,7 +318,7 @@ export function AnexoViewer({
             }}
           >
             <Typography>
-              Carregando arquivo...
+              {tu("loadingFile")}
             </Typography>
           </Stack>
         )}
@@ -339,7 +341,7 @@ export function AnexoViewer({
             />
 
             <Typography variant="h6">
-              Não foi possível carregar o arquivo
+              {tu("fileLoadError")}
             </Typography>
           </Stack>
         )}
@@ -408,15 +410,14 @@ export function AnexoViewer({
               />
 
               <Typography variant="h6">
-                Visualização não disponível
+                {tu("previewUnavailable")}
               </Typography>
 
               <Typography
                 color="rgba(255,255,255,0.65)"
                 textAlign="center"
               >
-                Este tipo de arquivo não pode ser
-                visualizado diretamente no navegador.
+                {tu("previewUnsupported")}
               </Typography>
             </Stack>
           )}

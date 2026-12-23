@@ -42,6 +42,7 @@ const STATUS_COLOR: Record<
 };
 
 export default function CasosView() {
+  const tu = useTranslations("common.ui");
   const { hasPermission } = usePermission();
   const canCreate = hasPermission("casos.criar");
   const canEdit = hasPermission("casos.editar");
@@ -240,7 +241,7 @@ export default function CasosView() {
         </Button>
       ) : (
         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-          <IconButton
+          <IconButton aria-label={tu("view")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -251,7 +252,7 @@ export default function CasosView() {
             <Icon icon="mdi:eye-outline" width={20} />
           </IconButton>
           {canEdit && (
-            <IconButton
+            <IconButton aria-label={tu("edit")}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
@@ -263,7 +264,7 @@ export default function CasosView() {
             </IconButton>
           )}
           {canDelete && (
-            <IconButton
+            <IconButton aria-label={tu("delete")}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();

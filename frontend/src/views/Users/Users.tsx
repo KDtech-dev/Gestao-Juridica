@@ -57,6 +57,7 @@ function getUserPerfil(user: UserType) {
 }
 
 export default function UsersView() {
+  const tu = useTranslations("common.ui");
   const { hasPermission } = usePermission();
   const canCreate = hasPermission("usuarios.criar");
   const canEdit = hasPermission("usuarios.editar");
@@ -309,7 +310,7 @@ export default function UsersView() {
       align: "center",
       renderCell: ({ row }) => (
         <Stack direction="row" spacing={0.5}>
-          <IconButton
+          <IconButton aria-label={tu("view")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -319,7 +320,7 @@ export default function UsersView() {
             <Icon icon="mdi:eye-outline" width={20} />
           </IconButton>
 
-          {canEdit && <IconButton
+          {canEdit && <IconButton aria-label={tu("edit")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -328,7 +329,7 @@ export default function UsersView() {
           >
             <Icon icon="mdi:pencil-outline" width={20} />
           </IconButton>}
-          {canEdit && !row.desativado_em && <IconButton
+          {canEdit && !row.desativado_em && <IconButton aria-label={tu("resetPassword")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -372,7 +373,7 @@ export default function UsersView() {
               </IconButton>
             </Tooltip>
           )}
-          {canDelete && <IconButton
+          {canDelete && <IconButton aria-label={tu("delete")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();

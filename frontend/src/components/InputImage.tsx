@@ -37,6 +37,7 @@ const InputImage = ({
   id,
   ...props
 }: props) => {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("internal.publicationForm.imageInput");
   const [file, setFile] = useState<File | string | undefined>(value);
   const [syncedValue, setSyncedValue] = useState(value);
@@ -119,13 +120,13 @@ const InputImage = ({
                   : "transparent",
               }}
             >
-              <IconButton
+              <IconButton aria-label={tu("changeImage")}
                 sx={{ marginRight: "8px", marginLeft: "20px" }}
                 {...getRootProps({ className: "dropzone" })}
               >
                 <Icon icon="mdi:update" width="1.5em" height="1.8em" />
               </IconButton>
-              <IconButton
+              <IconButton aria-label={tu("removeImage")}
                 sx={{ marginRight: "8px", marginLeft: "20px" }}
                 onClick={handleDeleteImage}
               >
@@ -190,7 +191,7 @@ const InputImage = ({
               justifyContent: "center",
             }}
           >
-            <IconButton sx={{ marginRight: "8px", marginLeft: "20px" }}>
+            <IconButton aria-label={tu("chooseFile")} sx={{ marginRight: "8px", marginLeft: "20px" }}>
               <Icon icon="mdi:upload-outline" width="100" height="100" />
             </IconButton>
             <Box

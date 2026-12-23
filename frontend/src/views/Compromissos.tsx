@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Box,
   Button,
@@ -70,6 +71,7 @@ type TipoFilter = CompromissoTipo | "todos";
 type BulkDeleteTarget = "selected" | "all" | null;
 
 export default function CompromissoListView() {
+  const tu = useTranslations("common.ui");
   const { t, language } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -362,7 +364,7 @@ export default function CompromissoListView() {
           >
             <Box>
               <Stack direction="row" alignItems="center" gap={1}>
-                <IconButton onClick={() => router.push("/agenda")}>
+                <IconButton aria-label={tu("back")} onClick={() => router.push("/agenda")}>
                   <Icon icon="mdi:arrow-left" width={22} />
                 </IconButton>
                 <Typography variant="h4" fontWeight={800} color="text.primary">

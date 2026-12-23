@@ -33,6 +33,7 @@ import { useDebounce } from "@/@core/hooks/custom/useDebounce";
 import usePermission from "@/@core/hooks/custom/usePermission";
 
 export default function ClientesView() {
+  const tu = useTranslations("common.ui");
   const { hasPermission } = usePermission();
   const canCreate = hasPermission("clientes.criar");
   const canEdit = hasPermission("clientes.editar");
@@ -218,7 +219,7 @@ export default function ClientesView() {
         </Button>
       ) : (
         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-          <IconButton
+          <IconButton aria-label={tu("view")}
             size="small"
             onClick={() => router.push(`/clientes/${row.id}`)}
             sx={{ "&:hover": { color: "info.main" } }}
@@ -226,7 +227,7 @@ export default function ClientesView() {
             <Icon icon="mdi:eye-outline" width={20} />
           </IconButton>
           {canEdit && (
-            <IconButton
+            <IconButton aria-label={tu("edit")}
               size="small"
               onClick={() => router.push(`/clientes/${row.id}/editar`)}
               sx={{ "&:hover": { color: "warning.main" } }}
@@ -235,7 +236,7 @@ export default function ClientesView() {
             </IconButton>
           )}
           {canDelete && (
-            <IconButton
+            <IconButton aria-label={tu("delete")}
               size="small"
               onClick={() => setDeleteTarget(row)}
               sx={{ "&:hover": { color: "error.main" } }}

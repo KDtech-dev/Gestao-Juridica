@@ -62,6 +62,7 @@ type Props = {
 };
 
 export default function PublicacaoFormView({ mode, editId }: Props) {
+  const tu = useTranslations("common.ui");
   const { user } = useAuth();
   const router = useRouter();
   const theme = useTheme();
@@ -234,7 +235,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
         <HeaderDashboard showSearch={false} />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton
+            <IconButton aria-label={tu("back")}
               onClick={() => router.push("/publicacoes?modo=interna")}
             >
               <Icon icon="mdi:arrow-left" width={22} />
@@ -335,7 +336,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                     maxLength={255}
                   />
 
-                  <InputBasico field="status" label="Status" select>
+                  <InputBasico field="status" label={tu("status")} select>
                     {STATUS_OPTIONS.map((status) => (
                       <MenuItem key={status} value={status}>
                         {t(`fields.statusOptions.${status}`)}

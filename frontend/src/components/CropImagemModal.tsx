@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
   useState,
   useRef,
@@ -50,6 +51,7 @@ const CropImagemModal = ({
   onSaveImage,
   aspect,
 }: props) => {
+  const tu = useTranslations("common.ui");
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const [crop, setCrop] = useState<Crop>();
@@ -164,7 +166,7 @@ const CropImagemModal = ({
           pt: { xs: 6, md: 3 },
         }}
       >
-        <IconButton
+        <IconButton aria-label={tu("close")}
           size="small"
           onClick={() => setShow(false)}
           sx={{ position: "absolute", right: "1rem", top: "1rem" }}
@@ -173,10 +175,10 @@ const CropImagemModal = ({
         </IconButton>
         <Box sx={{ mb: 2.5, pr: 4 }}>
           <Typography variant="h6" fontWeight={700}>
-            Cortar imagem
+            {tu("cropTitle")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Ajuste a área visível antes de salvar a imagem.
+            {tu("cropDescription")}
           </Typography>
         </Box>
         <Grid container spacing={2}>
@@ -204,7 +206,7 @@ const CropImagemModal = ({
                 >
                   <img
                     ref={imgRef}
-                    alt="Imagem a ser cortada"
+                    alt={tu("cropAlt")}
                     src={src}
                     onLoad={handleImageLoad}
                     style={{
@@ -246,7 +248,7 @@ const CropImagemModal = ({
             onClick={() => setShow(false)}
             sx={{ whiteSpace: "nowrap" }}
           >
-            Cancelar
+            {tu("cancel")}
           </Button>
           <Button
             variant="contained"
@@ -254,7 +256,7 @@ const CropImagemModal = ({
             disabled={!completedCrop?.width || !completedCrop?.height}
             sx={{ whiteSpace: "nowrap" }}
           >
-            Salvar
+            {tu("save")}
           </Button>
         </Stack>
       </DialogActions>

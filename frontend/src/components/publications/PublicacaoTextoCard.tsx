@@ -12,6 +12,7 @@ type PublicacaoTextoCardProps = {
 };
 
 export function PublicacaoTextoCard({ publicacao }: PublicacaoTextoCardProps) {
+  const tu = useTranslations("common.ui");
   const locale = useLocale();
   const t = useTranslations("public.publicationDetail");
 
@@ -40,7 +41,7 @@ export function PublicacaoTextoCard({ publicacao }: PublicacaoTextoCardProps) {
           <Icon icon="mdi:account-outline" width={18} />
           <Typography variant="subtitle1">
             {t("byAuthor", {
-              author: publicacao.autor ?? "Autor não informado",
+              author: publicacao.autor ?? tu("unknownAuthor"),
             })}
           </Typography>
         </Stack>

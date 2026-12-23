@@ -14,6 +14,7 @@ type PublicacaoDetailBannerProps = {
 export function PublicacaoDetailBanner({
   publicacao,
 }: PublicacaoDetailBannerProps) {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("public.publicationDetail");
 
   const imagemUrl = publicacao.imagem_url;
@@ -80,7 +81,7 @@ export function PublicacaoDetailBanner({
               <Icon icon="mdi:account-outline" width={18} />
               <Typography variant="subtitle1">
                 {t("byAuthor", {
-                  author: publicacao.autor ?? "Autor não informado",
+                  author: publicacao.autor ?? tu("unknownAuthor"),
                 })}
               </Typography>
             </Stack>

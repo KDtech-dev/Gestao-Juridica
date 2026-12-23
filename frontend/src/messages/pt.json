@@ -36,6 +36,79 @@
       "description": "O formulário não foi aberto para evitar que informações existentes sejam substituídas por campos vazios.",
       "retry": "Tentar novamente",
       "back": "Voltar para a lista"
+    },
+    "ui": {
+      "back": "Voltar",
+      "zoomOut": "Diminuir zoom",
+      "zoomReset": "Redefinir zoom",
+      "zoomIn": "Aumentar zoom",
+      "download": "Baixar",
+      "openNewTab": "Abrir em nova aba",
+      "loadingFile": "Carregando arquivo...",
+      "fileLoadError": "Não foi possível carregar o arquivo",
+      "previewUnavailable": "Visualização não disponível",
+      "previewUnsupported": "Este tipo de arquivo não pode ser visualizado diretamente no navegador.",
+      "close": "Fechar",
+      "cropTitle": "Cortar imagem",
+      "cropDescription": "Ajuste a área visível antes de salvar a imagem.",
+      "cropAlt": "Imagem a ser cortada",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "openMenu": "Abrir menu",
+      "openSideMenu": "Abrir menu lateral",
+      "searchPlaceholder": "Buscar casos ou clientes...",
+      "notifications": "Notificações",
+      "changeImage": "Trocar imagem",
+      "removeImage": "Remover imagem",
+      "chooseFile": "Escolher arquivo",
+      "view": "Visualizar",
+      "remove": "Remover",
+      "attachment": "Anexo",
+      "editor": {
+        "normalText": "Texto normal",
+        "heading1": "Título 1",
+        "heading2": "Título 2",
+        "heading3": "Título 3",
+        "linkUrl": "URL do link:",
+        "placeholder": "Digite aqui...",
+        "paragraphStyle": "Estilo do parágrafo",
+        "bold": "Negrito (Ctrl+B)",
+        "italic": "Itálico (Ctrl+I)",
+        "underline": "Sublinhado (Ctrl+U)",
+        "strike": "Tachado",
+        "bulletList": "Lista com marcadores",
+        "orderedList": "Lista numerada",
+        "quote": "Citação",
+        "insertLink": "Inserir link",
+        "removeLink": "Remover link",
+        "undo": "Desfazer (Ctrl+Z)",
+        "redo": "Refazer (Ctrl+Shift+Z)"
+      },
+      "checkingSession": "Verificando sessão...",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "resetPassword": "Redefinir senha",
+      "removeClient": "Remover cliente do caso",
+      "status": "Status",
+      "allPublications": "Ver todas as publicações",
+      "unknownAuthor": "Autor não informado",
+      "publication": "Publicação",
+      "dropFile": "Solte o arquivo aqui ou clique para navegar."
+    },
+    "privacyTerms": {
+      "title": "Termo de Privacidade",
+      "purpose": {
+        "title": "Finalidade do tratamento",
+        "body": "Processamos dados pessoais apenas para entregar os serviços solicitados, responder às suas dúvidas e informar sobre o andamento dos casos."
+      },
+      "sharing": {
+        "title": "Compartilhamento",
+        "body": "Compartilhamos informações com parceiros confiáveis ou autoridades somente quando necessário para cumprir a lei ou executar um serviço solicitado."
+      },
+      "security": {
+        "title": "Segurança e direitos",
+        "body": "O acesso é restrito, as transmissões são protegidas e você pode consultar, corrigir ou excluir seus dados a qualquer momento."
+      }
     }
   },
   "branding": {

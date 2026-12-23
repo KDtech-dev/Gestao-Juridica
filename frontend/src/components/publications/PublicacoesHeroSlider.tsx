@@ -30,6 +30,7 @@ export function PublicacoesHeroSlider({
   publicacoes,
   searchCard,
 }: PublicacoesHeroSliderProps) {
+  const tu = useTranslations("common.ui");
   const locale = useLocale();
   const t = useTranslations("public.publications");
 
@@ -55,7 +56,7 @@ export function PublicacoesHeroSlider({
   if (!activeSlide) return null;
 
   const activeCategoria =
-    activeSlide.categoria?.nome?.trim() || "Publicação";
+    activeSlide.categoria?.nome?.trim() || tu("publication");
 
 
   const resumoOriginal =
