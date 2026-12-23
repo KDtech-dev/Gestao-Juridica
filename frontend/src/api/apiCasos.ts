@@ -15,6 +15,7 @@ export type GetCasosParams = {
   advogado_id?: string;
   cliente_id?: string;
   abertos?: 1;
+  excluidos?: 1;
 };
 
 const MAX_PER_PAGE = 100;
@@ -112,6 +113,10 @@ const deleteCaso = async (id: string): Promise<void> => {
   await getAxios().delete(`/casos/${id}`);
 };
 
+const restoreCaso = async (id: string): Promise<void> => {
+  await getAxios().post(`/casos/${id}/restaurar`);
+};
+
 const attachClientesCaso = async (
   casoId: string,
   data: SyncClientesCasoPayload,
@@ -142,6 +147,7 @@ export {
   postCaso,
   updateCaso,
   deleteCaso,
+  restoreCaso,
   attachClientesCaso,
   syncClientesCaso,
   detachClienteCaso,

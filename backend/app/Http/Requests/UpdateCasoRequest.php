@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Caso;
 use App\Rules\NumeroProcessoCnj;
+use App\Rules\UnicoIncluindoExcluidos;
 use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,7 +30,7 @@ class UpdateCasoRequest extends FormRequest
     {
         return [
             'titulo' => 'sometimes|required|string|max:255',
-            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj($this->caso->numero_processo), 'unique:casos,numero_processo,'.$this->caso->id],
+            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj($this->caso->numero_processo), new UnicoIncluindoExcluidos(Caso::class, $this->caso->id)],
             'descricao' => 'nullable|string',
             'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura' => 'sometimes|required|date',
@@ -73,7 +75,6 @@ class UpdateCasoRequest extends FormRequest
             'titulo.required' => 'validation.titulo.required',
             'titulo.string' => 'validation.titulo.string',
             'titulo.max' => 'validation.titulo.max',
-            'numero_processo.unique' => 'validation.numero_processo.unique',
             'status.in' => 'validation.status.in',
             'data_abertura.required' => 'validation.data_abertura.required',
             'data_abertura.date' => 'validation.data_abertura.invalid',

@@ -9,6 +9,7 @@ type GetClientesParams = {
   page?: number;
   perPage?: number;
   search?: string;
+  trashed?: boolean;
   signal?: AbortSignal;
 };
 
@@ -16,10 +17,11 @@ const getClientes = async ({
   page = 1,
   perPage = 10,
   search,
+  trashed = false,
   signal,
 }: GetClientesParams = {}): Promise<PaginatedResponseType<ClienteType>> => {
   const response = await getAxios().get("/clientes", {
-    params: { page, per_page: perPage, search: search?.trim() || undefined },
+    params: { page, per_page: perPage, search: search?.trim() || undefined, excluidos: trashed ? 1 : undefined },
     signal,
   });
 
@@ -53,7 +55,12 @@ const deleteCliente = async (id: number | string): Promise<void> => {
   await getAxios().delete(`/clientes/${id}`);
 };
 
+const restoreCliente = async (id: number | string): Promise<void> => {
+  await getAxios().post(`/clientes/${id}/restaurar`);
+};
+
 export {
+  restoreCliente,
   getClientes,
   getClienteById,
   postCliente,

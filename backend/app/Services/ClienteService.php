@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cliente;
+use App\Support\Documento;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -14,15 +15,16 @@ class ClienteService
     public function getClientes(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         $search = trim((string) ($filters['search'] ?? ''));
-        $documentSearch = preg_replace('/\D/', '', $search);
+        $documentSearch = Documento::normalizar($search);
 
         return Cliente::query()
+            ->when(! empty($filters['excluidos']), fn ($query) => $query->onlyTrashed())
             ->with('endereco')
             ->when($search !== '', fn($query) => $query->where(function ($query) use ($search, $documentSearch) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
 
-                if ($documentSearch !== '') {
+                if (preg_match('/\d/', $documentSearch) === 1) {
                     $query->orWhere('cpf_cnpj', 'like', "%{$documentSearch}%");
                 }
             }))
@@ -96,11 +98,23 @@ class ClienteService
             $foto = $cliente->foto_perfil;
 
             $cliente->delete();
+            $cliente->forceFill(['foto_perfil' => null])->saveQuietly();
 
             if ($foto) {
                 Storage::disk('public')->delete($foto);
             }
         });
+    }
+
+    public function restaurarCliente(Cliente $cliente): Cliente
+    {
+        if ($cliente->foto_perfil && ! Storage::disk('public')->exists($cliente->foto_perfil)) {
+            $cliente->foto_perfil = null;
+        }
+
+        $cliente->restore();
+
+        return $cliente->fresh('endereco');
     }
 
     protected function storeFotoPerfil(UploadedFile $file): string

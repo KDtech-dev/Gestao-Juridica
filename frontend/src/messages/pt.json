@@ -315,7 +315,8 @@
         "user_deactivated": "Usuário desativado",
         "user_reactivated": "Usuário reativado",
         "invite_accepted": "Convite aceito",
-        "email_changed": "E-mail alterado"
+        "email_changed": "E-mail alterado",
+        "restored": "Restaurado"
       },
       "errors": {
         "load": "Não foi possível carregar as movimentações."
@@ -548,6 +549,12 @@
         "create": "Erro ao criar cliente.",
         "update": "Erro ao atualizar cliente.",
         "delete": "Erro ao remover cliente."
+      },
+      "trash": {
+        "show": "Excluídos",
+        "restore": "Restaurar",
+        "restored": "Cliente restaurado.",
+        "error": "Não foi possível restaurar o cliente."
       }
     },
     "cases": {
@@ -694,6 +701,12 @@
         "responsible": "Advogado",
         "openOnly": "Em aberto",
         "clear": "Limpar filtros"
+      },
+      "trash": {
+        "show": "Excluídos",
+        "restore": "Restaurar",
+        "restored": "Caso restaurado.",
+        "error": "Não foi possível restaurar o caso."
       }
     },
     "users": {
@@ -1570,12 +1583,14 @@
     "cpf_cnpj": {
       "required": "O CPF ou CNPJ é obrigatório.",
       "unique": "Este CPF/CNPJ já está cadastrado.",
-      "invalid": "CPF ou CNPJ inválido. Confira os dígitos."
+      "invalid": "CPF ou CNPJ inválido. Confira os dígitos.",
+      "trashed": "Este CPF/CNPJ é de um cliente excluído. Restaure o cadastro na lista de clientes, em \"Excluídos\"."
     },
     "email": {
       "required": "O e-mail é obrigatório.",
       "invalid": "Informe um endereço de e-mail válido.",
-      "unique": "Este e-mail já está cadastrado."
+      "unique": "Este e-mail já está cadastrado.",
+      "trashed": "Este e-mail é de um cliente excluído. Restaure o cadastro na lista de clientes, em \"Excluídos\"."
     },
     "data_nascimento": {
       "invalid": "Informe uma data de nascimento válida.",
@@ -1605,13 +1620,15 @@
       "max": "O resumo não pode exceder 2000 caracteres."
     },
     "conteudo": {
-      "string": "O conteúdo deve ser um texto."
+      "string": "O conteúdo deve ser um texto.",
+      "max": "O conteúdo passou do tamanho máximo permitido."
     },
     "imagem": {
       "file": "A imagem deve ser um arquivo válido.",
       "mimes": "A imagem deve estar nos formatos JPG, JPEG, PNG, GIF ou WebP.",
       "max": "A imagem não pode ser maior que 5MB.",
-      "invalid": "A imagem não pode ser maior que 5MB."
+      "invalid": "A imagem não pode ser maior que 5MB.",
+      "dimensions": "A imagem pode ter no máximo 5000 x 5000 pixels."
     },
     "imagem_caminho": {
       "string": "O caminho da imagem deve ser um texto.",
@@ -1644,7 +1661,9 @@
     "numero_processo": {
       "min": "O número do processo deve possuir 20 dígitos.",
       "max": "O número do processo não pode exceder 255 caracteres.",
-      "unique": "Este número de processo já está cadastrado."
+      "unique": "Este número de processo já está cadastrado.",
+      "invalid": "Número de processo inválido. Confira os 20 dígitos.",
+      "trashed": "Este número é de um caso excluído. Restaure o caso na lista de casos, em \"Excluídos\"."
     },
     "data_abertura": {
       "required": "A data de abertura é obrigatória.",
@@ -1685,7 +1704,8 @@
     },
     "oab_numero": {
       "required_if": "O número da OAB é obrigatório para advogados.",
-      "invalid": "Número OAB deve ter de 1 a 6 dígitos, podendo conter A, B ou D no final."
+      "invalid": "Número OAB deve ter de 1 a 6 dígitos, podendo conter A, B ou D no final.",
+      "unique": "Este número de OAB já está cadastrado nesta UF."
     },
     "oab_uf": {
       "required_if": "UF obrigatória.",
@@ -1839,6 +1859,12 @@
     },
     "admin_password": {
       "required": "Confirme sua senha para continuar."
+    },
+    "hora": {
+      "invalid": "Informe um horário válido."
+    },
+    "data": {
+      "invalid": "Informe uma data válida."
     }
   }
 }

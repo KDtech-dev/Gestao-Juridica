@@ -21,7 +21,7 @@ import { SidebarDashboard } from "@/components/Sidebar";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { postCliente, deleteCliente, getClientes } from "@/api/ApiClientes";
+import { postCliente, deleteCliente, getClientes, restoreCliente } from "@/api/ApiClientes";
 import { toast } from "@/utils/toast";
 import { ClienteType } from "@/@core/types";
 import { CreateClientePayload } from "@/schemas/ClienteSchema";
@@ -48,6 +48,8 @@ export default function ClientesView() {
   const [total, setTotal] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const debouncedSearch = useDebounce(search, 300);
+  const [showTrashed, setShowTrashed] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
@@ -56,7 +58,7 @@ export default function ClientesView() {
   });
   const theme = useTheme();
   const router = useRouter();
-  const requestKey = `${paginationModel.page}|${paginationModel.pageSize}|${debouncedSearch}|${refreshKey}`;
+  const requestKey = `${paginationModel.page}|${paginationModel.pageSize}|${debouncedSearch}|${refreshKey}|${showTrashed}`;
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const loading = settledKey !== requestKey;
 
@@ -67,6 +69,7 @@ export default function ClientesView() {
       page: paginationModel.page + 1,
       perPage: paginationModel.pageSize,
       search: debouncedSearch,
+      trashed: showTrashed,
       signal: controller.signal,
     })
       .then(({ data, meta }) => {
@@ -82,7 +85,7 @@ export default function ClientesView() {
       });
 
     return () => controller.abort();
-  }, [paginationModel, debouncedSearch, refreshKey, requestKey, t]);
+  }, [paginationModel, debouncedSearch, refreshKey, showTrashed, requestKey, t]);
 
   const isSearching = search.trim().length > 0;
 
@@ -118,6 +121,19 @@ export default function ClientesView() {
       toast.error(t("errors.delete"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleRestore = async (id: string | number) => {
+    setRestoringId(id);
+    try {
+      await restoreCliente(id);
+      toast.success(t("trash.restored"));
+      setRefreshKey((current) => current + 1);
+    } catch {
+      toast.error(t("trash.error"));
+    } finally {
+      setRestoringId(null);
     }
   };
 
@@ -190,7 +206,17 @@ export default function ClientesView() {
       sortable: false,
       align: "right",
       headerAlign: "right",
-      renderCell: ({ row }) => (
+      renderCell: ({ row }) => showTrashed ? (
+        <Button
+          size="small"
+          startIcon={<Icon icon="mdi:refresh" width={18} />}
+          onClick={() => handleRestore(row.id)}
+          disabled={restoringId === row.id}
+          sx={{ textTransform: "none" }}
+        >
+          {t("trash.restore")}
+        </Button>
+      ) : (
         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
           <IconButton
             size="small"
@@ -316,6 +342,22 @@ export default function ClientesView() {
                   ),
                 }}
               />
+              <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
+              {canDelete && (
+                <Chip
+                  label={t("trash.show")}
+                  icon={<Icon icon="mdi:trash-can-outline" width={16} />}
+                  size="small"
+                  color={showTrashed ? "primary" : "default"}
+                  variant={showTrashed ? "filled" : "outlined"}
+                  onClick={() => {
+                    setShowTrashed((current) => !current);
+                    setPaginationModel((current) => ({ ...current, page: 0 }));
+                  }}
+                  aria-pressed={showTrashed}
+                  sx={{ borderRadius: "12px", height: 32 }}
+                />
+              )}
               <Chip
                 label={t("registeredCount", { count: total })}
                 size="small"
@@ -326,6 +368,7 @@ export default function ClientesView() {
                   "& .MuiChip-label": { px: 1.5 },
                 }}
               />
+              </Stack>
             </Stack>
 
             <DataGrid
@@ -384,7 +427,7 @@ export default function ClientesView() {
                     <Typography color="text.secondary" variant="h6">
                       {t("empty.title")}
                     </Typography>
-                    {!isSearching && canCreate && (
+                    {!isSearching && !showTrashed && canCreate && (
                       <Button
                         variant="outlined"
                         onClick={() => setDialogOpen(true)}

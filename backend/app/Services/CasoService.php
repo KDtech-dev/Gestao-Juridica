@@ -15,6 +15,7 @@ class CasoService
         $search = trim((string) ($filters['search'] ?? ''));
 
         return Caso::query()
+            ->when(! empty($filters['excluidos']), fn ($q) => $q->onlyTrashed())
             ->with(['clientes', 'advogado', 'categorias'])
             ->when(
                 $search !== '',
@@ -117,6 +118,13 @@ class CasoService
     public function deleteCaso(Caso $caso): void
     {
         DB::transaction(fn () => $caso->delete());
+    }
+
+    public function restaurarCaso(Caso $caso): Caso
+    {
+        $caso->restore();
+
+        return $caso->fresh(['clientes', 'advogado', 'categorias', 'anexos']);
     }
 
     public function syncClientes(Caso $caso, array $clientes): Caso

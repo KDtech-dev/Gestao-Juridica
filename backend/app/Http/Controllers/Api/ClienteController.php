@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PermissionEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreClienteRequest;
 use App\Http\Requests\UpdateClienteRequest;
@@ -23,8 +24,10 @@ class ClienteController extends Controller
     {
         $filters = $request->validate([
             'search' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'excluidos' => ['sometimes', 'boolean'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
+        abort_if($request->boolean('excluidos') && ! $request->user()->can(PermissionEnum::ClientesExcluir->value), 403);
 
         $clientes = $this->clienteService->getClientes(
             filters: $filters,
@@ -60,6 +63,11 @@ class ClienteController extends Controller
         return new ClienteResource($cliente);
     }
 
+
+    public function restaurar(Cliente $cliente): ClienteResource
+    {
+        return new ClienteResource($this->clienteService->restaurarCliente($cliente));
+    }
 
     public function destroy(Cliente $cliente): JsonResponse
     {

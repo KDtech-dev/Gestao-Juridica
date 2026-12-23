@@ -104,6 +104,9 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesEditar));
         Route::delete('/{cliente}', [ClienteController::class, 'destroy'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesExcluir));
+        Route::post('/{cliente}/restaurar', [ClienteController::class, 'restaurar'])
+            ->withTrashed()
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesExcluir));
     });
 
     Route::prefix('publicacoes')->group(function () {
@@ -218,6 +221,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{caso}', [CasoController::class, 'update'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosEditar));
         Route::delete('/{caso}', [CasoController::class, 'destroy'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosExcluir));
+
+        Route::post('/{caso}/restaurar', [CasoController::class, 'restaurar'])
+            ->withTrashed()
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosExcluir));
 
         Route::post('/{caso}/sincronizar-djen', [ComunicacaoDjenController::class, 'sincronizarCaso'])

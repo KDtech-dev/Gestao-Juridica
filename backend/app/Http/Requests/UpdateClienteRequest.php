@@ -2,10 +2,11 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\Cliente;
 use App\Rules\CpfOuCnpj;
+use App\Rules\UnicoIncluindoExcluidos;
+use App\Support\Documento;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateClienteRequest extends FormRequest
 {
@@ -20,7 +21,7 @@ class UpdateClienteRequest extends FormRequest
 
         if ($this->has('cpf_cnpj')) {
             $dados['cpf_cnpj'] = $this->cpf_cnpj
-                ? preg_replace('/\D/', '', $this->cpf_cnpj)
+                ? Documento::normalizar($this->cpf_cnpj)
                 : null;
         }
 
@@ -41,19 +42,19 @@ class UpdateClienteRequest extends FormRequest
                 'sometimes',
                 'string',
                 new CpfOuCnpj,
-                Rule::unique('clientes', 'cpf_cnpj')->ignore($clienteId),
+                new UnicoIncluindoExcluidos(Cliente::class, $clienteId),
             ],
             'email'           => [
                 'sometimes',
                 'nullable',
                 config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc',
                 'max:255',
-                Rule::unique('clientes', 'email')->ignore($clienteId),
+                new UnicoIncluindoExcluidos(Cliente::class, $clienteId),
             ],
             'telefone'        => ['nullable', 'string', 'max:20'],
             'endereco_id'     => ['nullable', 'exists:enderecos,id'],
             'data_nascimento' => ['nullable', 'date', 'before:today'],
-            'foto_perfil'     => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'foto_perfil'     => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
         ];
     }
 
@@ -63,14 +64,13 @@ class UpdateClienteRequest extends FormRequest
             'name.required'          => 'validation.name.required',
             'name.max'               => 'validation.name.max',
             'cpf_cnpj.required'      => 'validation.cpf_cnpj.required',
-            'cpf_cnpj.unique'        => 'validation.cpf_cnpj.unique',
             'email.required'         => 'validation.email.required',
             'email.email'            => 'validation.email.invalid',
-            'email.unique'           => 'validation.email.unique',
             'data_nascimento.date'   => 'validation.data_nascimento.invalid',
             'data_nascimento.before' => 'validation.data_nascimento.before',
             'foto_perfil.image'      => 'validation.foto_perfil.image',
             'foto_perfil.mimes'      => 'validation.foto_perfil.mimes',
+            'foto_perfil.dimensions' => 'validation.imagem.dimensions',
             'foto_perfil.max'        => 'validation.foto_perfil.max',
         ];
     }
