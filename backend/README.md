@@ -5,7 +5,7 @@ Backend HTTP do sistema, implementado em Laravel 12. Expõe a API REST consumida
 ## Documentação
 
 - [Referência da API](docs/API.md): endpoints, autenticação, permissões, parâmetros, formatos e exemplos.
-- Interface web local: [`http://localhost:8000/api/docs/`](http://localhost:8000/api/docs/), servida pelo Laravel durante o desenvolvimento.
+- Interface web local: [`http://localhost:8000/api/docs/`](http://localhost:8000/api/docs/), servida pelo Laravel fora de produção (com `APP_ENV=production` responde 404).
 - [`routes/api.php`](routes/api.php): fonte executável da tabela de rotas.
 - `app/Http/Requests`: regras de entrada e validação.
 - `app/Http/Resources`: estrutura serializada das respostas.
