@@ -34,6 +34,8 @@ class AuthLoginRequest extends FormRequest
         return [
             'identifier' => ['bail', 'required', 'string', $this->emailOuCpf(...)],
             'password' => ['required', 'string'],
+            'sessao' => ['sometimes', 'string', 'in:cookie'],
+            'lembrar' => ['sometimes', 'boolean'],
         ];
     }
 

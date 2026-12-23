@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 import auth from "@/configs/auth";
-import { authStorage, getAxios } from "@/configs/axios";
+import { getAxios, sessionHint } from "@/configs/axios";
 import { getRouteByRole } from "@/utils/redirectByRole";
 
 export type AuthUser = {
@@ -30,19 +30,18 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   hasRole: (role: string) => boolean;
   hasPermission: (permission: string) => boolean;
-  setAuth: (userData: AuthUser, token: string, remember?: boolean) => void;
-  logout: () => void;
+  setAuth: (userData: AuthUser, remember?: boolean) => void;
+  logout: () => Promise<boolean>;
   redirectByRole: () => void;
   refreshUser: (partial: Partial<AuthUser>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-function safeParseUser(raw: string | null): AuthUser | null {
-  if (!raw) return null;
+function parseUser(raw: unknown): AuthUser | null {
+  if (!raw || typeof raw !== "object") return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<AuthUser> | null;
-    if (!parsed || typeof parsed !== "object") return null;
+    const parsed = raw as Partial<AuthUser>;
     const roles = Array.isArray(parsed.roles)
       ? parsed.roles.map(String)
       : parsed.roles && typeof parsed.roles === "object"
@@ -77,6 +76,32 @@ function safeParseUser(raw: string | null): AuthUser | null {
   }
 }
 
+async function endLegacySession() {
+  const [tokenKey] = auth.legacyStorageKeys;
+  const token =
+    localStorage.getItem(tokenKey) ?? sessionStorage.getItem(tokenKey);
+
+  auth.legacyStorageKeys.forEach((key) => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  });
+
+  if (!token) return;
+
+  try {
+    await getAxios().post(auth.logoutEndpoint, null, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    console.warn("Sessão antiga não encerrada no servidor.", error);
+  }
+}
+
+async function fetchProfile(): Promise<AuthUser | null> {
+  const response = await getAxios().get("/profile");
+  return parseUser(response.data?.data?.user ?? response.data?.user);
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -84,11 +109,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const sessionExpired = useRef(false);
 
   const expireSession = useCallback(() => {
-    if (typeof window === "undefined" || sessionExpired.current) return;
+    if (sessionExpired.current) return;
     sessionExpired.current = true;
-    authStorage.set(null);
-    localStorage.removeItem(auth.userDataKeyName);
-    sessionStorage.removeItem(auth.userDataKeyName);
+    sessionHint.clear();
     setUser(null);
     setLoading(false);
     router.replace("/session-expired");
@@ -100,60 +123,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [expireSession]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const token = authStorage.get();
-    const storedUser = safeParseUser(
-      localStorage.getItem(auth.userDataKeyName) ??
-      sessionStorage.getItem(auth.userDataKeyName),
-    );
-    const nextUser = token && storedUser ? storedUser : null;
     let active = true;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    if (!nextUser) {
+    const loadSession = (attempt: number) => {
+      fetchProfile()
+        .then((profile) => {
+          if (!active) return;
+          setUser(profile);
+          setLoading(false);
+        })
+        .catch((error) => {
+          if (!active) return;
+          if (isAxiosError(error) && error.response?.status === 401) return;
+          if (attempt < 3) {
+            retryTimer = setTimeout(() => loadSession(attempt + 1), 1500);
+            return;
+          }
+          setUser(null);
+          setLoading(false);
+        });
+    };
+
+    void endLegacySession();
+
+    if (sessionHint.exists()) {
+      loadSession(1);
+    } else {
       queueMicrotask(() => {
-        if (!active) return;
-        setUser(null);
-        setLoading(false);
-      });
-      return () => {
-        active = false;
-      };
-    }
-
-    getAxios()
-      .get("/profile")
-      .then((response) => {
-        if (!active) return;
-        const profile = safeParseUser(
-          JSON.stringify(response.data?.data?.user ?? response.data?.user),
-        );
-        if (!profile) {
-          setUser(nextUser);
-          return;
-        }
-
-        const storage = localStorage.getItem(auth.userDataKeyName)
-          ? localStorage
-          : sessionStorage;
-        storage.setItem(auth.userDataKeyName, JSON.stringify(profile));
-        setUser(profile);
-      })
-      .catch((error) => {
-        if (!active) return;
-        if (isAxiosError(error) && error.response?.status === 401) {
-          expireSession();
-          return;
-        }
-        setUser(nextUser);
-      })
-      .finally(() => {
         if (active) setLoading(false);
       });
+    }
 
     return () => {
       active = false;
+      clearTimeout(retryTimer);
     };
-  }, [expireSession]);
+  }, []);
 
   const isAuthenticated = !!user;
 
@@ -167,31 +173,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [user],
   );
 
-  const setAuth = useCallback(
-    (userData: AuthUser, token: string, remember = true) => {
-      sessionExpired.current = false;
-      if (typeof window !== "undefined") {
-        const targetStorage = remember ? localStorage : sessionStorage;
-        const otherStorage = remember ? sessionStorage : localStorage;
-        authStorage.set(token, remember);
-        targetStorage.setItem(auth.userDataKeyName, JSON.stringify(userData));
-        otherStorage.removeItem(auth.userDataKeyName);
-      }
-      setUser(userData);
-      setLoading(false);
-    },
-    [],
-  );
-
-  const logout = useCallback(() => {
-    if (typeof window !== "undefined") {
-      authStorage.set(null);
-      localStorage.removeItem(auth.userDataKeyName);
-      sessionStorage.removeItem(auth.userDataKeyName);
-    }
-    setUser(null);
+  const setAuth = useCallback((userData: AuthUser, remember = true) => {
+    sessionExpired.current = false;
+    sessionHint.start(remember);
+    setUser(parseUser(userData));
     setLoading(false);
-    router.replace("/");
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await getAxios({ timeoutMs: 5000 }).post(auth.logoutEndpoint);
+      return true;
+    } catch (error) {
+      return isAxiosError(error) && error.response?.status === 401;
+    } finally {
+      sessionHint.clear();
+      setUser(null);
+      setLoading(false);
+      router.replace("/");
+    }
   }, [router]);
 
   const redirectByRole = useCallback(() => {
@@ -201,22 +201,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router, user]);
 
   const refreshUser = useCallback((partial: Partial<AuthUser>) => {
-    setUser((prev) => {
-      if (!prev) return prev;
-
-      const updated = { ...prev, ...partial };
-
-      if (typeof window !== "undefined") {
-        const serialized = JSON.stringify(updated);
-        if (localStorage.getItem(auth.userDataKeyName)) {
-          localStorage.setItem(auth.userDataKeyName, serialized);
-        } else {
-          sessionStorage.setItem(auth.userDataKeyName, serialized);
-        }
-      }
-
-      return updated;
-    });
+    setUser((prev) => (prev ? { ...prev, ...partial } : prev));
   }, []);
 
   const value = useMemo<AuthContextValue>(

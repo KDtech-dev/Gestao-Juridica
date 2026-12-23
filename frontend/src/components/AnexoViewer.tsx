@@ -12,7 +12,6 @@ import {
 import { Icon } from "@/components/AppIcon";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { authStorage } from "@/configs/axios";
 
 type AnexoViewerProps = {
   nomeArquivo: string;
@@ -56,7 +55,6 @@ export function AnexoViewer({
           withCredentials: true,
           headers: {
             "X-Requested-With": "XMLHttpRequest",
-            ...(authStorage.get() ? { Authorization: `Bearer ${authStorage.get()}` } : {}),
           },
         });
 
@@ -87,13 +85,11 @@ export function AnexoViewer({
   const handleDownload = async () => {
     setBaixando(true);
     try {
-      const token = authStorage.get();
       const response = await axios.get(downloadUrl, {
         responseType: "blob",
         withCredentials: true,
         headers: {
           "X-Requested-With": "XMLHttpRequest",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
 

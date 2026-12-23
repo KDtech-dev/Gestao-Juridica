@@ -48,7 +48,7 @@ class AuthService implements IAuthService
             ]);
         }
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        $token = $user->createToken('api-token', ['*'], $this->validadeDoToken($credentials))->plainTextToken;
         $this->activityLogger->record('signed_in', 'auth', $user, actor: $user);
 
         return [
@@ -81,14 +81,25 @@ class AuthService implements IAuthService
         }
 
         $user = $accessToken->tokenable;
+        $expiraEm = $accessToken->expires_at;
         $accessToken->delete();
 
-        $newToken = $user->createToken('api-token')->plainTextToken;
+        $newToken = $user->createToken('api-token', ['*'], $expiraEm)->plainTextToken;
 
         return [
             'token' => $newToken,
             'user' => new UserResource($user),
+            'expira_em' => $expiraEm,
         ];
+    }
+
+    private function validadeDoToken(array $credentials): ?\DateTimeInterface
+    {
+        if (($credentials['sessao'] ?? null) !== 'cookie' || filter_var($credentials['lembrar'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return null;
+        }
+
+        return now()->addHours(config('sessao.horas_sem_lembrar'));
     }
 
     private function hashFicticio(): string

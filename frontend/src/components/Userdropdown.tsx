@@ -11,6 +11,7 @@ import { styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import UserAvatar from "./UserAvatar";
 import IconifyIcon from "@/@core/components/icon";
+import { toast } from "@/utils/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslations } from "next-intl";
 
@@ -27,6 +28,7 @@ const UserDropdown = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const router = useRouter();
   const { logout, user } = useAuth();
+  const tRoot = useTranslations();
   const userName = user?.name || t("fallbackUser");
   const userEmail = user?.email || "";
   const userRole = user?.roles?.[0]
@@ -60,9 +62,10 @@ const UserDropdown = () => {
     "& svg": { flexShrink: 0, fontSize: "1.2rem", color: "text.primary" },
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     handleDropdownClose();
+    const encerrada = await logout();
+    if (!encerrada) toast.error(tRoot("auth.logout.serverError"));
   };
 
   return (

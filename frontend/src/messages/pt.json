@@ -113,13 +113,15 @@
       "accountConfirmed": "E-mail confirmado! Agora você já pode entrar."
     },
     "logout": {
-      "success": "Você saiu da sua conta."
+      "success": "Você saiu da sua conta.",
+      "serverError": "Não foi possível confirmar a saída no servidor. Se o computador for compartilhado, entre de novo e saia outra vez."
     },
     "refresh": {
       "success": "Sessão renovada."
     },
     "unauthenticated": "Sua sessão expirou. Entre novamente.",
-    "throttled": "Muitas tentativas. Aguarde um minuto e tente de novo."
+    "throttled": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    "csrf": "Não foi possível confirmar a origem da requisição. Recarregue a página e tente de novo."
   },
   "dashboard": {
     "welcome": "Bem-vindo ao sistema"

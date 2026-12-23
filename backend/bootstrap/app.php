@@ -2,6 +2,7 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware\ApplyRequestLocale;
+use App\Http\Middleware\AutenticarPorCookie;
 use App\Http\Middleware\CorsHeaders;
 use App\Http\Middleware\EnsureCanManagePermissions;
 use App\Http\Middleware\NormalizeApiResponse;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             CorsHeaders::class,
         ]);
         $middleware->throttleApi('api');
+        $middleware->prependToGroup('api', AutenticarPorCookie::class);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
