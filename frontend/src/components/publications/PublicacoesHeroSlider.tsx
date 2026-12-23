@@ -60,6 +60,7 @@ export function PublicacoesHeroSlider({
 
   const resumoOriginal =
     activeSlide.resumo?.trim() ||
+    activeSlide.trecho?.trim() ||
     activeSlide.conteudo?.trim() ||
     "";
 

@@ -7,6 +7,7 @@ use App\Models\Anexo;
 use App\Models\Publicacao;
 use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,12 +20,14 @@ class PublicacaoService
         protected ImageManagerInterface $imageManager
     ) {}
 
-    public function getPublicacoes()
+    public function getPublicacoes(int $porPagina = 100): LengthAwarePaginator
     {
         return Publicacao::query()
             ->with(['categoria', 'anexos'])
             ->latest()
-            ->get();
+            ->orderBy('id')
+            ->paginate($porPagina)
+            ->through(fn (Publicacao $publicacao) => $publicacao->resumirConteudo());
     }
 
     public function getPublicacaoById(string $id)
@@ -35,11 +38,13 @@ class PublicacaoService
             ->firstOrFail();
     }
 
-    public function getPublicacoesPublicas()
+    public function getPublicacoesPublicas(int $porPagina = 100): LengthAwarePaginator
     {
         return $this->publicQuery()
             ->orderByDesc('publicado_em')
-            ->get();
+            ->orderBy('id')
+            ->paginate($porPagina)
+            ->through(fn (Publicacao $publicacao) => $publicacao->resumirConteudo());
     }
 
     public function getPublicacaoPublicaById(string $id)

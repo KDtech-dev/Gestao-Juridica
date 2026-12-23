@@ -18,11 +18,18 @@ class PublicacaoController extends Controller
         protected PublicacaoService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
+        $filtros = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        $publicacoes = $this->service->getPublicacoes((int) ($filtros['per_page'] ?? 100));
+
         return response()->json([
             'success' => true,
-            'data'    => PublicacaoResource::collection($this->service->getPublicacoes()),
+            'data' => PublicacaoResource::collection($publicacoes->items()),
+            'meta' => $this->metaDePaginacao($publicacoes),
         ]);
     }
 

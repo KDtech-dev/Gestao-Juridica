@@ -6,7 +6,7 @@ import { Icon } from "@/components/AppIcon";
 import { useLocale, useTranslations } from "next-intl";
 import { PublicacaoType } from "@/@core/types";
 import {
-  estimateReadTime,
+  publicacaoReadTime,
   formatDateByLocale,
   slugify,
   stripHtml,
@@ -23,6 +23,7 @@ export function CardPublicacao({ publicacao }: CardPublicacaoProps) {
   const slug = `${slugify(titulo) || "publicacao"}-${publicacao.id}`;
   const resumo = stripHtml(
     publicacao.resumo?.trim() ||
+    publicacao.trecho ||
     publicacao.conteudo ||
     "",
   ).slice(0, 180);
@@ -31,7 +32,7 @@ export function CardPublicacao({ publicacao }: CardPublicacaoProps) {
     publicacao.publicado_em ?? publicacao.created_at,
     locale,
   );
-  const readTime = estimateReadTime(publicacao.conteudo);
+  const readTime = publicacaoReadTime(publicacao);
   const autor =
     publicacao.autor?.trim() ||
     publicacao.user?.name?.trim() ||

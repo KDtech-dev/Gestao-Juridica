@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\PublicacaoPublicaResource;
 use App\Models\Anexo;
 use App\Services\PublicacaoService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -16,11 +17,18 @@ class PostController extends Controller
         protected PublicacaoService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
+        $filtros = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        $publicacoes = $this->service->getPublicacoesPublicas((int) ($filtros['per_page'] ?? 100));
+
         return response()->json([
             'success' => true,
-            'data'    => PublicacaoPublicaResource::collection($this->service->getPublicacoesPublicas()),
+            'data' => PublicacaoPublicaResource::collection($publicacoes->items()),
+            'meta' => $this->metaDePaginacao($publicacoes),
         ]);
     }
 

@@ -31,12 +31,15 @@ import { NewCompromissoModal } from "@/components/modals/NewCompromissoModal";
 import { EditCompromissoModal } from "@/components/modals/EditCompromissoModal";
 import {
   Compromisso,
+  CompromissoFiltros,
   CompromissoPayload,
+  CompromissoPeriodo,
   CompromissoStatus,
   CompromissoTipo,
   CompromissoVisao,
   createCompromisso,
   deleteCompromisso,
+  getCompromissosPagina,
   listCompromissos,
   updateCompromisso,
   updateCompromissoStatus,
@@ -60,8 +63,8 @@ import {
   tipoLabel,
 } from "@/utils/compromisso";
 
-type AgendaPeriod = "today" | "week" | "month" | "upcoming";
-const AGENDA_PERIODS: AgendaPeriod[] = ["today", "week", "month", "upcoming"];
+type AgendaPeriod = CompromissoPeriodo;
+const AGENDA_PERIODS: AgendaPeriod[] = ["overdue", "today", "week", "month", "upcoming", "all"];
 type StatusFilter = CompromissoStatus | "todos";
 type TipoFilter = CompromissoTipo | "todos";
 type BulkDeleteTarget = "selected" | "all" | null;
@@ -88,16 +91,27 @@ export default function CompromissoListView() {
   });
   const [tipoFilter, setTipoFilter] = useState<TipoFilter>("todos");
 
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<5 | 10 | 20>(10);
+
   const [compromissos, setCompromissos] = useState<Compromisso[]>([]);
-  const requestKey = `${visao}|${agendaPeriod}|${responsavelId ?? ""}`;
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const filtros = useMemo<CompromissoFiltros>(
+    () => ({
+      periodo: agendaPeriod,
+      responsavelId,
+      status: statusFilter === "todos" ? undefined : statusFilter,
+      tipo: tipoFilter === "todos" ? undefined : tipoFilter,
+    }),
+    [agendaPeriod, responsavelId, statusFilter, tipoFilter],
+  );
+  const requestKey = JSON.stringify([visao, filtros, page, pageSize]);
   const [settledKey, setSettledKey] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
   const loading = settledKey !== requestKey || reloading;
   const latestRequest = useRef(0);
   const [error, setError] = useState<string | null>(null);
-
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<5 | 10 | 20>(10);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteTarget, setBulkDeleteTarget] =
@@ -115,10 +129,16 @@ export default function CompromissoListView() {
   const fetchCompromissos = useCallback(() => {
     const request = ++latestRequest.current;
 
-    return listCompromissos(visao, { periodo: agendaPeriod, responsavelId })
-      .then((data) => {
+    return getCompromissosPagina(visao, filtros, page, pageSize)
+      .then(({ data, meta }) => {
         if (request !== latestRequest.current) return;
+        if (page > meta.last_page) {
+          setPage(meta.last_page);
+          return;
+        }
         setCompromissos(data);
+        setTotal(meta.total);
+        setTotalPages(meta.last_page);
         setError(null);
       })
       .catch((err) => {
@@ -129,7 +149,7 @@ export default function CompromissoListView() {
         setSettledKey(requestKey);
         setReloading(false);
       });
-  }, [agendaPeriod, requestKey, responsavelId, visao]);
+  }, [filtros, page, pageSize, requestKey, visao]);
 
   const loadCompromissos = useCallback(() => {
     if (authLoading || !isAuthenticated) return Promise.resolve();
@@ -146,16 +166,6 @@ export default function CompromissoListView() {
     };
   }, [authLoading, fetchCompromissos, isAuthenticated]);
 
-  const sortedCompromissos = useMemo(
-    () =>
-      compromissos
-        .slice()
-        .sort(
-          (a, b) => compromissoDate(a).getTime() - compromissoDate(b).getTime(),
-        ),
-    [compromissos],
-  );
-
   const responsavelNome = useMemo(
     () =>
       compromissos.find((event) => String(event.criador.id) === responsavelId)
@@ -163,37 +173,14 @@ export default function CompromissoListView() {
     [compromissos, responsavelId],
   );
 
-  const filteredCompromissos = useMemo(() => {
-    return sortedCompromissos.filter((event) => {
-      if (statusFilter !== "todos" && event.status !== statusFilter) {
-        return false;
-      }
-      if (tipoFilter !== "todos" && event.tipo !== tipoFilter) {
-        return false;
-      }
-      return true;
-    });
-  }, [sortedCompromissos, statusFilter, tipoFilter]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredCompromissos.length / pageSize),
-  );
-
-  const paginated = useMemo(() => {
-    const start = (page - 1) * pageSize;
-
-    return filteredCompromissos.slice(start, start + pageSize);
-  }, [filteredCompromissos, page, pageSize]);
-
   const resetPagination = () => {
     setPage(1);
     setSelectedIds(new Set());
   };
 
   const allVisiblePageSelected =
-    paginated.length > 0 &&
-    paginated.every((event) => selectedIds.has(String(event.id)));
+    compromissos.length > 0 &&
+    compromissos.every((event) => selectedIds.has(String(event.id)));
 
   function toggleSelected(id: string) {
     setSelectedIds((prev) => {
@@ -212,13 +199,13 @@ export default function CompromissoListView() {
   function toggleAllSelected() {
     setSelectedIds((prev) => {
       if (
-        paginated.length > 0 &&
-        paginated.every((event) => prev.has(String(event.id)))
+        compromissos.length > 0 &&
+        compromissos.every((event) => prev.has(String(event.id)))
       ) {
         return new Set();
       }
 
-      return new Set(paginated.map((event) => String(event.id)));
+      return new Set(compromissos.map((event) => String(event.id)));
     });
   }
 
@@ -248,24 +235,16 @@ export default function CompromissoListView() {
   async function handleConfirmBulkDelete() {
     if (!canDelete || !bulkDeleteTarget) return;
 
-    const ids =
-      bulkDeleteTarget === "all"
-        ? filteredCompromissos.map((event) => String(event.id))
-        : Array.from(selectedIds);
-
-    if (ids.length === 0) {
-      setBulkDeleteTarget(null);
-      return;
-    }
-
     try {
       setBulkActionLoading(true);
+      const ids =
+        bulkDeleteTarget === "all"
+          ? (await listCompromissos(visao, filtros)).map((event) => String(event.id))
+          : Array.from(selectedIds);
       await Promise.all(ids.map((id) => deleteCompromisso(id)));
-      setCompromissos((current) =>
-        current.filter((c) => !ids.includes(String(c.id))),
-      );
       setSelectedIds(new Set());
       setBulkDeleteTarget(null);
+      await loadCompromissos();
       addNotification({
         title: t("agenda.list.notifications.bulkDeletedTitle"),
         description: t("agenda.list.notifications.bulkDeletedDescription"),
@@ -330,12 +309,8 @@ export default function CompromissoListView() {
     try {
       setDeleting(true);
       await deleteCompromisso(deleteTarget.id);
-      setCompromissos((current) =>
-        current.filter(
-          (c) => String(c.id) !== String(deleteTarget.id),
-        ),
-      );
       setDeleteTarget(null);
+      await loadCompromissos();
       addNotification({
         title: t("agenda.notifications.deletedTitle"),
         description: t("agenda.notifications.deletedDescription"),
@@ -464,18 +439,11 @@ export default function CompromissoListView() {
                   "& .MuiToggleButton-root": { textTransform: "none", px: 1.6 },
                 }}
               >
-                <ToggleButton value="today">
-                  {t("agenda.periods.today")}
-                </ToggleButton>
-                <ToggleButton value="week">
-                  {t("agenda.periods.week")}
-                </ToggleButton>
-                <ToggleButton value="month">
-                  {t("agenda.periods.month")}
-                </ToggleButton>
-                <ToggleButton value="upcoming">
-                  {t("agenda.periods.upcoming")}
-                </ToggleButton>
+                {AGENDA_PERIODS.map((periodo) => (
+                  <ToggleButton key={periodo} value={periodo}>
+                    {t(`agenda.periods.${periodo}`)}
+                  </ToggleButton>
+                ))}
               </ToggleButtonGroup>
 
               <Stack direction="row" gap={1.5} alignItems="center" flexWrap="wrap">
@@ -535,7 +503,7 @@ export default function CompromissoListView() {
               </Stack>
             </Box>
 
-            {!loading && !error && filteredCompromissos.length > 0 && (canEdit || canDelete) && (
+            {!loading && !error && compromissos.length > 0 && (canEdit || canDelete) && (
               <Box
                 sx={{
                   px: 2.5,
@@ -614,7 +582,7 @@ export default function CompromissoListView() {
               </Box>
             )}
 
-            {!loading && !error && filteredCompromissos.length === 0 && (
+            {!loading && !error && compromissos.length === 0 && (
               <Box sx={{ py: 8, textAlign: "center", color: "text.secondary" }}>
                 <Icon icon="mdi:calendar-blank-outline" width={34} />
                 <Typography mt={1} fontWeight={700}>
@@ -625,7 +593,7 @@ export default function CompromissoListView() {
 
             {!loading &&
               !error &&
-              paginated.map((event) => {
+              compromissos.map((event) => {
                 const chip = statusChip(event.status, t);
                 const key = String(event.id);
                 const checked = selectedIds.has(key);
@@ -765,7 +733,7 @@ export default function CompromissoListView() {
                 );
               })}
 
-            {!loading && !error && filteredCompromissos.length > 0 && (
+            {!loading && !error && compromissos.length > 0 && (
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 justifyContent="space-between"
@@ -801,7 +769,10 @@ export default function CompromissoListView() {
                 <Pagination
                   count={totalPages}
                   page={page}
-                  onChange={(_, value) => setPage(value)}
+                  onChange={(_, value) => {
+                    setPage(value);
+                    setSelectedIds(new Set());
+                  }}
                   color="primary"
                   size="small"
                   sx={{ alignSelf: { xs: "center", sm: "auto" } }}
@@ -916,7 +887,7 @@ export default function CompromissoListView() {
           bulkDeleteTarget === "selected"
             ? `${selectedIds.size} ${t("agenda.list.bulkDeleteDialog.selectedSuffix")}`
             : bulkDeleteTarget === "all"
-              ? `${filteredCompromissos.length} ${t("agenda.list.bulkDeleteDialog.allSuffix")}`
+              ? `${total} ${t("agenda.list.bulkDeleteDialog.allSuffix")}`
               : deleteTarget
                 ? `${t("agenda.deleteDialog.prefix")} "${deleteTarget.titulo}" ${t("agenda.deleteDialog.suffix")}`
                 : undefined

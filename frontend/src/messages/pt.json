@@ -1439,7 +1439,9 @@
       "today": "Hoje",
       "week": "Semana",
       "month": "Mês",
-      "upcoming": "Próximos"
+      "upcoming": "Próximos",
+      "overdue": "Atrasados",
+      "all": "Todos"
     },
     "summary": {
       "todayTitle": "Agenda de Hoje",
@@ -1500,7 +1502,9 @@
         "thu": "Qui",
         "fri": "Sex",
         "sat": "Sáb"
-      }
+      },
+      "previousMonth": "Mês anterior",
+      "nextMonth": "Próximo mês"
     },
     "calendarPanel": {
       "title": "Marcados no calendário",

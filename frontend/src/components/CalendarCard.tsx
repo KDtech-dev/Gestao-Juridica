@@ -22,6 +22,7 @@ type CalendarCardProps = {
   value?: Date;
   onSelectDate?: (date: Date) => void;
   events?: CalendarCardEvent[];
+  onMonthChange?: (month: Date) => void;
 };
 
 function dateKey(date: Date) {
@@ -36,6 +37,7 @@ export function CalendarCard({
   value,
   onSelectDate,
   events = [],
+  onMonthChange,
 }: CalendarCardProps) {
   const { t, language } = useTranslation();
   const initial = value ?? new Date();
@@ -51,14 +53,15 @@ export function CalendarCard({
       setSelectedDay(value.getDate());
     }
   }
-  const handlePreviousMonth = () =>
-    setCurrentDate(
-      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
+  const changeMonth = (delta: number) => {
+    const month = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth() + delta,
+      1,
     );
-  const handleNextMonth = () =>
-    setCurrentDate(
-      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1),
-    );
+    setCurrentDate(month);
+    onMonthChange?.(month);
+  };
   const handleSelectDay = (day: number) => () => {
     setSelectedDay(day);
     const selectedDate = new Date(
@@ -151,10 +154,18 @@ export function CalendarCard({
           {monthLabel}
         </Typography>
         <Stack direction="row" gap={0.2}>
-          <IconButton size="small" onClick={handlePreviousMonth}>
+          <IconButton
+            size="small"
+            aria-label={t("agenda.calendar.previousMonth")}
+            onClick={() => changeMonth(-1)}
+          >
             <Icon icon="mdi:chevron-left" width={20} />
           </IconButton>
-          <IconButton size="small" onClick={handleNextMonth}>
+          <IconButton
+            size="small"
+            aria-label={t("agenda.calendar.nextMonth")}
+            onClick={() => changeMonth(1)}
+          >
             <Icon icon="mdi:chevron-right" width={20} />
           </IconButton>
         </Stack>

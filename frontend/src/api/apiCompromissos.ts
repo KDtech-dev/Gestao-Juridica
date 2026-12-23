@@ -1,3 +1,4 @@
+import { buscarTodasAsPaginas } from "@/api/paginacao";
 import { getAxios } from "@/configs/axios";
 
 const api = getAxios();
@@ -10,7 +11,13 @@ export type CompromissoTipo =
   | "PRAZO"
   | "REUNIAO";
 export type CompromissoVisao = "publica" | "pessoal";
-export type CompromissoPeriodo = "today" | "week" | "month" | "upcoming";
+export type CompromissoPeriodo =
+  | "today"
+  | "week"
+  | "month"
+  | "upcoming"
+  | "overdue"
+  | "all";
 
 export type Compromisso = {
   id: number | string;
@@ -138,26 +145,51 @@ function normalizeList(raw: unknown): Compromisso[] {
   return items.map(normalizeCompromisso);
 }
 
-type ListCompromissosOptions = {
+export type CompromissoFiltros = {
   periodo?: CompromissoPeriodo;
   responsavelId?: string | null;
+  status?: CompromissoStatus;
+  tipo?: CompromissoTipo;
+  de?: string;
+  ate?: string;
 };
+
+export type CompromissosPagina = {
+  data: Compromisso[];
+  meta: { current_page: number; last_page: number; total: number };
+};
+
+export async function getCompromissosPagina(
+  visao: CompromissoVisao,
+  filtros: CompromissoFiltros,
+  page: number,
+  perPage: number,
+): Promise<CompromissosPagina> {
+  const { responsavelId, ...demais } = filtros;
+  const res = await api.get("/compromissos", {
+    params: {
+      ...demais,
+      visao: visao === "pessoal" ? "pessoal" : undefined,
+      responsavel_id: responsavelId || undefined,
+      page,
+      per_page: perPage,
+    },
+  });
+  const data = normalizeList(res.data);
+
+  return {
+    data,
+    meta: res.data?.meta ?? { current_page: 1, last_page: 1, total: data.length },
+  };
+}
 
 export async function listCompromissos(
   visao: CompromissoVisao = "publica",
-  options: ListCompromissosOptions = {},
+  filtros: CompromissoFiltros = {},
 ) {
-  const params = {
-    ...(visao === "pessoal" ? { visao: "pessoal" } : {}),
-    ...(options.periodo ? { periodo: options.periodo } : {}),
-    ...(options.responsavelId ? { responsavel_id: options.responsavelId } : {}),
-  };
-
-  const res = await api.get("/compromissos", {
-    params: Object.keys(params).length > 0 ? params : undefined,
-  });
-
-  return normalizeList(res.data);
+  return buscarTodasAsPaginas((page) =>
+    getCompromissosPagina(visao, filtros, page, 100),
+  );
 }
 
 export async function createCompromisso(payload: CompromissoPayload) {

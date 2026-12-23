@@ -82,12 +82,36 @@ interface UpdateArgs {
   payload: CompromissoPayload;
 }
 
-export function useAgendaData(visao: CompromissoVisao, period: AgendaPeriod) {
+function isoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function useAgendaData(
+  visao: CompromissoVisao,
+  period: AgendaPeriod,
+  visibleMonth: Date,
+  selectedDate: Date,
+) {
   const { isAuthenticated, loading: authLoading } = useAuthContext();
   const enabled = isAuthenticated && !authLoading;
 
-  const all = useCompromissoList(`all:${visao}`, enabled, () =>
-    listCompromissos(visao),
+  const year = visibleMonth.getFullYear();
+  const month = visibleMonth.getMonth();
+  const de = isoDate(new Date(year, month, 1));
+  const ate = isoDate(new Date(year, month + 1, 0));
+  const dia = isoDate(selectedDate);
+  const diaForaDoMes = dia < de || dia > ate;
+
+  const monthList = useCompromissoList(`month:${visao}:${de}`, enabled, () =>
+    listCompromissos(visao, { de, ate }),
+  );
+  const dayList = useCompromissoList(
+    `day:${visao}:${dia}`,
+    enabled && diaForaDoMes,
+    () => listCompromissos(visao, { de: dia, ate: dia }),
   );
   const upcomingRaw = useCompromissoList(
     `upcoming:${visao}:${period}`,
@@ -100,12 +124,14 @@ export function useAgendaData(visao: CompromissoVisao, period: AgendaPeriod) {
     [upcomingRaw.data],
   );
 
-  const refetchAll = all.refetch;
+  const refetchMonth = monthList.refetch;
+  const refetchDay = dayList.refetch;
   const refetchUpcoming = upcomingRaw.refetch;
   const invalidate = useCallback(() => {
-    refetchAll();
+    refetchMonth();
+    refetchDay();
     refetchUpcoming();
-  }, [refetchAll, refetchUpcoming]);
+  }, [refetchMonth, refetchDay, refetchUpcoming]);
 
   const create = useAsyncAction(
     useCallback(
@@ -140,7 +166,10 @@ export function useAgendaData(visao: CompromissoVisao, period: AgendaPeriod) {
   );
 
   return {
-    all: { data: all.data, error: all.error },
+    month: { data: monthList.data, error: monthList.error },
+    day: diaForaDoMes
+      ? { data: dayList.data, error: dayList.error }
+      : { data: monthList.data, error: monthList.error },
     upcoming: {
       data: upcomingData,
       loading: upcomingRaw.loading,

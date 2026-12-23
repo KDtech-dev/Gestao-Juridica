@@ -6,6 +6,7 @@ use App\Models\Compromisso;
 use App\Support\TransacaoComArquivos;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class CompromissoService
@@ -14,12 +15,14 @@ class CompromissoService
         bool $somenteDoUsuario = false,
         ?string $periodo = null,
         array $filtros = [],
-    ) {
+        int $porPagina = 100,
+    ): LengthAwarePaginator {
         $hoje = CarbonImmutable::today();
         $query = Compromisso::query()
             ->with('criador')
-            ->orderBy('data')
-            ->orderBy('hora');
+            ->orderBy('data', $periodo === 'all' ? 'desc' : 'asc')
+            ->orderBy('hora', $periodo === 'all' ? 'desc' : 'asc')
+            ->orderBy('id');
 
         if ($somenteDoUsuario) {
             $query->where('user_id', Auth::id());
@@ -33,12 +36,24 @@ class CompromissoService
             $query->where('status', $filtros['status']);
         }
 
-        if ($periodo) {
+        if (! empty($filtros['tipo'])) {
+            $query->where('tipo', $filtros['tipo']);
+        }
+
+        if (! empty($filtros['de'])) {
+            $query->whereDate('data', '>=', $filtros['de']);
+        }
+
+        if (! empty($filtros['ate'])) {
+            $query->whereDate('data', '<=', $filtros['ate']);
+        }
+
+        if ($periodo && $periodo !== 'all') {
             $query->where('status', '!=', 'CANCELADO');
             $this->aplicarFiltroPeriodo($query, $periodo, $hoje);
         }
 
-        return $query->get();
+        return $query->paginate($porPagina);
     }
 
     public function buscar(Compromisso $compromisso): Compromisso
@@ -68,6 +83,18 @@ class CompromissoService
                 $hoje->toDateString(),
                 $hoje->endOfMonth()->toDateString(),
             ]);
+
+            return;
+        }
+
+        if ($periodo === 'overdue') {
+            $query->where('status', 'PENDENTE')
+                ->where(fn ($atrasados) => $atrasados
+                    ->whereDate('data', '<', $hoje->toDateString())
+                    ->orWhere(fn ($deHoje) => $deHoje
+                        ->whereDate('data', $hoje->toDateString())
+                        ->whereNotNull('hora')
+                        ->whereTime('hora', '<', now()->format('H:i:s'))));
 
             return;
         }

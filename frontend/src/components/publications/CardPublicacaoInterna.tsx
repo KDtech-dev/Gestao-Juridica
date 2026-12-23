@@ -12,7 +12,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@/components/AppIcon";
 import type { PublicacaoType } from "@/@core/types";
-import { estimateReadTime, formatDate, stripHtml } from "@/@core/format";
+import { publicacaoReadTime, formatDate, stripHtml } from "@/@core/format";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 
 type CardPublicacaoInternaProps = {
@@ -34,13 +34,13 @@ const getAutor = (publicacao: PublicacaoType) =>
 
 const getResumo = (publicacao: PublicacaoType) =>
   publicacao.resumo?.trim() ??
-  stripHtml(publicacao.conteudo ?? "").slice(0, 180);
+  stripHtml(publicacao.trecho ?? publicacao.conteudo ?? "").slice(0, 180);
 
 const getData = (publicacao: PublicacaoType, locale: string) =>
   formatDate(publicacao.publicado_em ?? publicacao.created_at, locale);
 
 const getReadTime = (publicacao: PublicacaoType) =>
-  estimateReadTime(publicacao.conteudo);
+  publicacaoReadTime(publicacao);
 
 export function getTextoBuscaPublicacaoInterna(publicacao: PublicacaoType) {
   return [

@@ -166,6 +166,14 @@ import { normalizeDocument } from "@/utils/documentos";
     return `${Math.max(1, Math.ceil(words / 180))} min`;
   };
 
+  export const publicacaoReadTime = (publicacao: {
+    conteudo?: string | null;
+    tempo_leitura?: number;
+  }) =>
+    publicacao.tempo_leitura
+      ? `${publicacao.tempo_leitura} min`
+      : estimateReadTime(publicacao.conteudo);
+
   export const slugifyPublicacao = (titulo: string, id: string) =>
     `${slugify(titulo) || "publicacao"}-${id}`;
 

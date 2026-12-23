@@ -21,6 +21,7 @@ use App\Support\Locales;
 use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -384,6 +385,21 @@ class UserService
         app(NotificacaoService::class)->sincronizarLembretesCompromissos($user);
 
         return $this->carregarRelacoes($user->fresh());
+    }
+
+    public function opcoesDeResponsavel(?string $incluir = null): Collection
+    {
+        return User::query()
+            ->where(fn ($query) => $query
+                ->whereNull('desativado_em')
+                ->when($incluir, fn ($query) => $query->orWhere('id', $incluir)))
+            ->orderBy('name')
+            ->get(['id', 'name', 'desativado_em'])
+            ->map(fn (User $user) => $user->estaDesativado()
+                ? ['id' => $user->id, 'name' => $user->name, 'desativado' => true]
+                : ['id' => $user->id, 'name' => $user->name])
+            ->values()
+            ->toBase();
     }
 
     public function responsabilidades(User $user): array
