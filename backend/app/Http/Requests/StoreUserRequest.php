@@ -118,7 +118,7 @@ class StoreUserRequest extends FormRequest
             'advogado.celular' => ['nullable', 'string', 'max:20'],
             'advogado.resumo_pessoal' => ['nullable', 'string', 'max:2000'],
             'advogado.foto_perfil' => ['nullable', 'string', 'max:500'],
-            'advogado.oab_numero' => ['required_if:role,advogado', 'string', 'max:20', 'unique:advogados,oab_numero'],
+            'advogado.oab_numero' => ['required_if:role,advogado', 'string', 'max:20', Rule::unique('advogados', 'oab_numero')->where('oab_uf', $this->input('advogado.oab_uf'))],
             'advogado.oab_uf' => ['required_if:role,advogado', 'string', 'size:2'],
             'advogado.categorias' => ['nullable', 'array'],
             'advogado.categorias.*' => ['integer', 'exists:categorias,id'],

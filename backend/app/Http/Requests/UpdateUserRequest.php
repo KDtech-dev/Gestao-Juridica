@@ -44,6 +44,7 @@ class UpdateUserRequest extends FormRequest
         $user = $this->targetUser();
         $userId = $user?->id;
         $advogadoId = $user?->advogado?->id;
+        $oabObrigatoria = $advogadoId === null && $this->papelFinal() === 'advogado' && ($this->has('role') || $this->filled('advogado')) ? ['required'] : ['sometimes'];
 
         return [
             'name' => ['sometimes', 'string', 'max:255'],
@@ -78,8 +79,13 @@ class UpdateUserRequest extends FormRequest
             'advogado.celular' => ['sometimes', 'nullable', 'string', 'max:20'],
             'advogado.resumo_pessoal' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'advogado.foto_perfil' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'advogado.oab_numero' => ['sometimes', 'string', 'max:20', "unique:advogados,oab_numero,{$advogadoId}"],
-            'advogado.oab_uf' => ['sometimes', 'string', 'size:2'],
+            'advogado.oab_numero' => [...$oabObrigatoria, 'string', 'max:20', Rule::unique('advogados', 'oab_numero')->where('oab_uf', $this->input('advogado.oab_uf', $user?->advogado?->oab_uf))->ignore($advogadoId)],
+            'advogado.oab_uf' => [
+                ...$oabObrigatoria,
+                'string',
+                'size:2',
+                ...($this->has('advogado.oab_numero') ? [] : [Rule::unique('advogados', 'oab_uf')->where('oab_numero', $user?->advogado?->oab_numero)->ignore($advogadoId)]),
+            ],
             'advogado.categorias' => ['sometimes', 'nullable', 'array'],
             'advogado.categorias.*' => ['integer', 'exists:categorias,id'],
         ];
@@ -101,6 +107,9 @@ class UpdateUserRequest extends FormRequest
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',
             'cor_perfil.in' => 'validation.cor_perfil.in',
+            'advogado.oab_numero.required' => 'validation.oab_numero.required_if',
+            'advogado.oab_uf.required' => 'validation.oab_uf.required_if',
+            'advogado.oab_uf.unique' => 'validation.oab_numero.unique',
             'role.in' => 'validation.role.in',
             'cpf.size' => 'validation.cpf.size',
             'endereco.uf.size' => 'validation.uf.size',
