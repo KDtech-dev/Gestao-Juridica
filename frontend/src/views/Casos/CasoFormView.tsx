@@ -57,6 +57,7 @@ import InputSingleFile from "@/components/InputSingleFile";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import { downloadCasoAnexo } from "@/api/apiAnexos";
+import { ANEXOS_POR_ENVIO, ANEXO_TAMANHO_MAXIMO } from "@/constants/anexos";
 import DjenCaseCommunications from "@/components/cases/DjenCaseCommunications";
 
 
@@ -766,6 +767,8 @@ export default function CasoFormView({ mode, casoId }: Props) {
                       onFilesChange={field.onChange}
                       onlyView={isView}
                       tipos_aceitos={ANEXOS_TIPOS}
+                      maxSize={ANEXO_TAMANHO_MAXIMO}
+                      maxFiles={ANEXOS_POR_ENVIO}
                       label={t("fields.attachments")}
                       helperText={t("fields.attachmentsHelper")}
                     />

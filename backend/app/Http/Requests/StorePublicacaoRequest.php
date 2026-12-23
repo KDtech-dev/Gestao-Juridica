@@ -22,7 +22,7 @@ class StorePublicacaoRequest extends FormRequest
             'conteudo' => 'nullable|string|max:1000000',
             'status' => 'required|in:rascunho,publicado,arquivado',
             'publicado_em' => 'nullable|date',
-            'anexos' => 'nullable|array',
+            'anexos' => 'nullable|array|max:10',
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ];
     }
@@ -48,6 +48,7 @@ class StorePublicacaoRequest extends FormRequest
             'status.in' => 'validation.status.in',
             'publicado_em.date' => 'validation.publicado_em.date',
             'anexos.array' => 'validation.anexos.array',
+            'anexos.max' => 'validation.anexos.max',
             'anexos.*.arquivo.file' => 'validation.anexos.arquivo.file',
             'anexos.*.arquivo.mimes' => 'validation.anexos.arquivo.mimes',
             'anexos.*.arquivo.max' => 'validation.anexos.arquivo.max',

@@ -38,6 +38,7 @@ import {
   createPublicacaoSchema,
   STATUS_OPTIONS,
 } from "@/schemas/PublicationSchema";
+import { ANEXOS_POR_ENVIO, ANEXO_TAMANHO_MAXIMO } from "@/constants/anexos";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
@@ -68,8 +69,8 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const theme = useTheme();
   const t = useTranslations("internal.publicationForm");
   const tv = useTranslations("validation");
-  const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const translateError = useApiErrorTranslator();
+  const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const isCreate = mode === "create";
   const { carregando: loading, falhou, concluir, tentarNovamente } =
     useCarregamentoDeFormulario(isCreate ? null : editId);
@@ -446,6 +447,8 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                         );
                         setAnexosRemovidos((prev) => [...prev, id]);
                       }}
+                      maxSize={ANEXO_TAMANHO_MAXIMO}
+                      maxFiles={ANEXOS_POR_ENVIO}
                       tipos_aceitos={[
                         "pdf",
                         "doc",
@@ -454,7 +457,6 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                         "jpeg",
                         "png",
                       ]}
-                      maxSize={10 * 1024 * 1024}
                       label={t("fields.attachment")}
                       helperText={t("fields.attachmentHelper")}
                     />

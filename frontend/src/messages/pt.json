@@ -92,7 +92,12 @@
       "allPublications": "Ver todas as publicações",
       "unknownAuthor": "Autor não informado",
       "publication": "Publicação",
-      "dropFile": "Solte o arquivo aqui ou clique para navegar."
+      "dropFile": "Solte o arquivo aqui ou clique para navegar.",
+      "fileLimits": {
+        "size": "\"{name}\" passa do limite de {max} MB por arquivo.",
+        "count": "Envie no máximo {max} arquivos por vez. Para adicionar mais, salve e edite depois.",
+        "type": "Este arquivo não é aceito. São aceitos apenas os tipos: {types}"
+      }
     },
     "privacyTerms": {
       "title": "Termo de Privacidade",
@@ -108,15 +113,15 @@
         "title": "Segurança e direitos",
         "body": "O acesso é restrito, as transmissões são protegidas e você pode consultar, corrigir ou excluir seus dados a qualquer momento."
       }
+    },
+    "connection": {
+      "timeout": "A conexão demorou demais e o envio foi interrompido. Verifique sua internet e tente de novo.",
+      "unavailable": "Não foi possível falar com o servidor. Verifique sua internet e tente de novo."
     }
   },
   "branding": {
     "appName": "Central Jurídico",
     "tagline": "Gestão jurídica inteligente e moderna"
-    },
-    "connection": {
-      "timeout": "A conexão demorou demais e o envio foi interrompido. Verifique sua internet e tente de novo.",
-      "unavailable": "Não foi possível falar com o servidor. Verifique sua internet e tente de novo."
   },
   "auth": {
     "login": {
@@ -1743,6 +1748,7 @@
     },
     "anexos": {
       "array": "Os anexos devem ser uma lista de arquivos.",
+      "max": "Envie no máximo 10 anexos por vez.",
       "invalid": "A imagem não pode ser maior que 5MB.",
       "arquivo": {
         "file": "Cada anexo deve ser um arquivo válido.",
