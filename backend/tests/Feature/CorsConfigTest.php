@@ -71,6 +71,20 @@ class CorsConfigTest extends TestCase
         })();
 
         $this->assertSame('', $default('production'));
-        $this->assertSame('http://localhost:3000', $default('local'));
+        $this->assertSame('', $default('staging'));
+        $this->assertSame('http://localhost:3000,http://127.0.0.1:3000', $default('local'));
+
+        config(['app.frontend_allowed_origins' => $default('local')]);
+
+        foreach (['http://localhost:3000', 'http://127.0.0.1:3000'] as $origin) {
+            $this->call('OPTIONS', '/api/categorias', server: ['HTTP_ORIGIN' => $origin])
+                ->assertHeader('Access-Control-Allow-Origin', $origin)
+                ->assertHeader('Access-Control-Allow-Credentials', 'true');
+        }
+
+        config(['app.frontend_allowed_origins' => $default('production')]);
+
+        $this->call('OPTIONS', '/api/categorias', server: ['HTTP_ORIGIN' => 'http://127.0.0.1:3000'])
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
     }
 }
