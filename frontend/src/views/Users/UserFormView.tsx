@@ -46,6 +46,8 @@ import type { PermissionCatalogEntry } from "@/api/ApiUsers";
 import { formatCpf, formatTelefone } from "@/@core/format";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
 import { toast } from "@/utils/toast";
 import { CreateUserPayload, UpdateUserPayload, createUserSchema, UF_SIGLAS, updateUserSchema } from "@/schemas/UserSchema";
 import { profileColorName, profileColorTextColor } from "@/constants/profileColors";
@@ -71,8 +73,8 @@ export default function UserFormView({ mode, userId }: Props) {
   const canCreateUser = hasPermission("usuarios.criar");
   const isCreate = mode === "create";
   const isView = mode === "view";
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
-  const loading = !isCreate && !!userId && loadedUserId !== userId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : userId);
   const messages = useRef({ tf, translateError });
   const [saving, setSaving] = useState(false);
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
@@ -167,18 +169,17 @@ export default function UserFormView({ mode, userId }: Props) {
         setUser(response.data);
         reset(defaults(response.data));
         setAvatarPreview(response.data.foto_perfil_url ?? null);
+        concluir(false);
       })
       .catch((error) => {
         if (!active) return;
         const { tf: translate, translateError: translateApiError } = messages.current;
         toast.error(translateApiError(error) || translate("errors.load"));
-      })
-      .finally(() => {
-        if (active) setLoadedUserId(userId);
+        concluir(true);
       });
 
     return () => { active = false; };
-  }, [isCreate, userId, reset]);
+  }, [isCreate, userId, reset, concluir]);
 
   const handleAvatarSelect = (file?: File) => {
     if (!file) return;
@@ -258,6 +259,10 @@ export default function UserFormView({ mode, userId }: Props) {
   const bannerBackground = corPerfil
     ? `linear-gradient(90deg, ${corPerfil} 0%, ${corPerfil}99 100%)`
     : "linear-gradient(90deg, #2563eb 0%, #60a5fa 100%)";
+
+  if (falhou) {
+    return <FormLoadError activeKey="users" backHref="/users" onRetry={tentarNovamente} />;
+  }
 
   if (loading) {
     return <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><CircularProgress /></Box>;

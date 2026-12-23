@@ -42,7 +42,6 @@ import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
   publicationBannerPreview,
-  slugifyPublicacao,
 } from "@/@core/format";
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -50,6 +49,8 @@ import { getCategorias } from "@/api/ApiCategorias";
 import { getApiErrorMessage } from "@/configs/ApiError";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
 import InputBasico from "@/components/InputBasico";
 import RichTextEditor from "@/components/RichTextEditor";
 
@@ -68,8 +69,8 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const tv = useTranslations("validation");
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const isCreate = mode === "create";
-  const [loadedEditId, setLoadedEditId] = useState<string | null>(null);
-  const loading = !isCreate && !!editId && loadedEditId !== editId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : editId);
   const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
@@ -142,11 +143,6 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
         });
 
         setEditItem(publicacao);
-        const slug = slugifyPublicacao(
-          publicacao.titulo ?? "publicacao",
-          publicacao.id,
-        );
-
         setAnexosExistentes(
           (publicacao.anexos ?? []).map((a) => ({
             id: String(a.id),
@@ -154,10 +150,11 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
             viewUrl: getAnexoInternoUrl(a.id),
           })),
         );
+        concluir(false);
       } catch {
-        if (active) toast.error(tRef.current("errors.load"));
-      } finally {
-        if (active) setLoadedEditId(editId);
+        if (!active) return;
+        toast.error(tRef.current("errors.load"));
+        concluir(true);
       }
     };
 
@@ -166,7 +163,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     return () => {
       active = false;
     };
-  }, [isCreate, editId, reset]);
+  }, [isCreate, editId, reset, concluir]);
 
   const titleMap: Record<ViewMode, string> = {
     create: t("title.new"),
@@ -210,6 +207,10 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
       setSaving(false);
     }
   };
+
+  if (falhou) {
+    return <FormLoadError activeKey="publicacoes" backHref="/publicacoes?modo=interna" onRetry={tentarNovamente} />;
+  }
 
   if (loading) {
     return (

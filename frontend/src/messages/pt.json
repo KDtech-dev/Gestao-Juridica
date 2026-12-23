@@ -30,7 +30,13 @@
         "login": "Entrar novamente"
       }
     },
-    "deactivated": "Desativado"
+    "deactivated": "Desativado",
+    "formLoadError": {
+      "title": "Não foi possível carregar os dados",
+      "description": "O formulário não foi aberto para evitar que informações existentes sejam substituídas por campos vazios.",
+      "retry": "Tentar novamente",
+      "back": "Voltar para a lista"
+    }
   },
   "branding": {
     "appName": "Central Jurídico",
