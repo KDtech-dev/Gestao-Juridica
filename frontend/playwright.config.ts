@@ -21,6 +21,7 @@ export default defineConfig({
     {
       command: "bash e2e/servidor-api.sh",
       url: "http://127.0.0.1:8000/up",
+      gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
       reuseExistingServer: false,
       timeout: 30_000,
     },
