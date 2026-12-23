@@ -17,7 +17,7 @@ Backend HTTP do sistema, implementado em Laravel 12. Expõe a API REST consumida
 1. Inicie o backend com `php artisan serve`.
 2. Abra `http://localhost:8000/api/docs/` e expanda o grupo (por exemplo, **Clientes**) e a operação (por exemplo, **POST /api/clientes**).
 3. Confira permissão exigida, parâmetros, formato do corpo e os exemplos JSON de resposta.
-4. Para endpoints autenticados, obtenha um token em `POST /api/auth/login` e envie `Authorization: Bearer <token>` no Postman, curl ou cliente HTTP equivalente.
+4. Para endpoints autenticados fora do navegador, obtenha um token em `POST /api/auth/login` e envie `Authorization: Bearer <token>` no Postman, curl ou cliente HTTP equivalente.
 
 A página apresenta a documentação para leitura; ela não executa chamadas nem substitui um cliente HTTP. O arquivo `docs/API.md` é a fonte textual que alimenta a página.
 
@@ -39,7 +39,7 @@ routes/api.php         rotas versionadas pelo prefixo /api
 tests/                 testes Laravel
 ```
 
-Os papéis de usuário atuais são `admin`, `advogado` e `funcionario`. A API usa Sanctum para bearer tokens e Spatie Permission para permissões granulares.
+Os papéis de usuário atuais são `admin`, `advogado` e `funcionario`. A API usa Sanctum para as sessões (cookie `HttpOnly` no site, bearer token em outros clientes) e Spatie Permission para permissões granulares.
 
 ### Movimentações e auditoria
 
@@ -49,7 +49,7 @@ A trilha registra criação, edição e exclusão de usuários, clientes, casos,
 
 ## Desenvolvimento local
 
-Requisitos: PHP 8.2+, Composer e um banco compatível com a configuração Laravel.
+Requisitos: PHP 8.3+, Composer e um banco compatível com a configuração Laravel.
 
 ```bash
 composer install
@@ -127,6 +127,10 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consult
 - `SANCTUM_EXPIRATION`: validade dos tokens de acesso, em minutos (padrão `10080`, 7 dias). Depois disso o usuário precisa entrar de novo.
 - `TRUSTED_PROXIES`: endereços dos proxies reversos cujos cabeçalhos `X-Forwarded-*` são aceitos. O padrão `127.0.0.1,::1` serve para nginx ou Apache na mesma máquina. Se o proxy ou balanceador estiver em outra máquina, informe o IP ou a faixa dele (por exemplo `10.0.0.0/8`). Evite `*`: com ele, qualquer cliente pode forjar o próprio IP e escapar dos limites de tentativas de login e de redefinição de senha.
 
+## Produção: anexos
+
+Anexos de casos, compromissos e publicações ficam no disco privado. Em uma instalação que já tinha anexos no disco público, faça um backup e rode `php artisan anexos:privatizar` para ver o que será movido e `php artisan anexos:privatizar --apply` para mover. `php artisan anexos:limpar-orfaos` lista arquivos de publicações já excluídas; só apaga com `--apply`.
+
 ## Produção: fila e agendador
 
 Em produção, além do PHP-FPM, precisam ficar ativos o cron do Laravel Scheduler, os workers das filas `djen` e `whatsapp` e o serviço Node do WhatsApp (`backend/whatsapp`).
@@ -137,6 +141,8 @@ Em produção, além do PHP-FPM, precisam ficar ativos o cron do Laravel Schedul
 | Lembretes de compromisso: `compromissos:sincronizar-lembretes` (a cada minuto; a rodada do dia acontece uma vez, a partir do horário configurado) | Sim | Sim: jobs `EnviarNotificacaoWhatsAppJob` (fila `whatsapp`) |
 | `whatsapp:verificar-conexao` (a cada 5 minutos): consulta o serviço do WhatsApp e avisa os administradores quando a conexão cai ou volta | Sim | Não |
 | `whatsapp:limpar-historico` (diário, 03:30) | Sim | Não |
+| `compromissos:sincronizar-lembretes --sem-whatsapp` (diário, 00:05): cria os lembretes do dia no sistema | Sim | Não |
+| `auditoria:limpar` (diário, 04:00): apaga movimentações mais antigas que `AUDITORIA_RETENCAO_DIAS`; sem prazo definido, não apaga nada | Sim | Não |
 | `sanctum:prune-expired --hours=24` (diário, 03:45): apaga tokens de acesso vencidos | Sim | Não |
 | E-mail de redefinição de senha | Não | Não: o envio é síncrono, na própria requisição |
 

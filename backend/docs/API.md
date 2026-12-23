@@ -6,7 +6,7 @@ Referência da API Laravel. A definição executável das rotas está em [`route
 
 - Prefixo padrão: `/api` (por exemplo, `GET /api/casos`).
 - JSON: envie `Accept: application/json` e `Content-Type: application/json` para corpos JSON.
-- Autenticação: Sanctum por token bearer. Envie `Authorization: Bearer <token>` nas rotas autenticadas.
+- Autenticação: Sanctum. O site usa um cookie `HttpOnly` (`gj_sessao`), pedido no login com `sessao: "cookie"`; nesse modo, `POST`, `PUT`, `PATCH` e `DELETE` exigem o cabeçalho `X-Requested-With: XMLHttpRequest`, e a falta dele responde `403` com `auth.csrf`. Outros clientes HTTP recebem o token no login e enviam `Authorization: Bearer <token>`.
 - Uploads: envie `multipart/form-data`; os nomes aceitos estão descritos por endpoint e nos Form Requests.
 - Datas de domínio usam ISO (`YYYY-MM-DD`); datas com horário usam ISO 8601 quando o campo se chama `starts_at`.
 - A API normaliza respostas JSON com `success`, `message`, `data` e `meta`. Recursos paginados também retornam `links` e metadados Laravel. Alguns endpoints, como DJEN, têm estrutura própria descrita abaixo.
@@ -46,14 +46,14 @@ Papéis atuais: `admin`, `advogado`, `funcionario`. Permissões granulares são 
 
 | Método | Caminho | Descrição e parâmetros |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Conta desativada recebe `422` com `auth.login.inactive`; conta com e-mail ainda não confirmado recebe `422` com `auth.login.emailNotVerified`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
+| `POST` | `/api/auth/login` | Login com `identifier` (e-mail ou CPF) e `password`. CPF pode ser formatado. Retorna `data.token` e `data.user`. Com `sessao: "cookie"`, retorna só `data.user` e grava a sessão em cookie; `lembrar: true` mantém a sessão por `SANCTUM_EXPIRATION`, e sem ele a sessão vale `SESSAO_HORAS_SEM_LEMBRAR` horas (padrão 12). Conta desativada recebe `422` com `auth.login.inactive`; conta com e-mail ainda não confirmado recebe `422` com `auth.login.emailNotVerified`. Limite: 5 tentativas por minuto por identificador e IP, e 20 por minuto por IP; acima disso responde `429`. |
 | `POST` | `/api/auth/forgot-password` | Solicita link de redefinição; corpo `email`. Responde sempre `200` com a mesma mensagem, exista ou não o e-mail; conta desativada não recebe e-mail. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/reset-password` | Redefine senha; corpo `token`, `email`, `password` e `password_confirmation`. Como o link chega pelo e-mail, também marca o e-mail como confirmado. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/definir-senha` | Aceita o convite: corpo `token`, `password` e `password_confirmation`. Define a senha, confirma o e-mail e encerra sessões antigas. O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `POST` | `/api/auth/confirmar-email` | Confirma o e-mail; corpo `token`. Na troca de e-mail, só então o novo endereço substitui o atual (`message: auth.invite.emailConfirmed`). Na conta criada com senha definida pelo administrador, libera o primeiro login (`message: auth.confirmEmail.accountConfirmed`; o link do e-mail traz `tipo=conta`). O link vale 72 horas e só pode ser usado uma vez. Limite: 5 por minuto por IP (`429`). |
 | `GET` | `/api/categorias` | Lista categorias. |
 | `GET` | `/api/advogados` | Lista dados públicos de advogados com usuário ativo e e-mail confirmado (convite ou confirmação pendente ficam de fora); filtro opcional `categoria`. A página `/advogados/{slug}` usa esta lista e responde 404 para quem não aparece nela. |
-| `GET` | `/api/posts` | Lista publicações públicas. |
+| `GET` | `/api/posts` | Lista publicações públicas, com `page` e `per_page` (1–100). Traz `trecho` e `tempo_leitura`, sem `conteudo`. |
 | `GET` | `/api/posts/{post}` | Detalhe de publicação pública. |
 | `GET` | `/api/posts/{post}/anexos/{anexo}` | Visualiza anexo de publicação publicada. |
 | `GET` | `/api/posts/{post}/anexos/{anexo}/download` | Baixa anexo de publicação publicada. |
@@ -84,8 +84,8 @@ Os filtros podem ser combinados, por exemplo `?from=2026-10-01&to=2026-10-28&mod
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `POST` | `/api/auth/logout` | Sanctum. Revoga o token bearer atual. |
-| `POST` | `/api/auth/refresh` | Sanctum. Revoga o token atual e retorna outro. |
+| `POST` | `/api/auth/logout` | Sanctum. Revoga a sessão atual e apaga o cookie. |
+| `POST` | `/api/auth/refresh` | Sanctum. Troca a sessão atual por outra: em cookie ou em `data.token`, conforme a autenticação usada. |
 | `GET` | `/api/profile` | Perfil do usuário autenticado. |
 | `PUT` | `/api/profile` | Atualiza os dados permitidos do próprio perfil. Não aceita alteração de papel, ID ou perfil de outro usuário. `celular` (do usuário) só é aceito para administradores; os demais usam o celular do perfil de advogado ou funcionário. |
 | `POST` | `/api/profile/foto` | Atualiza a própria foto (`foto_perfil`, imagem). |
@@ -94,7 +94,7 @@ Os filtros podem ser combinados, por exemplo `?from=2026-10-01&to=2026-10-28&mod
 | `GET` | `/api/anexos/{anexo}/visualizar` | Visualiza anexo autorizado de caso, cliente ou publicação. |
 | `GET` | `/api/anexos/{anexo}/download` | Baixa anexo autorizado de caso, cliente ou publicação. |
 
-Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
+Logout e refresh usam a sessão da própria requisição; o corpo pode ser vazio.
 
 ### Usuários (somente `admin`)
 
@@ -133,21 +133,24 @@ Logout e refresh extraem o token do cabeçalho bearer; o corpo pode ser vazio.
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/clientes` | `clientes.visualizar`; aceita `page`, `per_page` (1–100) e `search` (nome, e-mail ou CPF/CNPJ). |
+| `GET` | `/api/clientes` | `clientes.visualizar`; aceita `page`, `per_page` (1–100) e `search` (nome, e-mail ou CPF/CNPJ). `excluidos=1` lista os excluídos e exige `clientes.excluir`. |
 | `POST` | `/api/clientes` | `clientes.criar`; campos definidos em `StoreClienteRequest`; aceita `foto_perfil` em multipart. |
 | `GET` | `/api/clientes/{cliente}` | `clientes.visualizar`. |
 | `PUT` | `/api/clientes/{cliente}` | `clientes.editar`; campos parciais definidos em `UpdateClienteRequest`. |
-| `DELETE` | `/api/clientes/{cliente}` | `clientes.excluir`. |
+| `DELETE` | `/api/clientes/{cliente}` | `clientes.excluir`; pode ser desfeito. |
+| `POST` | `/api/clientes/{cliente}/restaurar` | `clientes.excluir`; restaura um cliente excluído. |
 
 ### Casos
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `categoria_id`, `advogado_id` e `abertos=1` (status `aberto` ou `em_andamento`). Cada item traz `advogado.desativado`. |
+| `GET` | `/api/casos` | `casos.visualizar`; paginação `page`, `per_page` (1–100), busca `search` (título, número CNJ ou categoria), filtros `status`, `categoria_id`, `advogado_id` e `abertos=1` (status `aberto` ou `em_andamento`). `excluidos=1` lista os excluídos e exige `casos.excluir`. Cada item traz `advogado.desativado`. |
+| `GET` | `/api/casos/responsaveis` | `casos.criar` ou `casos.editar`; lista `id` e `name` dos usuários ativos. `incluir={id}` acrescenta esse usuário mesmo desativado. |
 | `POST` | `/api/casos` | `casos.criar`; campos em `StoreCasoRequest`; `advogado_id` de usuário desativado responde `422` com `validation.advogado_id.inactive` (na edição, manter o valor atual é aceito). Para anexos use multipart `anexos[]`; pode incluir `categorias[]` e `clientes[index][id/papel]`. |
 | `GET` | `/api/casos/{caso}` | `casos.visualizar`. |
-| `PUT` | `/api/casos/{caso}` | `casos.editar`; aceita os campos de atualização, `anexos[]` e `anexos_remover[]`. |
-| `DELETE` | `/api/casos/{caso}` | `casos.excluir`. |
+| `PUT` | `/api/casos/{caso}` | `casos.editar`; aceita os campos de atualização, `categorias[]`, `clientes[index][id/papel]` (substitui a lista), `anexos[]` e `anexos_remover[]`, tudo em uma única gravação. Campo opcional enviado vazio é limpo. |
+| `DELETE` | `/api/casos/{caso}` | `casos.excluir`; pode ser desfeito. |
+| `POST` | `/api/casos/{caso}/restaurar` | `casos.excluir`; restaura um caso excluído. |
 | `POST` | `/api/casos/{caso}/clientes` | `casos.editar`; associa clientes usando `clientes: [{id, papel}]`. |
 | `PUT` | `/api/casos/{caso}/clientes` | `casos.editar`; sincroniza a lista de clientes (a lista pode ser vazia). |
 | `DELETE` | `/api/casos/{caso}/clientes/{cliente}` | `casos.editar`; desvincula cliente. |
@@ -161,7 +164,7 @@ Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. Papéis de c
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/compromissos` | `compromissos.visualizar`; aceita `visao=pessoal`, `periodo=today|week|month|upcoming` (`upcoming`: de hoje em diante), `responsavel_id` e `status`. `criador.desativado` marca responsável desativado. |
+| `GET` | `/api/compromissos` | `compromissos.visualizar`; aceita `visao=pessoal`, `periodo=today|week|month|upcoming|overdue|all` (`upcoming`: de hoje em diante; `overdue`: pendentes com data ou hora vencida; `all`: todos, do mais novo ao mais antigo), `de` e `ate` (`YYYY-MM-DD`), `tipo`, `responsavel_id`, `status`, `page` e `per_page` (padrão e máximo 100). `criador.desativado` marca responsável desativado. |
 | `GET` | `/api/compromissos/responsaveis` | `compromissos.criar` ou `compromissos.editar`; lista `id` e `name` dos usuários ativos. `incluir={id}` acrescenta esse usuário mesmo desativado, com `desativado: true`. |
 | `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id` (responsável desativado responde `422` com `validation.user_id.inactive`; na edição, manter o atual é aceito), `anexo` (PDF, DOC, DOCX, JPG, JPEG ou PNG, até 10 MB) ou `starts_at`. |
 | `GET` | `/api/compromissos/{compromisso}` | `compromissos.visualizar`. |
@@ -178,7 +181,7 @@ Estas rotas são autenticadas e usam permissões `publicacoes.*`. Para leitura p
 
 | Método | Caminho | Permissão/descrição |
 | --- | --- | --- |
-| `GET` | `/api/publicacoes` | `publicacoes.visualizar`. |
+| `GET` | `/api/publicacoes` | `publicacoes.visualizar`; `page` e `per_page` (1–100). Traz `trecho` e `tempo_leitura`, sem `conteudo`. |
 | `POST` | `/api/publicacoes` | `publicacoes.criar`; consulte `StorePublicacaoRequest`. |
 | `GET` | `/api/publicacoes/{publicacao}` | `publicacoes.visualizar`. |
 | `PUT` | `/api/publicacoes/{publicacao}` | `publicacoes.editar`; pode receber anexos e lista `anexos_remover`. |
@@ -194,10 +197,10 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 
 | Método | Caminho | Descrição |
 | --- | --- | --- |
-| `GET` | `/api/notificacoes` | Lista até 30 notificações recentes e sincroniza lembretes de compromissos. |
+| `GET` | `/api/notificacoes` | Lista até 30 notificações recentes. Os lembretes são criados pelo agendador e ao gravar compromissos. |
 | `PATCH` | `/api/notificacoes/{notificacao}/lida` | Marca uma notificação própria como lida. |
 | `PATCH` | `/api/notificacoes/lidas` | Marca todas as notificações próprias como lidas. |
-| `DELETE` | `/api/notificacoes` | Apaga notificações próprias; corpo opcional `ids: string[]`. Sem `ids`, apaga todas as próprias. |
+| `DELETE` | `/api/notificacoes` | Descarta notificações próprias, que deixam de aparecer; corpo opcional `ids: string[]`. Sem `ids`, descarta todas as próprias. |
 
 ### Integração WhatsApp (somente `admin`)
 
@@ -209,6 +212,7 @@ Status: `rascunho`, `publicado`, `arquivado`. Limites e formatos de arquivos est
 | `POST` | `/api/admin/whatsapp/messages/{notificacao}/retry` | Reenfileira um lembrete com falha, se os lembretes estiverem ativos e o responsável tiver celular e estiver ativo. |
 | `GET` | `/api/admin/whatsapp/status` | Estado da conexão Baileys, telefone pareado e `qr_pending` (verdadeiro quando há QR aguardando leitura). |
 | `GET` | `/api/admin/whatsapp/qr` | QR temporário para parear a sessão; disponível enquanto o serviço aguarda leitura. |
+| `POST` | `/api/admin/whatsapp/disconnect` | Desconecta o aparelho pareado; para voltar a enviar é preciso ler um novo QR. |
 | `POST` | `/api/admin/whatsapp/test-message` | Envia uma mensagem de teste; corpo `phone` e `message` com o texto. O número segue a mesma regra dos lembretes; se for inválido, responde `422`. |
 
 Os lembretes de compromisso do dia são enviados ao responsável por meio da fila `whatsapp`. O número usado é o celular do perfil (advogado ou funcionário); se estiver vazio, vale o `celular` do usuário, que só pode ser cadastrado para administradores (`POST/PUT /api/users` e `PUT /api/profile`; em outro papel a API responde `422` com `validation.celular.prohibited`). O horário padrão pode ser alterado na tela administrativa do WhatsApp; antes da primeira alteração, o sistema usa `COMPROMISSO_LEMBRETE_HORARIO` (padrão `07:00`). Configure também `BAILEYS_SERVICE_URL` e `BAILEYS_SERVICE_TOKEN` no Laravel e no processo Node em `backend/whatsapp`. Instruções para iniciar o serviço e parear a sessão estão em [`whatsapp/README.md`](../whatsapp/README.md).
@@ -236,7 +240,7 @@ Cada comunicação traz `texto` (original do DJEN, muitas vezes em HTML) e `text
 
 As execuções têm status `queued`, `running`, `completed` ou `failed`, contadores de páginas/comunicações criadas/atualizadas e `last_error` quando falham. A primeira execução de um caso ou advogado, e a primeira depois de trocar o número do processo ou a OAB, busca os últimos `DJEN_BACKFILL_DAYS` dias (padrão 60). Após uma execução bem-sucedida, o próximo pedido usa o checkpoint concluído com sobreposição de três dias para capturar publicações atrasadas; a chave externa `djen_id` mantém a gravação idempotente. Os jobs usam a fila `djen`, com até três tentativas e espera progressiva. O padrão limita cada consulta a 20 páginas (`DJEN_MAX_PAGES`); acima disso, o período é dividido em partes menores e a busca continua. A execução só falha, sem avançar o checkpoint, se um único dia passar do limite.
 
-Toda falha grava `error_code`: `geo_block` (403, servidor fora do Brasil), `http_error` (outro erro HTTP), `unavailable` (sem conexão), `page_limit` (um dia acima do limite), `lawyer_removed` ou `unknown`. 403, demais erros 4xx e limite de páginas falham na hora, sem novas tentativas; erros 5xx, 408, 425, 429 e falhas de conexão usam as tentativas do job. Na falha final, cada administrador ativo recebe a notificação `DJEN_SINCRONIZACAO_FALHOU` com `dados.motivo`, `dados.dia` e `dados.quantidade`: uma por motivo e por dia, cujo contador sobe a cada nova falha. Advogado removido não gera notificação.
+Toda falha grava `error_code`: `geo_block` (403, servidor fora do Brasil), `http_error` (outro erro HTTP), `unavailable` (sem conexão), `page_limit` (um dia acima do limite), `lawyer_removed`, `expired` (execução parada na fila por mais de 24 horas ou rodando há mais de 2 horas, liberada para nova tentativa) ou `unknown`. 403, demais erros 4xx e limite de páginas falham na hora, sem novas tentativas; erros 5xx, 408, 425, 429 e falhas de conexão usam as tentativas do job. Na falha final, cada administrador ativo recebe a notificação `DJEN_SINCRONIZACAO_FALHOU` com `dados.motivo`, `dados.dia` e `dados.quantidade`: uma por motivo e por dia, cujo contador sobe a cada nova falha. Advogado removido não gera notificação.
 
 Para processar os jobs, configure `QUEUE_CONNECTION=database`, aplique as migrations e mantenha um worker ativo, por exemplo `php artisan queue:work --queue=djen,whatsapp,default --tries=3 --timeout=1800`. O comando diário `php artisan djen:sincronizar` também apenas enfileira as execuções, e só quando `DJEN_SYNC_ENABLED=true`. Exemplos de Supervisor e do cron estão no `README.md` do backend.
 
@@ -451,7 +455,7 @@ curl "$API_URL/api/casos?page=1&per_page=10&search=contrato" \
 
 ## Paginação e fontes do contrato
 
-Use os parâmetros `page` e `per_page` e leia o total em `meta.total`. Limite atual de `per_page`: 100 nas listagens que aceitam paginação. `GET /api/compromissos` e `GET /api/notificacoes` têm regras próprias; compromissos não expõe paginação nesta versão e notificações limita a lista a 30.
+Use os parâmetros `page` e `per_page` e leia o total em `meta.total`. Limite atual de `per_page`: 100 nas listagens que aceitam paginação. `GET /api/notificacoes` é a exceção: não tem paginação e limita a lista a 30.
 
 Para conferir as rotas instaladas no ambiente:
 
