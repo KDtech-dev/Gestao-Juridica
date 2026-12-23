@@ -33,12 +33,12 @@
     "deactivated": "Desactivado"
   },
   "branding": {
-    "appName": "Central Jurídico",
+    "appName": "Gestão Jurídica",
     "tagline": "Gestión jurídica inteligente y moderna"
   },
   "auth": {
     "login": {
-      "brand": "Central Jurídico",
+      "brand": "Gestão Jurídica",
       "title": "Iniciar sesión",
       "subtitle": "Accede a tu cuenta para continuar.",
       "email": "Correo electrónico",
@@ -1139,7 +1139,7 @@
     "home": {
       "hero": {
         "title": "Gestión jurídica en un solo lugar",
-        "subtitle": "Organiza casos, clientes, citas y equipo fácilmente con Central Jurídico.",
+        "subtitle": "Organiza casos, clientes, citas y equipo fácilmente con Gestão Jurídica.",
         "cta": "Consulta Gratuita"
       },
       "publicacoes": {
@@ -1148,7 +1148,7 @@
       },
       "about": {
         "title": "Sobre el Sistema",
-        "paragraph1": "Central Jurídico es una plataforma creada para apoyar la gestión de las actividades jurídicas en un solo lugar. Con una interfaz práctica y organizada, ayuda a los equipos a dar seguimiento a casos, clientes, citas y tareas diarias con mayor claridad.",
+        "paragraph1": "Gestão Jurídica es una plataforma creada para apoyar la gestión de las actividades jurídicas en un solo lugar. Con una interfaz práctica y organizada, ayuda a los equipos a dar seguimiento a casos, clientes, citas y tareas diarias con mayor claridad.",
         "paragraph2": "Además de centralizar la información, la plataforma ofrece herramientas para organizar la agenda, gestionar publicaciones y facilitar la colaboración entre profesionales. Esta sección es un ejemplo de presentación del sistema y puede personalizarse para destacar las funciones y ventajas más importantes para cada equipo.",
         "details": "El sistema reúne herramientas para organizar información jurídica, dar seguimiento a tareas y plazos, gestionar clientes y mantener al equipo coordinado. Sus funciones pueden adaptarse a las necesidades de cada organización para lograr una rutina más eficiente, transparente y fácil de supervisar.",
         "readMore": "Leer más",
@@ -1196,7 +1196,7 @@
       }
     },
     "header": {
-      "title": "Central Jurídico",
+      "title": "Gestão Jurídica",
       "home": "Inicio",
       "publications": "Publicaciones",
       "team": "Equipo",
@@ -1216,7 +1216,7 @@
       }
     },
     "footer": {
-      "title": "Central Jurídico",
+      "title": "Gestão Jurídica",
       "cta": {
         "title": "Agenda tu primera consulta jurídica sin costo.",
         "subtitle": "Atención con análisis técnico y orientación estratégica, con claridad desde el primer contacto.",

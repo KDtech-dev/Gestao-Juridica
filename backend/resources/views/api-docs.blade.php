@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Documentação da API | Central Jurídica</title>
+    <title>Documentação da API | Gestão Jurídica</title>
     <style>
         :root {
             color-scheme: light;
@@ -111,9 +111,9 @@
 </head>
 <body>
     <header>
-        <img class="brand-logo" src="/images/central-juridico-logo.png" alt="Logo Central Jurídico" width="58" height="58">
+        <img class="brand-logo" src="/images/central-juridico-logo.png" alt="Logo Gestão Jurídica" width="58" height="58">
         <div class="brand-copy">
-            <strong>Central Jurídica · Backend</strong>
+            <strong>Gestão Jurídica · Backend</strong>
             <p>Referência de endpoints, autenticação e permissões</p>
         </div>
     </header>

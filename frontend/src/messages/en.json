@@ -33,12 +33,12 @@
     "deactivated": "Deactivated"
   },
   "branding": {
-    "appName": "Central Jurídico",
+    "appName": "Gestão Jurídica",
     "tagline": "Intelligent and modern legal management"
   },
   "auth": {
     "login": {
-      "brand": "Central Jurídico",
+      "brand": "Gestão Jurídica",
       "title": "Login",
       "subtitle": "Access your account to continue.",
       "email": "Email",
@@ -1139,7 +1139,7 @@
     "home": {
       "hero": {
         "title": "Legal management in one place",
-        "subtitle": "Organize cases, clients, appointments, and your team with ease using Central Jurídico.",
+        "subtitle": "Organize cases, clients, appointments, and your team with ease using Gestão Jurídica.",
         "cta": "Free Consultation"
       },
       "publicacoes": {
@@ -1148,7 +1148,7 @@
       },
       "about": {
         "title": "About the System",
-        "paragraph1": "Central Jurídico is a platform designed to support the management of legal workflows in one place. With a practical, organized interface, it helps teams track cases, clients, appointments, and day-to-day activities more clearly.",
+        "paragraph1": "Gestão Jurídica is a platform designed to support the management of legal workflows in one place. With a practical, organized interface, it helps teams track cases, clients, appointments, and day-to-day activities more clearly.",
         "paragraph2": "In addition to bringing information together, the platform provides tools to organize calendars, manage publications, and make collaboration easier. This section is an example overview of the system and can be customized to highlight the features and benefits that matter most to your team.",
         "details": "The system brings together tools for organizing legal information, tracking tasks and deadlines, managing clients, and keeping teams aligned. Its features can be tailored to each organization, helping create a more efficient, transparent, and manageable workflow.",
         "readMore": "Read more",
@@ -1196,7 +1196,7 @@
       }
     },
     "header": {
-      "title": "Central Jurídico",
+      "title": "Gestão Jurídica",
       "home": "Home",
       "publications": "Publications",
       "team": "Team",
@@ -1216,7 +1216,7 @@
       }
     },
     "footer": {
-      "title": "Central Jurídico",
+      "title": "Gestão Jurídica",
       "cta": {
         "title": "Schedule your first legal consultation at no cost.",
         "subtitle": "Service with technical analysis and strategic guidance, with clarity from the first contact.",

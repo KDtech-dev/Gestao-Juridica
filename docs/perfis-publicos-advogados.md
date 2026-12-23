@@ -10,7 +10,7 @@
 - Hero, apresentação, especialidades, OAB, contato institucional e até três outros profissionais. Conteúdo ausente não gera seções vazias. Não há formação, cargo ou experiência no contrato público atual.
 - Reutiliza Header, Footer, Avatar e LawyerProfileCard; mantém a interface MUI e o provider de next-intl existente. Busca, identificação, 404, redirecionamento e metadata permanecem no servidor; a apresentação segue o padrão cliente MUI/next-intl do projeto.
 - Cards da Home são links completos, com foco visível e hover, sem texto “Ver perfil”. Cards relacionados têm essa ação textual.
-- Usa a marca real configurada no projeto, “Central Jurídica”, no título SEO. Descrição vem do resumo, limitada a 160 caracteres. Open Graph inclui foto quando há URL pública absoluta; omite quando ausente ou relativa.
+- Usa a marca real configurada no projeto, “Gestão Jurídica”, no título SEO. Descrição vem do resumo, limitada a 160 caracteres. Open Graph inclui foto quando há URL pública absoluta; omite quando ausente ou relativa.
 - URLs de fotos locais são convertidas para `/storage/...`, servido pelo proxy existente; esquemas inválidos são descartados. Avatar reutiliza o fallback nativo em fotos ausentes/quebradas.
 - O telefone que já estava no Footer foi extraído para configuração compartilhada, sem trocar o número. Os botões usam a mensagem traduzida existente.
 

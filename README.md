@@ -179,7 +179,7 @@ Também é possível passar os dados em opções: `php artisan usuarios:criar-ad
 
 Os demais usuários são criados pela tela de usuários. O sistema envia um convite por e-mail e a própria pessoa define a senha em `/definir-senha`; o link vale 72 horas e só pode ser usado uma vez. Por isso, antes de cadastrar usuários, configure no `.env`:
 
-- `APP_NAME`: nome exibido nos e-mails (padrão `Central Jurídico`);
+- `APP_NAME`: nome exibido nos e-mails (padrão `Gestão Jurídica`);
 - `FRONTEND_URL`: endereço do frontend usado nos links dos e-mails;
 - `MAIL_MAILER`, `MAIL_FROM_ADDRESS` e `MAIL_FROM_NAME`: envio de e-mail. O `.env.example` usa o Resend (`MAIL_MAILER=resend`), que exige `RESEND_API_KEY`; com SMTP, use `MAIL_MAILER=smtp` e preencha `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD`.
 

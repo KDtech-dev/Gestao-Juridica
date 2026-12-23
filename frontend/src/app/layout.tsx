@@ -36,7 +36,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: `${BRANDING.appName} - Sistema de Gestão Jurídica`,
+  title: BRANDING.appName,
   applicationName: BRANDING.appName,
   icons: { icon: [{ url: logoSrc, type: "image/png" }], apple: logoSrc },
   description:

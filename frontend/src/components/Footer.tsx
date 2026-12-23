@@ -126,7 +126,7 @@ export function Footer() {
                 <Box
                   component="img"
                   src={logoSrc}
-                  alt="Central Jurídico"
+                  alt="Gestão Jurídica"
                   sx={{
                     width: 100,
                     height: 100,
