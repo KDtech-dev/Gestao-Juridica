@@ -18,12 +18,12 @@ use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
 use App\Support\Locales;
+use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\ImageManagerInterface;
@@ -183,34 +183,32 @@ class UserService
 
     public function atualizarFotoPerfil(User $user, UploadedFile $foto): User
     {
-        if ($user->foto_perfil) {
-            Storage::disk('public')->delete($user->foto_perfil);
-        }
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($user, $foto) {
+            $caminho = "usuarios/{$user->id}/profile/".hash_file('sha1', $foto->getRealPath()).'.jpg';
+            $imagem = $this->imageManager
+                ->decode($foto)
+                ->scale(width: 500, height: 500)
+                ->encodeUsingFormat(Format::JPEG, quality: 85);
 
-        $hash = hash_file('sha1', $foto->getRealPath());
-        $diretorio = "usuarios/{$user->id}/profile";
-        $caminhoRelativo = "{$diretorio}/{$hash}.jpg";
+            if ($user->foto_perfil !== $caminho) {
+                $arquivos->apagar($user->foto_perfil, 'public');
+            }
 
-        $imagem = $this->imageManager
-            ->decode($foto)
-            ->scale(width: 500, height: 500);
+            $arquivos->gravar('public', $caminho, (string) $imagem);
+            $user->update(['foto_perfil' => $caminho]);
 
-        $encoded = $imagem->encodeUsingFormat(Format::JPEG, quality: 85);
-
-        Storage::disk('public')->put($caminhoRelativo, (string) $encoded);
-        $user->update(['foto_perfil' => $caminhoRelativo]);
-
-        return $user->fresh();
+            return $user->fresh();
+        });
     }
 
     public function removerFotoPerfil(User $user): User
     {
-        if ($user->foto_perfil) {
-            Storage::disk('public')->delete($user->foto_perfil);
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($user) {
+            $arquivos->apagar($user->foto_perfil, 'public');
             $user->update(['foto_perfil' => null]);
-        }
 
-        return $user->fresh();
+            return $user->fresh();
+        });
     }
 
     private function atualizarFuncionario(User $user, array $dados): void

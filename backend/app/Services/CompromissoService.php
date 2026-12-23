@@ -3,10 +3,10 @@
 namespace App\Services;
 
 use App\Models\Compromisso;
+use App\Support\TransacaoComArquivos;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class CompromissoService
 {
@@ -80,58 +80,43 @@ class CompromissoService
     public function criar(array $dados): Compromisso
     {
         unset($dados['starts_at'], $dados['startsAt']);
-
-        if (isset($dados['anexo']) && $dados['anexo'] instanceof UploadedFile) {
-            $dados['anexo'] = $dados['anexo']
-                ->store('compromissos', 'local');
-        }
-
         $dados['user_id'] = $dados['user_id'] ?? Auth::id();
 
-        $compromisso = Compromisso::create($dados);
-
-        app(NotificacaoService::class)->registrarCompromissoCriado($compromisso);
-
-        return $compromisso;
-    }
-
-    public function atualizar(
-        Compromisso $compromisso,
-        array $dados
-    ): Compromisso {
-        unset($dados['starts_at'], $dados['startsAt']);
-
-        if (isset($dados['anexo']) && $dados['anexo'] instanceof UploadedFile) {
-
-            if ($compromisso->anexo) {
-                Storage::disk('local')
-                    ->delete($compromisso->anexo);
-                Storage::disk('public')
-                    ->delete($compromisso->anexo);
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($dados) {
+            if (($dados['anexo'] ?? null) instanceof UploadedFile) {
+                $dados['anexo'] = $arquivos->guardar($dados['anexo'], 'compromissos', 'local');
             }
 
-            $dados['anexo'] = $dados['anexo']
-                ->store('compromissos', 'local');
-        }
+            $compromisso = Compromisso::create($dados);
+            app(NotificacaoService::class)->registrarCompromissoCriado($compromisso);
 
-        $compromisso->update($dados);
+            return $compromisso;
+        });
+    }
 
-        app(NotificacaoService::class)->sincronizarCompromissoAtualizado($compromisso);
+    public function atualizar(Compromisso $compromisso, array $dados): Compromisso
+    {
+        unset($dados['starts_at'], $dados['startsAt']);
 
-        return $compromisso;
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($compromisso, $dados) {
+            if (($dados['anexo'] ?? null) instanceof UploadedFile) {
+                $arquivos->apagar($compromisso->anexo, 'local', 'public');
+                $dados['anexo'] = $arquivos->guardar($dados['anexo'], 'compromissos', 'local');
+            }
+
+            $compromisso->update($dados);
+            app(NotificacaoService::class)->sincronizarCompromissoAtualizado($compromisso);
+
+            return $compromisso;
+        });
     }
 
     public function deletar(Compromisso $compromisso): void
     {
-        app(NotificacaoService::class)->removerNotificacoesDoCompromisso($compromisso);
-
-        if ($compromisso->anexo) {
-            Storage::disk('local')
-                ->delete($compromisso->anexo);
-            Storage::disk('public')
-                ->delete($compromisso->anexo);
-        }
-
-        $compromisso->delete();
+        TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($compromisso): void {
+            app(NotificacaoService::class)->removerNotificacoesDoCompromisso($compromisso);
+            $arquivos->apagar($compromisso->anexo, 'local', 'public');
+            $compromisso->delete();
+        });
     }
 }

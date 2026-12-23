@@ -3,10 +3,10 @@
 namespace App\Services;
 
 use App\Models\Caso;
+use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class CasoService
 {
@@ -64,7 +64,7 @@ class CasoService
 
     public function createCaso(array $data): Caso
     {
-        return DB::transaction(function () use ($data) {
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($data) {
             $clientes = $data['clientes'] ?? [];
             $categorias = $data['categorias'] ?? null;
             $anexos = $data['anexos'] ?? [];
@@ -81,7 +81,7 @@ class CasoService
             }
 
             if (! empty($anexos)) {
-                $this->storeAnexos($caso, $anexos);
+                $this->storeAnexos($caso, $anexos, $arquivos);
             }
 
             return $caso->load(['clientes', 'advogado', 'categorias', 'anexos']);
@@ -90,7 +90,7 @@ class CasoService
 
     public function updateCaso(Caso $caso, array $data): Caso
     {
-        return DB::transaction(function () use ($caso, $data) {
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($caso, $data) {
             $categorias = $data['categorias'] ?? null;
             $anexosNovos = $data['anexos'] ?? [];
             $anexosRemover = $data['anexos_remover'] ?? [];
@@ -104,11 +104,11 @@ class CasoService
             }
 
             if (! empty($anexosNovos)) {
-                $this->storeAnexos($caso, $anexosNovos);
+                $this->storeAnexos($caso, $anexosNovos, $arquivos);
             }
 
             if (! empty($anexosRemover)) {
-                $this->removeAnexos($caso, $anexosRemover);
+                $this->removeAnexos($caso, $anexosRemover, $arquivos);
             }
 
             return $caso->fresh(['clientes', 'advogado', 'categorias', 'anexos']);
@@ -161,14 +161,14 @@ class CasoService
         return $caso->load(['clientes', 'advogado', 'categorias', 'anexos']);
     }
 
-    private function storeAnexos(Caso $caso, array $anexos): void
+    private function storeAnexos(Caso $caso, array $anexos, TransacaoComArquivos $arquivos): void
     {
         foreach ($anexos as $anexo) {
             if (! $anexo instanceof UploadedFile) {
                 continue;
             }
 
-            $path = $anexo->store("casos/{$caso->id}/anexos", 'local');
+            $path = $arquivos->guardar($anexo, "casos/{$caso->id}/anexos", 'local');
 
             $caso->anexos()->create([
                 'nome_arquivo' => $anexo->getClientOriginalName(),
@@ -177,7 +177,7 @@ class CasoService
         }
     }
 
-    private function removeAnexos(Caso $caso, array $anexoIds): void
+    private function removeAnexos(Caso $caso, array $anexoIds, TransacaoComArquivos $arquivos): void
     {
         if (empty($anexoIds)) {
             return;
@@ -186,12 +186,8 @@ class CasoService
         $caso->anexos()
             ->whereIn('uuid', $anexoIds)
             ->get()
-            ->each(function ($anexo): void {
-                if ($anexo->arquivo) {
-                    Storage::disk('local')->delete($anexo->arquivo);
-                    Storage::disk('public')->delete($anexo->arquivo);
-                }
-
+            ->each(function ($anexo) use ($arquivos): void {
+                $arquivos->apagar($anexo->arquivo, 'local', 'public');
                 $anexo->delete();
             });
     }
