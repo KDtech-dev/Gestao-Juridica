@@ -14,6 +14,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  segredos:
+    name: Segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Procurar segredos nos arquivos versionados
+        run: backend/scripts/verificar-segredos.sh
+
   backend:
     name: Backend
     runs-on: ubuntu-latest
