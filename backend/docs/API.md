@@ -158,7 +158,7 @@ Logout e refresh usam a sessão da própria requisição; o corpo pode ser vazio
 | `GET` | `/api/casos/{caso}/anexos/{anexo}/download` | `casos.visualizar`; baixa anexo protegido. |
 | `POST` | `/api/casos/{caso}/sincronizar-djen` | `djen.sincronizar`; limita a 6 solicitações por minuto. |
 
-Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. Papéis de cliente no caso: `autor`, `réu`, `interveniente`, `testemunha`.
+Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. O status `encerrado` exige `data_encerramento` (`422` com `validation.data_encerramento.required`); casos encerrados sem data antes desta regra continuam editáveis. Papéis de cliente no caso: `autor`, `réu`, `interveniente`, `testemunha`.
 
 ### Compromissos
 

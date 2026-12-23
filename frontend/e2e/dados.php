@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleEnum;
+use App\Models\Caso;
 use App\Models\Cliente;
 use App\Models\Compromisso;
 use App\Models\User;
@@ -19,6 +20,14 @@ $admin = User::factory()->comPapel(RoleEnum::ADMIN)->create([
 ]);
 User::factory()->comPapel(RoleEnum::ADVOGADO)->create(['name' => 'Advogado Teste', 'password' => $senha]);
 Cliente::factory()->create(['name' => 'Cliente Teste']);
+Caso::factory()->create([
+    'titulo' => 'Caso para encerrar',
+    'numero_processo' => null,
+    'status' => 'aberto',
+    'data_abertura' => '2026-01-10',
+    'data_encerramento' => null,
+    'advogado_id' => null,
+]);
 Compromisso::factory()->create([
     'user_id' => $admin->id,
     'titulo' => 'Prazo vencido de teste',

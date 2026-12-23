@@ -68,6 +68,13 @@ class UpdateCasoRequest extends FormRequest
                 ? $this->input('data_encerramento')
                 : $this->caso->data_encerramento?->toDateString();
 
+            $status = $this->input('status') ?? $this->caso->status;
+            $jaEstavaSemData = $this->caso->status === 'encerrado' && ! $this->caso->data_encerramento;
+
+            if ($status === 'encerrado' && ! $encerramento && ! $jaEstavaSemData) {
+                $validator->errors()->add('data_encerramento', 'validation.data_encerramento.required');
+            }
+
             if (! $abertura || ! $encerramento) {
                 return;
             }

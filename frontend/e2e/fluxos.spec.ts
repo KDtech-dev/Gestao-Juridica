@@ -77,6 +77,25 @@ test("cria caso com advogado e cliente e edita em uma gravação", async ({ page
   await expect(page.getByText("Nenhum cliente vinculado a este caso.")).toBeVisible();
 });
 
+test("encerrar caso exige a data de encerramento", async ({ page }) => {
+  await usarSessao(page);
+  await page.goto("/casos");
+  await page.getByRole("row", { name: /Caso para encerrar/ }).getByRole("button", { name: "Editar" }).click();
+  await page.getByLabel("Status").click();
+  await page.getByRole("option", { name: "Encerrado" }).click();
+
+  const data = page.locator('input[name="data_encerramento"]');
+  await expect(data).toHaveAttribute("required", "");
+  await page.locator("form").evaluate((form: HTMLFormElement) => { form.noValidate = true; });
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByText("Informe a data de encerramento para encerrar o caso.")).toBeVisible();
+
+  await data.fill("2026-02-10");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page).toHaveURL(/\/casos$/);
+  await expect(page.getByRole("row", { name: /Caso para encerrar/ })).toContainText("Encerrado");
+});
+
 test("caso que não carrega mostra erro e não abre o formulário", async ({ page }) => {
   await usarSessao(page);
   await page.goto("/casos/01a00000-0000-7000-8000-000000000000/editar");

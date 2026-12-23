@@ -114,9 +114,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
     useState<PapelClienteCaso>("autor");
   const [anexosExistentes, setAnexosExistentes] = useState<CasoAnexoType[]>([]);
 
+  const [jaEncerradoSemData, setJaEncerradoSemData] = useState(false);
+
   const casoSchema = useMemo(
-    () => (isCreate ? createCasoSchema(tv) : updateCasoSchema(tv)),
-    [isCreate, tv],
+    () => (isCreate ? createCasoSchema(tv) : updateCasoSchema(tv, jaEncerradoSemData)),
+    [isCreate, tv, jaEncerradoSemData],
   );
 
   const methods = useForm<CreateCasoPayload>({
@@ -144,6 +146,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
     formState: { isDirty },
   } = methods;
   const numeroProcessoAtual = useWatch({ control, name: "numero_processo" });
+  const statusAtual = useWatch({ control, name: "status" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -218,6 +221,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
         setClientesSelecionados(clientes);
         setClientesIniciais(clientes);
         setAnexosExistentes(caso.anexos ?? []);
+        setJaEncerradoSemData(caso.status === "encerrado" && !caso.data_encerramento);
         setAdvogadoInicial(caso.advogado ?? null);
         concluir(false);
       })
@@ -489,6 +493,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
                     field="data_encerramento"
                     label={t("fields.closingDate")}
                     type="date"
+                    required={!isView && statusAtual === "encerrado" && !jaEncerradoSemData}
                     disabled={isView}
                   />
 

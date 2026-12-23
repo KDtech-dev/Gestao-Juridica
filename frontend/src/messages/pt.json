@@ -1765,6 +1765,7 @@
       "invalid": "Informe uma data de abertura válida."
     },
     "data_encerramento": {
+      "required": "Informe a data de encerramento para encerrar o caso.",
       "invalid": "Informe uma data de encerramento válida.",
       "after_or_equal": "A data de encerramento deve ser igual ou posterior à data de abertura."
     },
