@@ -190,3 +190,66 @@ test("agenda busca só o mês exibido", async ({ page }) => {
   await page.getByRole("button", { name: "Mês anterior" }).click();
   await expect.poll(() => intervalos.some((intervalo) => intervalo < inicial && intervalo.slice(8, 10) === "01")).toBe(true);
 });
+
+const pdfDe = (nome: string, bytes: number) => ({
+  name: nome,
+  mimeType: "application/pdf",
+  buffer: Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(bytes)]),
+});
+
+async function preencherCaso(page: Page, titulo: string) {
+  await page.goto("/casos/novo");
+  await page.locator('input[name="titulo"]').fill(titulo);
+  await page.locator('input[name="data_abertura"]').fill("2026-01-10");
+}
+
+test("caso aceita vários anexos que somam mais de 10 MB", async ({ page }) => {
+  await usarSessao(page);
+  await preencherCaso(page, "Caso com anexos grandes");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles([1, 2, 3].map((numero) => pdfDe(`anexo-${numero}.pdf`, 9_500_000)));
+  await page.getByRole("button", { name: "Criar caso" }).click();
+  await expect(page).toHaveURL(/\/casos$/, { timeout: 15_000 });
+  await expect(page.getByRole("row", { name: /Caso com anexos grandes/ })).toBeVisible();
+});
+
+test("anexo é enviado até o fim em conexão lenta", async ({ page, context }) => {
+  test.setTimeout(45_000);
+  await usarSessao(page);
+  await preencherCaso(page, "Caso em conexão lenta");
+  await page.locator('input[type="file"]').setInputFiles(pdfDe("anexo.pdf", 9_500_000));
+  const rede = await context.newCDPSession(page);
+  await rede.send("Network.enable");
+  await rede.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 20,
+    downloadThroughput: 5_000_000,
+    uploadThroughput: 700_000,
+  });
+  await page.getByRole("button", { name: "Criar caso" }).click();
+  await expect(page).toHaveURL(/\/casos$/, { timeout: 30_000 });
+});
+
+test("falha de conexão ao salvar mostra o motivo", async ({ page }) => {
+  await usarSessao(page);
+  await preencherCaso(page, "Caso sem conexão");
+  await page.route("**/api/casos", (route) =>
+    route.request().method() === "POST" ? route.abort("connectionfailed") : route.fallback(),
+  );
+  await page.getByRole("button", { name: "Criar caso" }).click();
+  await expect(page.getByText("Não foi possível falar com o servidor.")).toBeVisible();
+});
+
+test("tela avisa sobre anexo grande demais e sobre excesso de anexos", async ({ page }) => {
+  await usarSessao(page);
+  await preencherCaso(page, "Caso com limite");
+  const campo = page.locator('input[type="file"]');
+  await campo.setInputFiles(pdfDe("enorme.pdf", 11_000_000));
+  await expect(page.getByText(/enorme\.pdf.*passa do limite de 10 MB/)).toBeVisible();
+  await campo.setInputFiles(
+    Array.from({ length: 11 }, (_, indice) => pdfDe(`lote-${indice + 1}.pdf`, 10)),
+  );
+  await expect(page.getByText(/no máximo 10 arquivos/)).toBeVisible();
+  await expect(page.getByTitle(/^lote-/)).toHaveCount(10);
+});
