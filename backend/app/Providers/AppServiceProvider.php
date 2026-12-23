@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Builders\ResponseBuilder;
-use App\Builders\UploadBuilder;
 use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\Cliente;
@@ -12,6 +10,8 @@ use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
 use App\Observers\AuditableObserver;
+use App\Services\AuthService;
+use App\Services\IAuthService;
 use App\Validation\FieldKeyValidator;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -26,13 +26,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton('api-response', function () {
-            return new ResponseBuilder;
-        });
-
-        $this->app->singleton('api-upload', function () {
-            return new UploadBuilder;
-        });
+        $this->app->bind(IAuthService::class, AuthService::class);
     }
 
     public function boot(): void

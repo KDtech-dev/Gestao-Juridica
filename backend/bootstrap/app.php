@@ -8,7 +8,6 @@ use App\Http\Middleware\CorsHeaders;
 use App\Http\Middleware\EnsureCanManagePermissions;
 use App\Http\Middleware\NormalizeApiResponse;
 use App\Http\Middleware\TrustProxies;
-use App\Providers\ServiceServiceProvider;
 use App\Services\ResponseService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -51,9 +50,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', ApplyRequestLocale::class);
         $middleware->redirectGuestsTo(fn () => null);
     })
-    ->withProviders([
-        ServiceServiceProvider::class,
-    ])
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->renderable(function (ValidationException $e, Request $request) {
             if (! $request->is('api/*')) {

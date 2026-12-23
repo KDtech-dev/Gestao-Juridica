@@ -51,7 +51,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'email',
         'cpf',
         'celular',
-        'api_token',
         'password',
         'cor_perfil',
         'foto_perfil',
