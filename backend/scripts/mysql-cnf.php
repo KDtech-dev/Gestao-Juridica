@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel;
+
 require __DIR__.'/../vendor/autoload.php';
 
 $app = require __DIR__.'/../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
 $conexao = config('database.connections.'.config('database.default'));
 
@@ -17,7 +19,7 @@ if (($argv[1] ?? null) === '--banco') {
     exit;
 }
 
-$valor = fn ($texto) => '"'.addcslashes((string) $texto, "\\\"").'"';
+$valor = fn ($texto) => '"'.addcslashes((string) $texto, '\\"').'"';
 
 echo "[client]\n";
 echo 'user='.$valor($conexao['username'])."\n";

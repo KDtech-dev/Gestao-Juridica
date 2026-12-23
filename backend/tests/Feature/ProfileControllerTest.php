@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use App\Models\Role;
 use Tests\TestCase;
 
 class ProfileControllerTest extends TestCase
@@ -15,7 +15,7 @@ class ProfileControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        if (!extension_loaded('pdo_sqlite')) {
+        if (! extension_loaded('pdo_sqlite')) {
             $this->markTestSkipped('The pdo_sqlite extension is required.');
         }
 

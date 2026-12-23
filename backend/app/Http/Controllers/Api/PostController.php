@@ -36,7 +36,7 @@ class PostController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoPublicaResource($this->service->getPublicacaoPublicaById($id)),
+            'data' => new PublicacaoPublicaResource($this->service->getPublicacaoPublicaById($id)),
         ]);
     }
 

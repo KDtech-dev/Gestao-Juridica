@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Storage;
 
 class ClienteService
 {
-
     public function getClientes(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         $search = trim((string) ($filters['search'] ?? ''));
@@ -20,7 +19,7 @@ class ClienteService
         return Cliente::query()
             ->when(! empty($filters['excluidos']), fn ($query) => $query->onlyTrashed())
             ->with('endereco')
-            ->when($search !== '', fn($query) => $query->where(function ($query) use ($search, $documentSearch) {
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search, $documentSearch) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
 
@@ -44,7 +43,7 @@ class ClienteService
         }
 
         try {
-            return DB::transaction(fn() => Cliente::create($data));
+            return DB::transaction(fn () => Cliente::create($data));
         } catch (\Throwable $e) {
             if (isset($data['foto_perfil'])) {
                 Storage::disk('public')->delete($data['foto_perfil']);
@@ -57,10 +56,10 @@ class ClienteService
     public function updateCliente(Cliente $cliente, array $data): Cliente
     {
         $fotoAntiga = $cliente->foto_perfil;
-        $novaFoto   = null;
+        $novaFoto = null;
 
         if (isset($data['foto_perfil']) && $data['foto_perfil'] instanceof UploadedFile) {
-            $novaFoto        = $this->storeFotoPerfil($data['foto_perfil']);
+            $novaFoto = $this->storeFotoPerfil($data['foto_perfil']);
             $data['foto_perfil'] = $novaFoto;
         }
 
@@ -90,7 +89,6 @@ class ClienteService
 
         return $cliente->fresh();
     }
-
 
     public function deleteCliente(Cliente $cliente): void
     {

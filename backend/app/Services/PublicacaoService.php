@@ -11,8 +11,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Interfaces\ImageManagerInterface;
 use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class PublicacaoService
 {

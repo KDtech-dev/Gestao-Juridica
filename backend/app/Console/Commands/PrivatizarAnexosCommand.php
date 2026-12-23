@@ -46,13 +46,13 @@ class PrivatizarAnexosCommand extends Command
                 $this->privatizarArquivo($compromisso->anexo, $apply, $falhas);
             });
 
-        if (!$apply) {
+        if (! $apply) {
             $this->info("{$total} anexo(s) encontrado(s). Nenhum arquivo foi alterado; execute novamente com --apply para mover e remover as cópias públicas.");
 
             return $falhas > 0 ? self::FAILURE : self::SUCCESS;
         }
 
-        $this->info(($total - $falhas) . " anexo(s) privado(s). {$falhas} falha(s).");
+        $this->info(($total - $falhas)." anexo(s) privado(s). {$falhas} falha(s).");
 
         return $falhas > 0 ? self::FAILURE : self::SUCCESS;
     }
@@ -67,14 +67,14 @@ class PrivatizarAnexosCommand extends Command
         $existePublico = $public->exists($path);
         $existePrivado = $private->exists($path);
 
-        if (!$existePublico && !$existePrivado) {
+        if (! $existePublico && ! $existePrivado) {
             $falhas++;
             $this->error("Arquivo ausente nos dois discos: {$path}");
 
             return;
         }
 
-        if (!$apply) {
+        if (! $apply) {
             $acao = $existePublico
                 ? ($existePrivado ? 'remover cópia pública duplicada' : 'mover para o disco privado')
                 : 'já está privado';
@@ -83,9 +83,9 @@ class PrivatizarAnexosCommand extends Command
             return;
         }
 
-        if ($existePublico && !$existePrivado) {
+        if ($existePublico && ! $existePrivado) {
             $stream = $public->readStream($path);
-            if (!is_resource($stream)) {
+            if (! is_resource($stream)) {
                 $falhas++;
                 $this->error("Não foi possível ler o arquivo público: {$path}");
 
@@ -103,7 +103,7 @@ class PrivatizarAnexosCommand extends Command
                 fclose($stream);
             }
 
-            if (!$gravado || !$private->exists($path) || !$this->sameContents($public, $private, $path)) {
+            if (! $gravado || ! $private->exists($path) || ! $this->sameContents($public, $private, $path)) {
                 $private->delete($path);
                 $falhas++;
                 $this->error("A cópia privada não foi validada; o original público foi mantido: {$path}");
@@ -112,14 +112,14 @@ class PrivatizarAnexosCommand extends Command
             }
 
             $existePrivado = true;
-        } elseif ($existePublico && $existePrivado && !$this->sameContents($public, $private, $path)) {
+        } elseif ($existePublico && $existePrivado && ! $this->sameContents($public, $private, $path)) {
             $falhas++;
             $this->error("Os arquivos público e privado diferem; o original foi mantido: {$path}");
 
             return;
         }
 
-        if ($existePublico && $existePrivado && !$public->delete($path)) {
+        if ($existePublico && $existePrivado && ! $public->delete($path)) {
             $falhas++;
             $this->error("O arquivo foi copiado, mas a cópia pública não pôde ser removida: {$path}");
 
@@ -137,7 +137,7 @@ class PrivatizarAnexosCommand extends Command
         $firstStream = $first->readStream($path);
         $secondStream = $second->readStream($path);
 
-        if (!is_resource($firstStream) || !is_resource($secondStream)) {
+        if (! is_resource($firstStream) || ! is_resource($secondStream)) {
             if (is_resource($firstStream)) {
                 fclose($firstStream);
             }

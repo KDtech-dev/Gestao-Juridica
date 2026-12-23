@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\ActivityLog;
 use App\Models\Caso;
-use App\Models\ComunicacaoDjen;
 use App\Models\Compromisso;
+use App\Models\ComunicacaoDjen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CriaUsuariosComPapel;

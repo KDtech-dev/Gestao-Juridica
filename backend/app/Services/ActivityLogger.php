@@ -59,8 +59,8 @@ class ActivityLogger
     }
 
     /**
-     * @param array<int, string> $changedFields
-     * @param array<string, mixed> $details
+     * @param  array<int, string>  $changedFields
+     * @param  array<string, mixed>  $details
      */
     public function record(
         string $event,
@@ -115,7 +115,7 @@ class ActivityLogger
 
     private function subjectLabel(?Model $subject): ?string
     {
-        if (!$subject) {
+        if (! $subject) {
             return null;
         }
 

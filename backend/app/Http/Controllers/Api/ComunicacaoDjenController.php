@@ -62,14 +62,14 @@ class ComunicacaoDjenController extends Controller
         $comunicacoes = $query->paginate($filtros['por_pagina'] ?? 20);
 
         return ResponseService::success([
-                'items' => ComunicacaoDjenResource::collection($comunicacoes)->resolve($request),
-                'pagination' => [
-                    'current_page' => $comunicacoes->currentPage(),
-                    'per_page' => $comunicacoes->perPage(),
-                    'last_page' => $comunicacoes->lastPage(),
-                    'total' => $comunicacoes->total(),
-                ],
-            ]);
+            'items' => ComunicacaoDjenResource::collection($comunicacoes)->resolve($request),
+            'pagination' => [
+                'current_page' => $comunicacoes->currentPage(),
+                'per_page' => $comunicacoes->perPage(),
+                'last_page' => $comunicacoes->lastPage(),
+                'total' => $comunicacoes->total(),
+            ],
+        ]);
     }
 
     public function show(ComunicacaoDjen $comunicacaoDjen)

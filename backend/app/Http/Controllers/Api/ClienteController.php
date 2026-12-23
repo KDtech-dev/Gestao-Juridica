@@ -19,7 +19,6 @@ class ClienteController extends Controller
         protected ClienteService $clienteService
     ) {}
 
-
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([
@@ -37,7 +36,6 @@ class ClienteController extends Controller
         return ClienteResource::collection($clientes);
     }
 
-
     public function store(StoreClienteRequest $request): JsonResponse
     {
         $cliente = $this->clienteService->createCliente($request->validated());
@@ -47,7 +45,6 @@ class ClienteController extends Controller
             ->setStatusCode(201);
     }
 
-
     public function show(Cliente $cliente): ClienteResource
     {
         $cliente->loadMissing('endereco');
@@ -55,14 +52,12 @@ class ClienteController extends Controller
         return new ClienteResource($cliente);
     }
 
-
     public function update(UpdateClienteRequest $request, Cliente $cliente): ClienteResource
     {
         $cliente = $this->clienteService->updateCliente($cliente, $request->validated());
 
         return new ClienteResource($cliente);
     }
-
 
     public function restaurar(Cliente $cliente): ClienteResource
     {

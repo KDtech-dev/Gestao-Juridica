@@ -37,7 +37,7 @@ class PublicacaoController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($this->service->getPublicacaoById($id)),
+            'data' => new PublicacaoResource($this->service->getPublicacaoById($id)),
         ]);
     }
 
@@ -45,7 +45,7 @@ class PublicacaoController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($this->service->createPublicacao($request->validated())),
+            'data' => new PublicacaoResource($this->service->createPublicacao($request->validated())),
         ], 201);
     }
 
@@ -58,15 +58,17 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($publicacao),
+            'data' => new PublicacaoResource($publicacao),
         ]);
     }
+
     public function destroy(string $id)
     {
         $this->service->deletePublicacao($id);
+
         return response()->json([
             'success' => true,
-            'data'    => null,
+            'data' => null,
         ]);
     }
 

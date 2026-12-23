@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\RoleEnum;
 use App\Exceptions\DjenIndisponivelException;
-use App\Exceptions\DjenPageLimitReachedException;
 use App\Jobs\SyncDjenRunJob;
 use App\Models\Advogado;
 use App\Models\Caso;

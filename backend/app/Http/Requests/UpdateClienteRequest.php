@@ -37,41 +37,41 @@ class UpdateClienteRequest extends FormRequest
         $clienteId = $this->route('cliente')?->id ?? $this->route('cliente');
 
         return [
-            'name'            => ['sometimes', 'string', 'max:255'],
-            'cpf_cnpj'        => [
+            'name' => ['sometimes', 'string', 'max:255'],
+            'cpf_cnpj' => [
                 'sometimes',
                 'string',
                 new CpfOuCnpj,
                 new UnicoIncluindoExcluidos(Cliente::class, $clienteId),
             ],
-            'email'           => [
+            'email' => [
                 'sometimes',
                 'nullable',
                 config('app.email_dns_check') ? 'email:rfc,dns' : 'email:rfc',
                 'max:255',
                 new UnicoIncluindoExcluidos(Cliente::class, $clienteId),
             ],
-            'telefone'        => ['nullable', 'string', 'max:20'],
-            'endereco_id'     => ['nullable', 'exists:enderecos,id'],
+            'telefone' => ['nullable', 'string', 'max:20'],
+            'endereco_id' => ['nullable', 'exists:enderecos,id'],
             'data_nascimento' => ['nullable', 'date', 'before:today'],
-            'foto_perfil'     => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
+            'foto_perfil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'name.required'          => 'validation.name.required',
-            'name.max'               => 'validation.name.max',
-            'cpf_cnpj.required'      => 'validation.cpf_cnpj.required',
-            'email.required'         => 'validation.email.required',
-            'email.email'            => 'validation.email.invalid',
-            'data_nascimento.date'   => 'validation.data_nascimento.invalid',
+            'name.required' => 'validation.name.required',
+            'name.max' => 'validation.name.max',
+            'cpf_cnpj.required' => 'validation.cpf_cnpj.required',
+            'email.required' => 'validation.email.required',
+            'email.email' => 'validation.email.invalid',
+            'data_nascimento.date' => 'validation.data_nascimento.invalid',
             'data_nascimento.before' => 'validation.data_nascimento.before',
-            'foto_perfil.image'      => 'validation.foto_perfil.image',
-            'foto_perfil.mimes'      => 'validation.foto_perfil.mimes',
+            'foto_perfil.image' => 'validation.foto_perfil.image',
+            'foto_perfil.mimes' => 'validation.foto_perfil.mimes',
             'foto_perfil.dimensions' => 'validation.imagem.dimensions',
-            'foto_perfil.max'        => 'validation.foto_perfil.max',
+            'foto_perfil.max' => 'validation.foto_perfil.max',
         ];
     }
 }

@@ -6,7 +6,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 abstract class Controller
 {
-
     protected function metaDePaginacao(LengthAwarePaginator $pagina): array
     {
         return [

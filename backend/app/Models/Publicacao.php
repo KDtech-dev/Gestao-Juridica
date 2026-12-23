@@ -6,8 +6,8 @@ use App\Enums\StatusPublicacao;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Publicacao extends Model
 {
@@ -34,7 +34,7 @@ class Publicacao extends Model
     protected function casts(): array
     {
         return [
-            'status'       => StatusPublicacao::class,
+            'status' => StatusPublicacao::class,
             'publicado_em' => 'datetime',
         ];
     }

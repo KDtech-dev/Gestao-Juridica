@@ -66,7 +66,7 @@ class AnexoController extends Controller
 
         return Storage::disk($disk)->response($anexo->arquivo, $nome, [
             'Content-Type' => $mime,
-            'Content-Disposition' => $disposition . '; filename="' . addslashes($nome) . '"',
+            'Content-Disposition' => $disposition.'; filename="'.addslashes($nome).'"',
         ]);
     }
 }

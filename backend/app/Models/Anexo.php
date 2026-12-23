@@ -28,7 +28,7 @@ class Anexo extends Model
     protected static function booted(): void
     {
         static::creating(function (Anexo $anexo): void {
-            if (!$anexo->uuid) {
+            if (! $anexo->uuid) {
                 $anexo->uuid = (string) Str::uuid();
             }
         });
@@ -62,7 +62,7 @@ class Anexo extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->arquivo) {
+                if (! $this->arquivo) {
                     return null;
                 }
 

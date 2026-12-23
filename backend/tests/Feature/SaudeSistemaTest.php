@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Services\SaudeSistemaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -70,7 +71,7 @@ class SaudeSistemaTest extends TestCase
 
     public function test_acusa_api_e_site_fora_do_ar_sem_derrubar_o_comando(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::swap(new Factory);
         Http::fake(['*/up' => Http::response('', 503), '*/login' => Http::failedConnection()]);
 
         $problemas = app(SaudeSistemaService::class)->verificar();
