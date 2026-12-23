@@ -46,7 +46,7 @@ import {
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCategorias } from "@/api/ApiCategorias";
-import { getApiErrorMessage } from "@/configs/ApiError";
+import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
@@ -69,6 +69,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const t = useTranslations("internal.publicationForm");
   const tv = useTranslations("validation");
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
+  const translateError = useApiErrorTranslator();
   const isCreate = mode === "create";
   const { carregando: loading, falhou, concluir, tentarNovamente } =
     useCarregamentoDeFormulario(isCreate ? null : editId);
@@ -203,7 +204,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
       );
       router.push("/publicacoes?modo=interna");
     } catch (error) {
-      toast.error(getApiErrorMessage(error) || t("errors.save"));
+      toast.error(translateError(error) || t("errors.save"));
     } finally {
       setSaving(false);
     }

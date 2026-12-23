@@ -14,6 +14,9 @@ if (typeof window === "undefined") {
   API_BASE_URL = envUrl ? `${envUrl.replace(/\/$/, "")}/api` : "/api";
 }
 
+const TEMPO_LIMITE_MS = 10_000;
+const TEMPO_LIMITE_ENVIO_MS = 10 * 60_000;
+
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
 export const sessionHint = {
@@ -64,7 +67,11 @@ export const getAxios = ({
 
   const instance = axios.create({
     baseURL: API_BASE_URL,
-    timeout: typeof timeoutMs === "number" ? timeoutMs : 10000,
+    timeout:
+      timeoutMs ??
+      (headers["Content-Type"] === "multipart/form-data"
+        ? TEMPO_LIMITE_ENVIO_MS
+        : TEMPO_LIMITE_MS),
     headers,
     withCredentials: true,
   });

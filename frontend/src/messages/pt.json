@@ -113,6 +113,10 @@
   "branding": {
     "appName": "Central Jurídico",
     "tagline": "Gestão jurídica inteligente e moderna"
+    },
+    "connection": {
+      "timeout": "A conexão demorou demais e o envio foi interrompido. Verifique sua internet e tente de novo.",
+      "unavailable": "Não foi possível falar com o servidor. Verifique sua internet e tente de novo."
   },
   "auth": {
     "login": {
@@ -538,7 +542,8 @@
       "errors": {
         "categories": "Não foi possível carregar as categorias.",
         "save": "Erro ao salvar publicação.",
-        "draft": "Não foi possível enviar a publicação para rascunhos."
+        "draft": "Não foi possível enviar a publicação para rascunhos.",
+        "load": "Não foi possível carregar a publicação."
       },
       "draft": {
         "untitled": "Rascunho sem título",

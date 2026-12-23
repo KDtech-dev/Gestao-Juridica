@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from "@/configs/ApiError";
+import { connectionErrorKey } from "@/utils/connectionError";
 
 export type ToastSeverity = "success" | "error" | "info" | "warning";
 
@@ -59,7 +60,10 @@ export function formatToastErrorMessage(
   error: unknown,
   fallbackMessage = "Erro inesperado. Tente novamente.",
 ) {
-  const message = typeof error === "string" ? error : getApiErrorMessage(error);
+  const message =
+    typeof error === "string"
+      ? error
+      : (connectionErrorKey(error) ?? getApiErrorMessage(error));
 
   return message || fallbackMessage;
 }

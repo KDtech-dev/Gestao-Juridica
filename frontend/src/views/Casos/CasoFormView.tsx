@@ -357,7 +357,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       toast.success(isCreate ? t("toast.created") : t("toast.updated"));
       router.push(`/casos`);
     } catch (err) {
-      toast.error(translateError(err));
+      toast.error(translateError(err) || t(isCreate ? "errors.create" : "errors.update"));
     } finally {
       setSaving(false);
     }
