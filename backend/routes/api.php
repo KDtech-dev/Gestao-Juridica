@@ -21,7 +21,9 @@ use App\Http\Controllers\Api\WhatsAppController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate']);
+Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate'])
+    ->withoutMiddleware('throttle:api')
+    ->middleware('throttle:retorno-whatsapp');
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
@@ -78,7 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
     Route::put('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
-        ->middleware('role:admin');
+        ->middleware(['role:admin', 'throttle:troca-de-senha']);
 
     Route::get('/anexos/{anexo}/visualizar', [AnexoController::class, 'visualizar']);
     Route::get('/anexos/{anexo}/download', [AnexoController::class, 'download']);
@@ -88,7 +90,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [ProfileController::class, 'show']);
         Route::post('/foto', [ProfileController::class, 'updatePhoto']);
         Route::put('/', [ProfileController::class, 'update']);
-        Route::put('/password', [ProfileController::class, 'updatePassword']);
+        Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:troca-de-senha');
     });
 
     Route::prefix('clientes')->group(function () {

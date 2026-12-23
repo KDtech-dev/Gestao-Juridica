@@ -47,6 +47,18 @@ class AppServiceProvider extends ServiceProvider
 
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
+        RateLimiter::for('api', function (Request $request) {
+            if ($user = $request->user('sanctum')) {
+                return Limit::perMinute(300)->by('user:'.$user->getKey());
+            }
+
+            return Limit::perMinute(in_array($request->ip(), ['127.0.0.1', '::1'], true) ? 1200 : 120)->by('ip:'.$request->ip());
+        });
+
+        RateLimiter::for('troca-de-senha', fn (Request $request) => Limit::perMinute(5)->by('senha:'.$request->user()?->getKey()));
+
+        RateLimiter::for('retorno-whatsapp', fn (Request $request) => Limit::perMinute(600)->by('retorno:'.$request->ip()));
+
         RateLimiter::for('auth-login', function (Request $request) {
             $identifier = $request->input('identifier');
             $identifier = is_string($identifier) ? Str::lower(trim($identifier)) : '';

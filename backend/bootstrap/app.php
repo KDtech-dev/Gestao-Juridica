@@ -35,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             TrustProxies::class,
             CorsHeaders::class,
         ]);
+        $middleware->throttleApi('api');
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
@@ -66,7 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if (! $request->is('api/*')) {
                 return;
             }
-            if ($e instanceof ThrottleRequestsException && $request->is('api/auth/*')) {
+            if ($e instanceof ThrottleRequestsException) {
                 return ResponseService::exception($e, $e->getStatusCode(), 'auth.throttled');
             }
 
