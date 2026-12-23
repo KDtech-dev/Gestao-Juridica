@@ -78,7 +78,7 @@ class EnviarNotificacaoWhatsAppJob implements ShouldQueue
         $this->aguardarIntervaloEntreEnvios();
 
         try {
-            $messageId = $whatsApp->enviar($telefone, $notificacao->mensagem);
+            $messageId = $whatsApp->enviar($telefone, $notificacao->mensagem, $notificacao->id);
         } catch (WhatsAppEnvioFalhouException $exception) {
             if (! $exception->retryable) {
                 $this->fail($exception);

@@ -7,6 +7,7 @@ import makeWASocket, {
   useMultiFileAuthState,
 } from '@whiskeysockets/baileys';
 import QRCode from 'qrcode';
+import { criarRegistroDeEnvios, receberMensagem } from './mensagens.mjs';
 import { statusParaLaravel } from './status.mjs';
 
 const port = Number(process.env.PORT || 3100);
@@ -28,6 +29,7 @@ const callbackUrl = process.env.BAILEYS_CALLBACK_URL
   || 'http://127.0.0.1:8000/api/internal/whatsapp/delivery';
 const authDirectory = path.resolve(process.env.BAILEYS_AUTH_DIR || './storage/auth');
 const state = { status: 'starting', qr: null, phone: null, lastError: null };
+const envios = criarRegistroDeEnvios();
 let socket;
 let reconnectTimer;
 let resetting = false;
@@ -53,15 +55,6 @@ function json(response, statusCode, payload) {
     'cache-control': 'no-store',
   });
   response.end(JSON.stringify(payload));
-}
-
-async function readJson(request) {
-  let body = '';
-  for await (const chunk of request) {
-    body += chunk;
-    if (body.length > 16_384) throw new Error('Corpo da requisição excede o limite.');
-  }
-  return JSON.parse(body || '{}');
 }
 
 async function connect() {
@@ -213,31 +206,12 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === 'POST' && url.pathname === '/messages') {
-    try {
-      const payload = await readJson(request);
-      const phone = String(payload.phone || '').replace(/\D/g, '');
-      const message = String(payload.message || '').trim();
-
-      if (phone.length < 10 || phone.length > 15 || !message || message.length > 4096) {
-        json(response, 422, { success: false, message: 'Telefone ou mensagem inválidos.' });
-        return;
-      }
-      if (state.status !== 'connected' || !socket) {
-        json(response, 503, { success: false, message: 'WhatsApp desconectado.' });
-        return;
-      }
-
-      const [recipient] = await socket.onWhatsApp(`${phone}@s.whatsapp.net`);
-      if (!recipient?.exists) {
-        json(response, 422, { success: false, message: 'O telefone não possui uma conta WhatsApp.' });
-        return;
-      }
-
-      const result = await socket.sendMessage(recipient.jid, { text: message });
-      json(response, 202, { success: true, message_id: result?.key?.id || null });
-    } catch (error) {
-      json(response, 400, { success: false, message: error.message || 'Falha ao processar a requisição.' });
-    }
+    const resultado = await receberMensagem(request, {
+      conectado: () => state.status === 'connected' && Boolean(socket),
+      socket: () => socket,
+      envios,
+    });
+    json(response, resultado.status, resultado.corpo);
     return;
   }
 
