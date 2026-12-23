@@ -17,6 +17,7 @@ use App\Models\Endereco;
 use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
+use App\Support\LeitorDeImagem;
 use App\Support\Locales;
 use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
@@ -27,12 +28,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Intervention\Image\Format;
-use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class UserService
 {
     public function __construct(
-        private readonly ImageManagerInterface $imageManager,
+        private readonly LeitorDeImagem $leitorDeImagem,
         private readonly ActivityLogger $activityLogger,
         private readonly AccessControlService $accessControl,
         private readonly UserEmailVerificationService $emailVerification,
@@ -186,8 +186,8 @@ class UserService
     {
         return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($user, $foto) {
             $caminho = "usuarios/{$user->id}/profile/".hash_file('sha1', $foto->getRealPath()).'.jpg';
-            $imagem = $this->imageManager
-                ->decode($foto)
+            $imagem = $this->leitorDeImagem
+                ->ler($foto, 'foto_perfil')
                 ->scale(width: 500, height: 500)
                 ->encodeUsingFormat(Format::JPEG, quality: 85);
 

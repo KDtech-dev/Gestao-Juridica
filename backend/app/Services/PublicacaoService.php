@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\StatusPublicacao;
 use App\Models\Anexo;
 use App\Models\Publicacao;
+use App\Support\LeitorDeImagem;
 use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,12 +13,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Encoders\JpegEncoder;
-use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class PublicacaoService
 {
     public function __construct(
-        protected ImageManagerInterface $imageManager
+        protected LeitorDeImagem $leitorDeImagem
     ) {}
 
     public function getPublicacoes(int $porPagina = 100): LengthAwarePaginator
@@ -243,8 +243,8 @@ class PublicacaoService
 
     private function processImagem(UploadedFile $imagem, Publicacao $publicacao, TransacaoComArquivos $arquivos): string
     {
-        $encoded = (string) $this->imageManager
-            ->decode(file_get_contents($imagem->getRealPath()))
+        $encoded = (string) $this->leitorDeImagem
+            ->ler($imagem, 'imagem')
             ->scale(width: 1600)
             ->encode(new JpegEncoder(quality: 82));
 
