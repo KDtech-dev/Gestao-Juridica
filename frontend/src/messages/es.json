@@ -30,7 +30,94 @@
         "login": "Iniciar sesión de nuevo"
       }
     },
-    "deactivated": "Desactivado"
+    "deactivated": "Desactivado",
+    "formLoadError": {
+      "title": "No se pudieron cargar los datos",
+      "description": "El formulario no se abrió para evitar que la información existente se reemplace por campos vacíos.",
+      "retry": "Intentar de nuevo",
+      "back": "Volver a la lista"
+    },
+    "ui": {
+      "back": "Volver",
+      "zoomOut": "Reducir zoom",
+      "zoomReset": "Restablecer zoom",
+      "zoomIn": "Aumentar zoom",
+      "download": "Descargar",
+      "openNewTab": "Abrir en una pestaña nueva",
+      "loadingFile": "Cargando archivo...",
+      "fileLoadError": "No se pudo cargar el archivo",
+      "previewUnavailable": "Vista previa no disponible",
+      "previewUnsupported": "Este tipo de archivo no se puede ver directamente en el navegador.",
+      "close": "Cerrar",
+      "cropTitle": "Recortar imagen",
+      "cropDescription": "Ajuste el área visible antes de guardar la imagen.",
+      "cropAlt": "Imagen que se va a recortar",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "openMenu": "Abrir menú",
+      "openSideMenu": "Abrir menú lateral",
+      "notifications": "Notificaciones",
+      "changeImage": "Cambiar imagen",
+      "removeImage": "Quitar imagen",
+      "chooseFile": "Elegir archivo",
+      "view": "Ver",
+      "remove": "Quitar",
+      "attachment": "Adjunto",
+      "editor": {
+        "normalText": "Texto normal",
+        "heading1": "Título 1",
+        "heading2": "Título 2",
+        "heading3": "Título 3",
+        "linkUrl": "URL del enlace:",
+        "placeholder": "Escriba aquí...",
+        "paragraphStyle": "Estilo de párrafo",
+        "bold": "Negrita (Ctrl+B)",
+        "italic": "Cursiva (Ctrl+I)",
+        "underline": "Subrayado (Ctrl+U)",
+        "strike": "Tachado",
+        "bulletList": "Lista con viñetas",
+        "orderedList": "Lista numerada",
+        "quote": "Cita",
+        "insertLink": "Insertar enlace",
+        "removeLink": "Quitar enlace",
+        "undo": "Deshacer (Ctrl+Z)",
+        "redo": "Rehacer (Ctrl+Shift+Z)"
+      },
+      "checkingSession": "Verificando la sesión...",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "resetPassword": "Restablecer contraseña",
+      "removeClient": "Quitar cliente del caso",
+      "status": "Estado",
+      "allPublications": "Ver todas las publicaciones",
+      "unknownAuthor": "Autor no informado",
+      "publication": "Publicación",
+      "dropFile": "Suelte el archivo aquí o haga clic para buscarlo.",
+      "fileLimits": {
+        "size": "\"{name}\" supera el límite de {max} MB por archivo.",
+        "count": "Envíe como máximo {max} archivos por vez. Para agregar más, guarde y edite después.",
+        "type": "Este archivo no se acepta. Solo se aceptan los tipos: {types}"
+      }
+    },
+    "privacyTerms": {
+      "title": "Términos de Privacidad",
+      "purpose": {
+        "title": "Finalidad del tratamiento",
+        "body": "Tratamos datos personales únicamente para prestar los servicios solicitados, responder a sus dudas e informar sobre el avance de los casos."
+      },
+      "sharing": {
+        "title": "Intercambio de datos",
+        "body": "Compartimos información con socios de confianza o autoridades solo cuando es necesario para cumplir la ley o prestar un servicio solicitado."
+      },
+      "security": {
+        "title": "Seguridad y derechos",
+        "body": "El acceso es restringido, las transmisiones están protegidas y usted puede consultar, corregir o eliminar sus datos en cualquier momento."
+      }
+    },
+    "connection": {
+      "timeout": "La conexión tardó demasiado y el envío se interrumpió. Verifique su conexión a internet e inténtelo de nuevo.",
+      "unavailable": "No se pudo contactar con el servidor. Verifique su conexión a internet e inténtelo de nuevo."
+    }
   },
   "branding": {
     "appName": "Central Jurídico",
@@ -113,13 +200,15 @@
       "accountConfirmed": "¡Correo confirmado! Ya puedes entrar."
     },
     "logout": {
-      "success": "Cerraste sesión."
+      "success": "Cerraste sesión.",
+      "serverError": "No se pudo confirmar el cierre de sesión en el servidor. Si la computadora es compartida, ingrese de nuevo y vuelva a salir."
     },
     "refresh": {
       "success": "Sesión renovada."
     },
     "unauthenticated": "Tu sesión expiró. Inicia sesión de nuevo.",
-    "throttled": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+    "throttled": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "csrf": "No se pudo confirmar el origen de la solicitud. Recargue la página e inténtelo de nuevo."
   },
   "dashboard": {
     "welcome": "Bienvenido al sistema"
@@ -160,6 +249,36 @@
       },
       "errors": {
         "lawyerInactive": "El usuario de este abogado está desactivado."
+      },
+      "syncStatus": {
+        "title": "Sincronización con el DJEN",
+        "refresh": "Actualizar",
+        "loading": "Cargando el estado de la sincronización...",
+        "loadError": "No se pudo cargar el estado de la sincronización.",
+        "retry": "Intentar de nuevo",
+        "lastSuccess": "Última sincronización completada",
+        "lastSuccessNone": "Ninguna sincronización completada hasta ahora.",
+        "itemsCreated": "{count, plural, =0 {ninguna comunicación nueva} one {# comunicación nueva} other {# comunicaciones nuevas}}",
+        "pending": "{count, plural, one {# sincronización en la cola} other {# sincronizaciones en la cola}}",
+        "recentFailures": "Fallas en los últimos 7 días",
+        "noFailures": "Ninguna falla en los últimos 7 días.",
+        "targetCase": "Proceso {name}",
+        "targetLawyer": "Abogado(a) {name}",
+        "unknownCase": "eliminado",
+        "unknownLawyer": "eliminado(a)"
+      },
+      "syncErrors": {
+        "geo_block": "El DJEN rechazó el acceso (403). El servidor debe estar en Brasil.",
+        "http_error": "El DJEN respondió con un error.",
+        "unavailable": "No se pudo conectar con el DJEN.",
+        "page_limit": "Un solo día superó el límite de páginas (DJEN_MAX_PAGES).",
+        "lawyer_removed": "El abogado fue eliminado antes de la sincronización.",
+        "unknown": "Error inesperado.",
+        "expired": "La sincronización superó el tiempo máximo sin terminar."
+      },
+      "text": {
+        "showOriginal": "Ver texto original",
+        "showClean": "Ver texto con formato"
       }
     },
     "whatsapp": {
@@ -210,6 +329,11 @@
         "send_failed": "No se pudo enviar el mensaje. Comprueba la conexión e inténtalo de nuevo.",
         "user_inactive": "El responsable del compromiso está desactivado; el mensaje no se envió."
       },
+      "disconnectNumber": "Desconectar número",
+      "disconnecting": "Desconectando...",
+      "disconnectConfirm": "Esto desconectará el número actual y los recordatorios dejarán de enviarse hasta que escanees un nuevo código QR. ¿Continuar?",
+      "disconnected": "Número desconectado. Escanea el nuevo código QR.",
+      "disconnectError": "No fue posible desconectar el número.",
       "deliveredAt": "Entregado el {date}",
       "readAt": "Leído el {date}",
       "retry": "Reintentar",
@@ -229,12 +353,7 @@
       "scanQr": "Escanea este código QR en WhatsApp > Dispositivos vinculados.",
       "qrAlt": "Código QR para conectar WhatsApp",
       "refreshingQr": "El código QR se actualiza automáticamente mientras espera el emparejamiento.",
-      "waitingQr": "Esperando a que el servicio genere un código QR.",
-      "disconnectConfirm": "Esto desconectará el número actual y los recordatorios dejarán de enviarse hasta que escanees un nuevo código QR. ¿Continuar?",
-      "disconnectError": "No fue posible desconectar el número.",
-      "disconnectNumber": "Desconectar número",
-      "disconnected": "Número desconectado. Escanea el nuevo código QR.",
-      "disconnecting": "Desconectando..."
+      "waitingQr": "Esperando a que el servicio genere un código QR."
     },
     "activityLogs": {
       "title": "Movimientos del sistema",
@@ -268,7 +387,9 @@
         "publications": "Publicaciones",
         "access_control": "Accesos y permisos",
         "auth": "Sesión",
-        "other": "Otros"
+        "other": "Otros",
+        "djen": "DJEN",
+        "whatsapp": "WhatsApp"
       },
       "events": {
         "created": "Creado",
@@ -284,7 +405,15 @@
         "user_deactivated": "Usuario desactivado",
         "user_reactivated": "Usuario reactivado",
         "invite_accepted": "Invitación aceptada",
-        "email_changed": "Correo cambiado"
+        "email_changed": "Correo cambiado",
+        "restored": "Restaurado",
+        "sign_in_failed": "Intento de ingreso rechazado",
+        "attachment_viewed": "Adjunto abierto",
+        "attachment_downloaded": "Adjunto descargado",
+        "djen_linked": "Comunicación vinculada a un caso",
+        "whatsapp_settings_updated": "Configuración de WhatsApp modificada",
+        "whatsapp_disconnected": "WhatsApp desconectado",
+        "password_reset_by_admin": "Contraseña restablecida por el administrador"
       },
       "errors": {
         "load": "No fue posible cargar los movimientos."
@@ -418,7 +547,8 @@
       "errors": {
         "categories": "No fue posible cargar las categorías.",
         "save": "Error al guardar la publicación.",
-        "draft": "No fue posible enviar la publicación a borradores."
+        "draft": "No fue posible enviar la publicación a borradores.",
+        "load": "No se pudo cargar la publicación."
       },
       "draft": {
         "untitled": "Borrador sin título",
@@ -482,6 +612,11 @@
         "loadingTitle": "Datos del cliente",
         "fallbackTitle": "Cliente",
         "subtitle": "Datos de registro y casos vinculados.",
+        "editTitle": "Editando {name}",
+        "editSubtitle": "Modifica la información de registro del cliente.",
+        "cancel": "Cancelar",
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
         "edit": "Editar cliente",
         "infoTitle": "Información del cliente",
         "infoSubtitle": "Datos utilizados en el registro y en el vínculo de casos.",
@@ -491,20 +626,15 @@
         "cases": {
           "title": "Casos",
           "subtitle": "Procesos vinculados a este cliente.",
+          "subtitleEdit": "Casos vinculados — solo visualización.",
           "count": "{count, plural, =0 {Ningún caso} one {# caso} other {# casos}}",
           "empty": "Ningún caso encontrado para este cliente.",
           "untitled": "Caso sin título",
           "process": "Proceso",
           "area": "Área",
           "lawyer": "Abogado",
-          "open": "Abrir caso",
-          "subtitleEdit": "Casos vinculados — solo visualización."
-        },
-        "cancel": "Cancelar",
-        "editSubtitle": "Modifica la información de registro del cliente.",
-        "editTitle": "Editando {name}",
-        "save": "Guardar cambios",
-        "saving": "Guardando..."
+          "open": "Abrir caso"
+        }
       },
       "toast": {
         "created": "¡Cliente creado con éxito!",
@@ -517,6 +647,12 @@
         "create": "Error al crear cliente.",
         "update": "Error al actualizar cliente.",
         "delete": "Error al eliminar cliente."
+      },
+      "trash": {
+        "show": "Eliminados",
+        "restore": "Restaurar",
+        "restored": "Cliente restaurado.",
+        "error": "No se pudo restaurar el cliente."
       }
     },
     "cases": {
@@ -587,7 +723,9 @@
           "attachments": "Adjuntos del caso",
           "attachmentsHelper": "PDF, DOC, DOCX, JPG o PNG.",
           "searchingClients": "Buscando clientes...",
-          "noClientsFound": "No se encontraron clientes. Escriba nombre, correo o CPF/CNPJ."
+          "noClientsFound": "No se encontraron clientes. Escriba nombre, correo o CPF/CNPJ.",
+          "lawyer": "Abogado responsable",
+          "noLawyer": "Sin abogado asignado"
         },
         "status": {
           "aberto": "Abierto",
@@ -624,7 +762,8 @@
         "errors": {
           "load": "Error al cargar el caso.",
           "create": "Error al crear el caso.",
-          "update": "Error al actualizar el caso."
+          "update": "Error al actualizar el caso.",
+          "lawyers": "No se pudo cargar la lista de responsables."
         },
         "djen": {
           "title": "Comunicaciones DJEN",
@@ -663,6 +802,12 @@
         "responsible": "Abogado",
         "openOnly": "Abiertos",
         "clear": "Quitar filtros"
+      },
+      "trash": {
+        "show": "Eliminados",
+        "restore": "Restaurar",
+        "restored": "Caso restaurado.",
+        "error": "No se pudo restaurar el caso."
       }
     },
     "users": {
@@ -722,6 +867,10 @@
           "extraPermissionsPlaceholder": "Selecciona permisos además de los del perfil",
           "extraPermissionsHelper": "Los permisos del perfil siguen activos; estos se agregan.",
           "name": "Nombre",
+          "photoHelper": "Haz clic para añadir una foto",
+          "photoLabel": "Foto de perfil",
+          "changePhoto": "Elegir foto",
+          "photoUploading": "Subiendo foto...",
           "namePlaceholder": "Ingrese el nombre completo",
           "email": "Correo electrónico",
           "emailPlaceholder": "Ingrese el correo electrónico",
@@ -746,19 +895,21 @@
           "confirmPasswordPlaceholder": "Confirme la contraseña",
           "showPassword": "Mostrar contraseña",
           "hidePassword": "Ocultar contraseña",
-          "photoHelper": "Haz clic para añadir una foto",
-          "photoLabel": "Foto de perfil",
-          "changePhoto": "Elegir foto",
-          "photoUploading": "Subiendo foto..."
+          "adminMobileHelp": "Se usa en los recordatorios de compromisos por WhatsApp."
         }
       },
       "form": {
-        "title": { "create": "Nuevo usuario", "edit": "Editar usuario", "view": "Datos del usuario" },
+        "title": {
+          "create": "Nuevo usuario",
+          "edit": "Editar usuario",
+          "view": "Datos del usuario"
+        },
         "sections": {
           "account": "Datos de acceso",
           "profile": "Perfil profesional",
           "access": "Permisos adicionales",
-          "accessDescription": "Permisos agregados al perfil seleccionado."
+          "accessDescription": "Permisos agregados al perfil seleccionado.",
+          "contact": "Contacto"
         },
         "permissions": {
           "title": "Permisos adicionales",
@@ -778,8 +929,20 @@
           "adminTitle": "Permisos del perfil Administrador",
           "adminDescription": "El Administrador recibe todos los permisos por el perfil, y no se pueden quitar."
         },
-        "actions": { "save": "Guardar usuario", "saving": "Guardando...", "cancel": "Cancelar", "back": "Volver", "edit": "Editar usuario" },
-        "errors": { "load": "No se pudo cargar el usuario.", "save": "No se pudo guardar el usuario.", "permissions": "No se pudieron cargar los permisos.", "reviewFields": "Revisa los campos destacados.", "rolePermissions": "No fue posible cargar los permisos del rol." },
+        "actions": {
+          "save": "Guardar usuario",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "back": "Volver",
+          "edit": "Editar usuario"
+        },
+        "errors": {
+          "load": "No se pudo cargar el usuario.",
+          "save": "No se pudo guardar el usuario.",
+          "permissions": "No se pudieron cargar los permisos.",
+          "reviewFields": "Revisa los campos destacados.",
+          "rolePermissions": "No fue posible cargar los permisos del rol."
+        },
         "passwordMode": {
           "label": "Acceso inicial",
           "invite": "Enviar invitación",
@@ -804,7 +967,8 @@
           "adminRequired": "Confirma tu contraseña para continuar.",
           "newMin": "La nueva contraseña debe tener al menos 8 caracteres.",
           "confirmRequired": "Confirma la nueva contraseña.",
-          "passwordsMatch": "Las contraseñas deben coincidir."
+          "passwordsMatch": "Las contraseñas deben coincidir.",
+          "newComplexity": "La nueva contraseña debe contener letras y números."
         },
         "toast": {
           "reviewFields": "Revisa los campos resaltados.",
@@ -1056,7 +1220,8 @@
           "currentRequired": "Ingresa la contraseña actual.",
           "newMin": "La nueva contraseña debe tener al menos 8 caracteres.",
           "confirmRequired": "Confirma la nueva contraseña.",
-          "passwordsMatch": "Las contraseñas deben coincidir."
+          "passwordsMatch": "Las contraseñas deben coincidir.",
+          "newComplexity": "La nueva contraseña debe contener letras y números."
         },
         "toast": {
           "reviewFields": "Revisa los campos destacados.",
@@ -1109,6 +1274,28 @@
       "dialog": {
         "noDescription": "Esta notificación no tiene descripción.",
         "close": "Cerrar"
+      }
+    },
+    "systemNotifications": {
+      "djenSyncFailed": {
+        "title": "Falla en la sincronización del DJEN",
+        "description": "La sincronización del DJEN falló {count, plural, one {# vez} other {# veces}} el {day, date, short}. {reason}",
+        "descriptionNoDay": "La sincronización del DJEN falló {count, plural, one {# vez} other {# veces}}. {reason}"
+      },
+      "whatsappDown": {
+        "title": "WhatsApp fuera de servicio",
+        "description": "Los recordatorios por WhatsApp están detenidos: {reason} Revise la pantalla de WhatsApp.",
+        "reasons": {
+          "unreachable": "el servicio de WhatsApp no respondió.",
+          "disconnected": "WhatsApp está desconectado.",
+          "logged_out": "la sesión de WhatsApp se cerró en el teléfono.",
+          "qr_pending": "WhatsApp está esperando la lectura del código QR.",
+          "unknown": "error inesperado."
+        }
+      },
+      "whatsappUp": {
+        "title": "WhatsApp conectado de nuevo",
+        "description": "La conexión de WhatsApp volvió y los recordatorios se enviarán de nuevo."
       }
     }
   },
@@ -1337,7 +1524,9 @@
       "today": "Hoy",
       "week": "Semana",
       "month": "Mes",
-      "upcoming": "Próximos"
+      "upcoming": "Próximos",
+      "overdue": "Atrasados",
+      "all": "Todos"
     },
     "summary": {
       "todayTitle": "Agenda de hoy",
@@ -1398,7 +1587,9 @@
         "thu": "Jue",
         "fri": "Vie",
         "sat": "Sáb"
-      }
+      },
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente"
     },
     "calendarPanel": {
       "title": "Marcados en el calendario",
@@ -1466,15 +1657,19 @@
   "validation": {
     "permissions": {
       "adminLocked": "El perfil Administrador tiene todos los permisos, y ninguno se puede quitar.",
-      "notExtra": "Los permisos de Usuarios solo vienen del perfil Administrador y no se pueden dar como extra."
+      "notExtra": "Los permisos de Usuarios solo vienen del perfil Administrador y no se pueden dar como extra.",
+      "self": "Usted no puede modificar sus propios permisos. Pídaselo a un administrador.",
+      "beyondOwn": "Solo puede otorgar o quitar permisos que usted mismo tiene."
     },
     "cor_perfil": {
       "in": "Elija un color disponible de la paleta.",
       "unique": "Otro usuario ya está usando este color."
     },
-    "name": {
-      "required": "El nombre es obligatorio.",
-      "max": "El nombre no puede exceder los 255 caracteres."
+    "resetPassword": {
+      "success": "Contraseña restablecida con éxito.",
+      "invalidToken": "Este enlace de restablecimiento no es válido o ha expirado.",
+      "throttled": "Espera un momento antes de intentarlo de nuevo.",
+      "error": "No fue posible restablecer tu contraseña. Inténtalo de nuevo."
     },
     "userId": {
       "required": "el usuario son obligatorios."
@@ -1483,15 +1678,24 @@
       "required": "La fecha y la hora son obligatorias.",
       "before_now": "No es posible programar una cita antes de la hora actual."
     },
+    "token": {
+      "required": "El token es obligatorio."
+    },
+    "name": {
+      "required": "El nombre es obligatorio.",
+      "max": "El nombre no puede exceder los 255 caracteres."
+    },
     "cpf_cnpj": {
       "required": "El CPF o CNPJ es obligatorio.",
       "unique": "Este CPF/CNPJ ya está registrado.",
-      "invalid": "CPF o CNPJ inválido. Verifique los dígitos."
+      "invalid": "CPF o CNPJ inválido. Verifique los dígitos.",
+      "trashed": "Este CPF/CNPJ es de un cliente eliminado. Restaure el registro en la lista de clientes, en \"Eliminados\"."
     },
     "email": {
       "required": "El correo electrónico es obligatorio.",
       "invalid": "Ingrese una dirección de correo electrónico válida.",
-      "unique": "Este correo electrónico ya está registrado."
+      "unique": "Este correo electrónico ya está registrado.",
+      "trashed": "Este correo es de un cliente eliminado. Restaure el registro en la lista de clientes, en \"Eliminados\"."
     },
     "data_nascimento": {
       "invalid": "Ingrese una fecha de nacimiento válida.",
@@ -1521,13 +1725,15 @@
       "max": "El resumen no puede exceder los 2000 caracteres."
     },
     "conteudo": {
-      "string": "El contenido debe ser un texto."
+      "string": "El contenido debe ser un texto.",
+      "max": "El contenido superó el tamaño máximo permitido."
     },
     "imagem": {
       "file": "La imagen debe ser un archivo válido.",
       "mimes": "La imagen debe estar en formato JPG, JPEG, PNG, GIF o WebP.",
       "max": "La imagen no puede superar los 5 MB.",
-      "invalid": "La imagen no puede superar los 5 MB."
+      "invalid": "La imagen no puede superar los 5 MB.",
+      "dimensions": "La imagen puede tener como máximo 5000 x 5000 píxeles."
     },
     "imagem_caminho": {
       "string": "La ruta de la imagen debe ser un texto.",
@@ -1542,6 +1748,7 @@
     },
     "anexos": {
       "array": "Los archivos adjuntos deben ser una lista de archivos.",
+      "max": "Envíe como máximo 10 adjuntos por vez.",
       "invalid": "El archivo no puede superar los 5 MB.",
       "arquivo": {
         "file": "Cada archivo adjunto debe ser válido.",
@@ -1560,13 +1767,16 @@
     "numero_processo": {
       "min": "El número de proceso debe contener 20 dígitos.",
       "max": "El número de proceso no puede exceder los 255 caracteres.",
-      "unique": "Este número de proceso ya está registrado."
+      "unique": "Este número de proceso ya está registrado.",
+      "invalid": "Número de proceso inválido. Verifique los 20 dígitos.",
+      "trashed": "Este número es de un caso eliminado. Restaure el caso en la lista de casos, en \"Eliminados\"."
     },
     "data_abertura": {
       "required": "La fecha de apertura es obligatoria.",
       "invalid": "Ingrese una fecha de apertura válida."
     },
     "data_encerramento": {
+      "required": "Informe la fecha de cierre para cerrar el caso.",
       "invalid": "Ingrese una fecha de cierre válida.",
       "after_or_equal": "La fecha de cierre debe ser igual o posterior a la fecha de apertura."
     },
@@ -1601,7 +1811,8 @@
     },
     "oab_numero": {
       "required_if": "El número de OAB es obligatorio para abogados.",
-      "invalid": "El número de OAB debe tener entre 1 y 6 dígitos y puede terminar en A, B o D."
+      "invalid": "El número de OAB debe tener entre 1 y 6 dígitos y puede terminar en A, B o D.",
+      "unique": "Este número de OAB ya está registrado en este estado."
     },
     "oab_uf": {
       "required_if": "La UF es obligatoria.",
@@ -1619,23 +1830,18 @@
       "required": "La contraseña es obligatoria.",
       "min": "La contraseña debe tener al menos 8 caracteres.",
       "complexity": "La contraseña debe contener letras y números.",
-      "prohibited": "La contraseña no se puede enviar aquí. Usa la opción de restablecer contraseña."
+      "prohibited": "La contraseña no se puede enviar aquí. Usa la opción de restablecer contraseña.",
+      "letters": "La contraseña debe contener letras.",
+      "numbers": "La contraseña debe contener números."
     },
     "password_confirmation": {
       "required": "La confirmación de contraseña es obligatoria.",
       "same": "Las contraseñas no coinciden."
     },
     "celular": {
-      "size": "El número de celular debe tener 10 u 11 dígitos."
-    },
-    "resetPassword": {
-      "error": "No fue posible restablecer tu contraseña. Inténtalo de nuevo.",
-      "invalidToken": "Este enlace de restablecimiento no es válido o ha expirado.",
-      "success": "Contraseña restablecida con éxito.",
-      "throttled": "Espera un momento antes de intentarlo de nuevo."
-    },
-    "token": {
-      "required": "El token es obligatorio."
+      "size": "El número de celular debe tener 10 u 11 dígitos.",
+      "prohibited": "El celular del usuario solo puede informarse para administradores.",
+      "max": "El celular debe tener como máximo 20 caracteres."
     },
     "fields": {
       "name": "Nombre",
@@ -1746,6 +1952,26 @@
     },
     "advogado_id": {
       "inactive": "El abogado seleccionado está desactivado."
+    },
+    "new_password": {
+      "required": "Informe la nueva contraseña.",
+      "min": "La nueva contraseña debe tener al menos 8 caracteres.",
+      "letters": "La nueva contraseña debe contener letras.",
+      "numbers": "La nueva contraseña debe contener números.",
+      "confirmed": "Las contraseñas no coinciden."
+    },
+    "current_password": {
+      "required": "Informe la contraseña actual.",
+      "incorrect": "La contraseña actual es incorrecta."
+    },
+    "admin_password": {
+      "required": "Confirme su contraseña para continuar."
+    },
+    "hora": {
+      "invalid": "Informe una hora válida."
+    },
+    "data": {
+      "invalid": "Informe una fecha válida."
     }
   }
 }
