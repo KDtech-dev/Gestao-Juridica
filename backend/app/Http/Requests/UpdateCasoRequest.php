@@ -24,6 +24,12 @@ class UpdateCasoRequest extends FormRequest
                 'numero_processo' => preg_replace('/\D/', '', $this->numero_processo),
             ]);
         }
+
+        foreach (['clientes', 'categorias'] as $lista) {
+            if ($this->has($lista) && $this->input($lista) === null) {
+                $this->merge([$lista => []]);
+            }
+        }
     }
 
     public function rules(): array
@@ -38,6 +44,9 @@ class UpdateCasoRequest extends FormRequest
             'advogado_id' => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo($this->caso?->advogado_id)],
             'categorias' => 'nullable|array',
             'categorias.*' => 'integer|exists:categorias,id',
+            'clientes' => 'sometimes|array',
+            'clientes.*.id' => 'required|uuid|exists:clientes,id',
+            'clientes.*.papel' => 'nullable|in:autor,réu,interveniente,testemunha',
             'anexos' => 'nullable|array',
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
             'anexos_remover' => 'nullable|array',

@@ -641,7 +641,9 @@
           "attachments": "Anexos do caso",
           "attachmentsHelper": "PDF, DOC, DOCX, JPG ou PNG.",
           "searchingClients": "Buscando clientes...",
-          "noClientsFound": "Nenhum cliente encontrado. Digite nome, e-mail ou CPF/CNPJ."
+          "noClientsFound": "Nenhum cliente encontrado. Digite nome, e-mail ou CPF/CNPJ.",
+          "lawyer": "Advogado responsável",
+          "noLawyer": "Sem advogado definido"
         },
         "status": {
           "aberto": "Aberto",
@@ -678,7 +680,8 @@
         "errors": {
           "load": "Erro ao carregar o caso.",
           "create": "Erro ao criar o caso.",
-          "update": "Erro ao atualizar o caso."
+          "update": "Erro ao atualizar o caso.",
+          "lawyers": "Não foi possível carregar a lista de responsáveis."
         },
         "djen": {
           "title": "Comunicações DJEN",

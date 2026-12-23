@@ -12,6 +12,7 @@ use App\Models\Anexo;
 use App\Models\Caso;
 use App\Services\ActivityLogger;
 use App\Services\CasoService;
+use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -54,6 +55,18 @@ class CasoController extends Controller
                 'prev' => $casos->previousPageUrl(),
                 'next' => $casos->nextPageUrl(),
             ],
+        ]);
+    }
+
+    public function responsaveis(Request $request, UserService $usuarios): JsonResponse
+    {
+        $incluir = $request->validate([
+            'incluir' => ['sometimes', 'nullable', 'uuid'],
+        ])['incluir'] ?? null;
+
+        return response()->json([
+            'success' => true,
+            'data' => $usuarios->opcoesDeResponsavel($incluir),
         ]);
     }
 

@@ -44,10 +44,14 @@ import { getCategorias } from "@/api/ApiCategorias";
 import { getAxios } from "@/configs/axios";
 import {
   getCasoById,
+  getCasoResponsaveis,
   postCaso,
-  syncClientesCaso,
   updateCaso,
 } from "@/api/apiCasos";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
+import type { CompromissoResponsavel } from "@/api/apiCompromissos";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import InputBasico from "@/components/InputBasico";
 import InputSingleFile from "@/components/InputSingleFile";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
@@ -87,8 +91,10 @@ export default function CasoFormView({ mode, casoId }: Props) {
   const router = useRouter();
   const isView = mode === "view";
   const isCreate = mode === "create";
-  const [loadedCasoId, setLoadedCasoId] = useState<string | null>(null);
-  const loading = !isCreate && !!casoId && loadedCasoId !== casoId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : casoId);
+  const [responsaveis, setResponsaveis] = useState<CompromissoResponsavel[]>([]);
+  const [advogadoInicial, setAdvogadoInicial] = useState<CompromissoResponsavel | null>(null);
   const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
@@ -122,6 +128,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       categorias: [],
       data_abertura: "",
       data_encerramento: "",
+      advogado_id: "",
       anexos: [],
       anexos_remover: [],
     },
@@ -197,6 +204,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
           categorias: caso.categorias?.map((c) => c.id) ?? [],
           data_abertura: caso.data_abertura ?? "",
           data_encerramento: caso.data_encerramento ?? "",
+          advogado_id: caso.advogado?.id ?? "",
           anexos: [],
           anexos_remover: [],
         });
@@ -209,18 +217,44 @@ export default function CasoFormView({ mode, casoId }: Props) {
         setClientesSelecionados(clientes);
         setClientesIniciais(clientes);
         setAnexosExistentes(caso.anexos ?? []);
+        setAdvogadoInicial(caso.advogado ?? null);
+        concluir(false);
       })
       .catch(() => {
-        if (ativo) toast.error(tRef.current("errors.load"));
-      })
-      .finally(() => {
-        if (ativo) setLoadedCasoId(casoId);
+        if (!ativo) return;
+        toast.error(tRef.current("errors.load"));
+        concluir(true);
       });
 
     return () => {
       ativo = false;
     };
-  }, [isCreate, casoId, reset]);
+  }, [isCreate, casoId, reset, concluir]);
+
+  const advogadoInicialId = advogadoInicial?.id ?? null;
+
+  useEffect(() => {
+    if (isView || loading) return;
+
+    let ativo = true;
+
+    getCasoResponsaveis(advogadoInicialId)
+      .then((lista) => {
+        if (ativo) setResponsaveis(lista);
+      })
+      .catch(() => {
+        if (ativo) toast.error(tRef.current("errors.lawyers"));
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [isView, loading, advogadoInicialId]);
+
+  const opcoesAdvogado =
+    advogadoInicial && !responsaveis.some((r) => r.id === advogadoInicial.id)
+      ? [advogadoInicial, ...responsaveis]
+      : responsaveis;
 
   const hasClientesChanged = useMemo(() => {
     if (clientesSelecionados.length !== clientesIniciais.length) return true;
@@ -302,6 +336,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
         ...values,
         numero_processo: values.numero_processo || null,
         data_encerramento: values.data_encerramento || null,
+        advogado_id: values.advogado_id || null,
         clientes: clientesSelecionados.map(({ cliente, papel }) => ({
           id: String(cliente.id),
           papel: papel ?? "autor",
@@ -311,10 +346,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       if (isCreate) {
         await postCaso(payload);
       } else {
-        const casoAtualizado = await updateCaso(casoId!, payload);
-        await syncClientesCaso(casoAtualizado.id, {
-          clientes: payload.clientes ?? [],
-        });
+        await updateCaso(casoId!, payload);
       }
 
       toast.success(isCreate ? t("toast.created") : t("toast.updated"));
@@ -331,6 +363,10 @@ export default function CasoFormView({ mode, casoId }: Props) {
     edit: t("title.edit"),
     view: t("title.view"),
   };
+
+  if (falhou) {
+    return <FormLoadError activeKey="casos" backHref="/casos" onRetry={tentarNovamente} />;
+  }
 
   if (loading) {
     return (
@@ -454,6 +490,26 @@ export default function CasoFormView({ mode, casoId }: Props) {
                     type="date"
                     disabled={isView}
                   />
+
+                  <Box sx={{ gridColumn: "1 / -1" }}>
+                    <InputBasico
+                      field="advogado_id"
+                      label={t("fields.lawyer")}
+                      select
+                      disabled={isView}
+                      SelectProps={{ displayEmpty: true }}
+                    >
+                      <MenuItem value="">{t("fields.noLawyer")}</MenuItem>
+                      {opcoesAdvogado.map((opcao) => (
+                        <MenuItem key={opcao.id} value={opcao.id}>
+                          <Stack direction="row" alignItems="center" gap={1}>
+                            {opcao.name}
+                            {opcao.desativado && <DeactivatedChip />}
+                          </Stack>
+                        </MenuItem>
+                      ))}
+                    </InputBasico>
+                  </Box>
 
                   <Box sx={{ gridColumn: "1 / -1" }}>
                     <Controller

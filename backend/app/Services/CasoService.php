@@ -91,6 +91,7 @@ class CasoService
     public function updateCaso(Caso $caso, array $data): Caso
     {
         return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($caso, $data) {
+            $clientes = $data['clientes'] ?? null;
             $categorias = $data['categorias'] ?? null;
             $anexosNovos = $data['anexos'] ?? [];
             $anexosRemover = $data['anexos_remover'] ?? [];
@@ -98,6 +99,10 @@ class CasoService
             unset($data['categorias'], $data['clientes'], $data['anexos'], $data['anexos_remover']);
 
             $caso->update($data);
+
+            if ($clientes !== null) {
+                $this->syncClientes($caso, $clientes);
+            }
 
             if ($categorias !== null) {
                 $this->syncCategorias($caso, $categorias);

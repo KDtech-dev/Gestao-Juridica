@@ -216,6 +216,8 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosVisualizar));
         Route::post('/', [CasoController::class, 'store'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosCriar));
+        Route::get('/responsaveis', [CasoController::class, 'responsaveis'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosCriar, PermissionEnum::CasosEditar));
         Route::get('/{caso}', [CasoController::class, 'show'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosVisualizar));
         Route::put('/{caso}', [CasoController::class, 'update'])
