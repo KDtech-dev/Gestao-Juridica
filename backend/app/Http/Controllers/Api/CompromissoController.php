@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateCompromissoRequest;
 use App\Http\Resources\CompromissoResource;
 use App\Models\Compromisso;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\CompromissoService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
@@ -107,6 +108,12 @@ class CompromissoController extends Controller
                 str_starts_with($path, 'compromissos/') &&
                 Storage::disk('local')->exists($path),
             404,
+        );
+
+        app(ActivityLogger::class)->record(
+            $disposition === 'inline' ? 'attachment_viewed' : 'attachment_downloaded',
+            'appointments',
+            $compromisso,
         );
 
         $name = basename($path);

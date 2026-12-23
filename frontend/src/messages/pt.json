@@ -300,7 +300,9 @@
         "publications": "Publicações",
         "access_control": "Acessos e permissões",
         "auth": "Sessão",
-        "other": "Outros"
+        "other": "Outros",
+        "djen": "DJEN",
+        "whatsapp": "WhatsApp"
       },
       "events": {
         "created": "Criado",
@@ -317,7 +319,14 @@
         "user_reactivated": "Usuário reativado",
         "invite_accepted": "Convite aceito",
         "email_changed": "E-mail alterado",
-        "restored": "Restaurado"
+        "restored": "Restaurado",
+        "sign_in_failed": "Tentativa de entrada recusada",
+        "attachment_viewed": "Anexo aberto",
+        "attachment_downloaded": "Anexo baixado",
+        "djen_linked": "Comunicação vinculada a caso",
+        "whatsapp_settings_updated": "Configuração do WhatsApp alterada",
+        "whatsapp_disconnected": "WhatsApp desconectado",
+        "password_reset_by_admin": "Senha redefinida pelo administrador"
       },
       "errors": {
         "load": "Não foi possível carregar as movimentações."

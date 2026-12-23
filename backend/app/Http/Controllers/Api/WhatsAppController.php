@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notificacao;
+use App\Services\ActivityLogger;
 use App\Services\ConfiguracaoSistemaService;
 use App\Services\NotificacaoService;
 use App\Services\WhatsAppService;
@@ -112,6 +113,7 @@ class WhatsAppController extends Controller
 
         $opcoesMensagem = $configuracoes->atualizarOpcoesMensagemWhatsapp($validated['mensagem']);
         $lembretesAtivos = $configuracoes->atualizarLembretesWhatsappAtivos($validated['lembretes_ativos']);
+        app(ActivityLogger::class)->record('whatsapp_settings_updated', 'whatsapp');
 
         return response()->json([
             'success' => true,
@@ -248,6 +250,8 @@ class WhatsAppController extends Controller
                 'message' => 'Falha ao desconectar o WhatsApp.',
             ], 502);
         }
+
+        app(ActivityLogger::class)->record('whatsapp_disconnected', 'whatsapp');
 
         return response()->json(['success' => true]);
     }

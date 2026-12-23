@@ -13,6 +13,7 @@ use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Models\DjenSyncRun;
+use App\Services\ActivityLogger;
 use App\Services\DjenSyncCoordinator;
 use App\Services\DjenSyncStatusService;
 use Illuminate\Http\Request;
@@ -96,6 +97,7 @@ class ComunicacaoDjenController extends Controller
         $request->validate(['caso_id' => ['required', 'uuid', 'exists:casos,id']]);
 
         $comunicacaoDjen->update(['caso_id' => $request->string('caso_id')]);
+        app(ActivityLogger::class)->record('djen_linked', 'djen', $comunicacaoDjen, details: ['caso_id' => (string) $request->string('caso_id')]);
 
         return Response::success()
             ->data(new ComunicacaoDjenResource($comunicacaoDjen->load('caso')))

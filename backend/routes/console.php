@@ -18,6 +18,11 @@ Schedule::command('compromissos:sincronizar-lembretes --sem-whatsapp')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
 
+Schedule::command('auditoria:limpar')
+    ->dailyAt('04:00')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();
+
 foreach (HorariosDiarios::de(config('services.djen.sync_times'), ['07:00', '13:00']) as $horario) {
     Schedule::command('djen:sincronizar')
         ->dailyAt($horario)

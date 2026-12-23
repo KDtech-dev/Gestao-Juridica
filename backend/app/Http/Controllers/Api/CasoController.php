@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateCasoRequest;
 use App\Http\Resources\CasoResource;
 use App\Models\Anexo;
 use App\Models\Caso;
+use App\Services\ActivityLogger;
 use App\Services\CasoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -125,6 +126,8 @@ class CasoController extends Controller
             404
         );
 
+        app(ActivityLogger::class)->record('attachment_viewed', 'cases', $anexo);
+
         return response()->file(
             Storage::disk('local')->path($anexo->arquivo)
         );
@@ -144,6 +147,8 @@ class CasoController extends Controller
                 Storage::disk('local')->exists($anexo->arquivo),
             404
         );
+
+        app(ActivityLogger::class)->record('attachment_downloaded', 'cases', $anexo);
 
         return Storage::disk('local')->download(
             $anexo->arquivo,

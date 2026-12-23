@@ -31,18 +31,24 @@ class AuthService implements IAuthService
         $senhaConfere = Hash::check($credentials['password'], $user?->password ?? $this->hashFicticio());
 
         if (! $user || ! $senhaConfere) {
+            $this->activityLogger->record('sign_in_failed', 'auth', $user);
+
             throw ValidationException::withMessages([
                 'login' => 'auth.login.invalidCredentials',
             ]);
         }
 
         if ($user->estaDesativado()) {
+            $this->activityLogger->record('sign_in_failed', 'auth', $user);
+
             throw ValidationException::withMessages([
                 'login' => 'auth.login.inactive',
             ]);
         }
 
         if (! $user->hasVerifiedEmail()) {
+            $this->activityLogger->record('sign_in_failed', 'auth', $user);
+
             throw ValidationException::withMessages([
                 'login' => 'auth.login.emailNotVerified',
             ]);

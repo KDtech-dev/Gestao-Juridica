@@ -423,6 +423,7 @@ class UserService
             'password' => Hash::make($novaSenha),
         ]);
         $alvo->tokens()->delete();
+        $this->activityLogger->record('password_reset_by_admin', 'users', $alvo, actor: $admin);
 
         if ($alvo->hasVerifiedEmail()) {
             return null;

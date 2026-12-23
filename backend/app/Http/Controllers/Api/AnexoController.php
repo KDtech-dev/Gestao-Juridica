@@ -8,6 +8,7 @@ use App\Models\Anexo;
 use App\Models\Caso;
 use App\Models\Cliente;
 use App\Models\Publicacao;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,6 +18,7 @@ class AnexoController extends Controller
     public function visualizar(Request $request, Anexo $anexo): StreamedResponse
     {
         $this->authorizeRead($request, $anexo);
+        $this->registrarAcesso($anexo, 'attachment_viewed');
 
         return $this->responder($anexo, disposition: 'inline');
     }
@@ -24,8 +26,18 @@ class AnexoController extends Controller
     public function download(Request $request, Anexo $anexo): StreamedResponse
     {
         $this->authorizeRead($request, $anexo);
+        $this->registrarAcesso($anexo, 'attachment_downloaded');
 
         return $this->responder($anexo, disposition: 'attachment');
+    }
+
+    private function registrarAcesso(Anexo $anexo, string $evento): void
+    {
+        app(ActivityLogger::class)->record($evento, match (true) {
+            $anexo->publicacao_id !== null => 'publications',
+            $anexo->anexavel_type === Cliente::class => 'clients',
+            default => 'cases',
+        }, $anexo);
     }
 
     private function authorizeRead(Request $request, Anexo $anexo): void

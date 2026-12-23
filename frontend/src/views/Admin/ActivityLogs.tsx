@@ -20,8 +20,8 @@ import { SidebarDashboard } from "@/components/Sidebar";
 import { Icon } from "@/components/AppIcon";
 import { formatToastErrorMessage, toast } from "@/utils/toast";
 
-const MODULES = ["users", "clients", "cases", "appointments", "publications", "access_control", "auth"];
-const EVENTS = ["created", "updated", "deleted", "restored", "signed_in", "signed_out", "role_changed", "permissions_updated", "permission_granted", "permission_revoked", "invite_accepted", "email_confirmed", "email_changed", "user_deactivated", "user_reactivated"];
+const MODULES = ["users", "clients", "cases", "appointments", "publications", "access_control", "auth", "djen", "whatsapp"];
+const EVENTS = ["created", "updated", "deleted", "restored", "signed_in", "signed_out", "role_changed", "permissions_updated", "permission_granted", "permission_revoked", "invite_accepted", "email_confirmed", "email_changed", "user_deactivated", "user_reactivated", "sign_in_failed", "attachment_viewed", "attachment_downloaded", "djen_linked", "whatsapp_settings_updated", "whatsapp_disconnected", "password_reset_by_admin"];
 
 const DATE_LOCALES: Record<string, string> = {
   pt: "pt-BR",

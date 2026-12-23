@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Models\ActivityLog;
 use App\Models\Advogado;
+use App\Models\Anexo;
 use App\Models\Caso;
 use App\Models\Cliente;
 use App\Models\Compromisso;
+use App\Models\ComunicacaoDjen;
 use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\Role;
@@ -36,6 +38,8 @@ class ActivityLogger
         'endereco_id',
         'oab_numero',
     ];
+
+    private const EVENTOS_SEM_AUTOR = ['sign_in_failed'];
 
     public function modelEvent(Model $subject, string $event): void
     {
@@ -68,8 +72,7 @@ class ActivityLogger
     ): void {
         $actor ??= Auth::user();
 
-        // Seeders, scheduled jobs, and unauthenticated failures are not user activity.
-        if (!$actor instanceof User) {
+        if (! $actor instanceof User && ! in_array($event, self::EVENTOS_SEM_AUTOR, true)) {
             return;
         }
 
@@ -77,8 +80,8 @@ class ActivityLogger
         $label = $this->subjectLabel($subject);
 
         ActivityLog::query()->create([
-            'actor_id' => $actor->id,
-            'actor_name' => Str::limit($actor->name, 255, ''),
+            'actor_id' => $actor?->id,
+            'actor_name' => $actor ? Str::limit($actor->name, 255, '') : '-',
             'module' => $module,
             'event' => $event,
             'subject_type' => $subject ? class_basename($subject) : null,
@@ -125,6 +128,8 @@ class ActivityLogger
             $subject instanceof Caso,
             $subject instanceof Compromisso,
             $subject instanceof Publicacao => $subject->titulo ?? null,
+            $subject instanceof Anexo => $subject->nome_arquivo,
+            $subject instanceof ComunicacaoDjen => $subject->numero_processo,
             default => null,
         };
 
