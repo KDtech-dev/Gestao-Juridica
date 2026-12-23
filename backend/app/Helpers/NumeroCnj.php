@@ -36,4 +36,20 @@ class NumeroCnj
             default => null,
         };
     }
+
+    public static function digitoValido(?string $numero): bool
+    {
+        $limpo = self::limpar($numero);
+
+        if ($limpo === null) {
+            return false;
+        }
+
+        $resto = 0;
+        foreach (str_split(substr($limpo, 0, 7).substr($limpo, 9).substr($limpo, 7, 2)) as $digito) {
+            $resto = ($resto * 10 + (int) $digito) % 97;
+        }
+
+        return $resto === 1;
+    }
 }

@@ -16,9 +16,9 @@ class DjenVinculoAutomaticoTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const NUMERO = '50012345620268130024';
+    private const NUMERO = '50012341220268130024';
 
-    private const NUMERO_FORMATADO = '5001234-56.2026.8.13.0024';
+    private const NUMERO_FORMATADO = '5001234-12.2026.8.13.0024';
 
     private User $usuario;
 
@@ -52,7 +52,7 @@ class DjenVinculoAutomaticoTest extends TestCase
         $antes = $this->comunicacaoSolta('antes-1');
         $lixeira = $this->comunicacaoSolta('antes-lixeira');
         $lixeira->delete();
-        $outroNumero = $this->comunicacaoSolta('outro', '50099999920268130024');
+        $outroNumero = $this->comunicacaoSolta('outro', '50099996920268130024');
 
         $casoId = $this->postJson('/api/casos', [
             'titulo' => 'Caso novo',
@@ -68,7 +68,7 @@ class DjenVinculoAutomaticoTest extends TestCase
 
     public function test_correcting_the_case_number_links_communications_with_the_new_number(): void
     {
-        $caso = Caso::factory()->aberto()->create(['numero_processo' => '5009999-99.2026.8.13.0024']);
+        $caso = Caso::factory()->aberto()->create(['numero_processo' => '5009999-69.2026.8.13.0024']);
         $comunicacao = $this->comunicacaoSolta('corrigido-1');
 
         $this->putJson("/api/casos/{$caso->id}", [
@@ -101,7 +101,7 @@ class DjenVinculoAutomaticoTest extends TestCase
         config(['services.djen.per_page' => 50, 'services.djen.page_delay_us' => 0]);
         $caso = Caso::factory()->create(['numero_processo' => self::NUMERO_FORMATADO]);
         $casoManual = Caso::factory()->create(['numero_processo' => null]);
-        $manual = $this->comunicacaoSolta('sem-caso-1', '50077777720268130024');
+        $manual = $this->comunicacaoSolta('sem-caso-1', '50077773120268130024');
         $manual->update(['caso_id' => $casoManual->id]);
 
         $advogado = Advogado::query()->where('user_id', $this->usuario->id)->first()
@@ -110,7 +110,7 @@ class DjenVinculoAutomaticoTest extends TestCase
 
         Http::fake(['*' => Http::response(['items' => [
             ['id' => 'com-caso', 'numero_processo' => self::NUMERO_FORMATADO, 'siglaTribunal' => 'TJMG', 'texto' => 'A'],
-            ['id' => 'sem-caso-1', 'numero_processo' => '5007777-77.2026.8.13.0024', 'siglaTribunal' => 'TJMG', 'texto' => 'B'],
+            ['id' => 'sem-caso-1', 'numero_processo' => '5007777-31.2026.8.13.0024', 'siglaTribunal' => 'TJMG', 'texto' => 'B'],
         ]], 200)]);
 
         app(DjenService::class)->sincronizarAdvogado($advogado);

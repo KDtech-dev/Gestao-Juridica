@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\NumeroProcessoCnj;
 use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,7 +28,7 @@ class UpdateCasoRequest extends FormRequest
     {
         return [
             'titulo' => 'sometimes|required|string|max:255',
-            'numero_processo' => 'nullable|string|unique:casos,numero_processo,'.$this->caso->id,
+            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj($this->caso->numero_processo), 'unique:casos,numero_processo,'.$this->caso->id],
             'descricao' => 'nullable|string',
             'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura' => 'sometimes|required|date',

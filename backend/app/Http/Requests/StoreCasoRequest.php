@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\NumeroProcessoCnj;
 use App\Rules\UsuarioAtivo;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,7 +26,7 @@ class StoreCasoRequest extends FormRequest
     {
         return [
             'titulo' => 'required|string|max:255',
-            'numero_processo' => 'nullable|string|unique:casos,numero_processo',
+            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj, 'unique:casos,numero_processo'],
             'descricao' => 'nullable|string',
             'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura' => 'required|date',

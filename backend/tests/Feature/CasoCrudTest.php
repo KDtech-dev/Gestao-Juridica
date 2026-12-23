@@ -50,7 +50,7 @@ class CasoCrudTest extends TestCase
 
         $response = $this->postJson('/api/casos', [
             'titulo' => 'Ação de cobrança',
-            'numero_processo' => '0001234-56.2026.8.13.0001',
+            'numero_processo' => '0001234-69.2026.8.13.0001',
             'data_abertura' => '2026-02-01',
             'advogado_id' => $advogado->id,
             'categorias' => [$categoria->id],
@@ -60,7 +60,7 @@ class CasoCrudTest extends TestCase
             ],
         ])->assertCreated()
             ->assertJsonPath('titulo', 'Ação de cobrança')
-            ->assertJsonPath('numero_processo', '00012345620268130001')
+            ->assertJsonPath('numero_processo', '00012346920268130001')
             ->assertJsonPath('advogado.id', $advogado->id)
             ->assertJsonPath('categorias.0.id', $categoria->id)
             ->assertJsonCount(2, 'clientes');
@@ -115,11 +115,11 @@ class CasoCrudTest extends TestCase
     public function test_numero_de_processo_duplicado_e_recusado(): void
     {
         $this->entrarComo('advogado');
-        $this->caso(['numero_processo' => '00012345620268130001']);
+        $this->caso(['numero_processo' => '00012346920268130001']);
 
         $this->postJson('/api/casos', [
             'titulo' => 'Duplicado',
-            'numero_processo' => '0001234-56.2026.8.13.0001',
+            'numero_processo' => '0001234-69.2026.8.13.0001',
             'data_abertura' => '2026-02-01',
         ])->assertUnprocessable()->assertJsonValidationErrors(['numero_processo']);
     }
