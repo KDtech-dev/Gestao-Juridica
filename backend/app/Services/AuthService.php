@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -26,7 +28,9 @@ class AuthService implements IAuthService
         $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'cpf';
         $user = User::where($field, $identifier)->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        $senhaConfere = Hash::check($credentials['password'], $user?->password ?? $this->hashFicticio());
+
+        if (! $user || ! $senhaConfere) {
             throw ValidationException::withMessages([
                 'login' => 'auth.login.invalidCredentials',
             ]);
@@ -85,5 +89,13 @@ class AuthService implements IAuthService
             'token' => $newToken,
             'user' => new UserResource($user),
         ];
+    }
+
+    private function hashFicticio(): string
+    {
+        return Cache::rememberForever(
+            'auth:hash-ficticio:'.config('hashing.bcrypt.rounds'),
+            fn () => Hash::make(Str::random(40)),
+        );
     }
 }

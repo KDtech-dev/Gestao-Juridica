@@ -48,7 +48,12 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
         RateLimiter::for('auth-login', function (Request $request) {
-            $identifier = Str::lower(trim((string) $request->input('identifier')));
+            $identifier = $request->input('identifier');
+            $identifier = is_string($identifier) ? Str::lower(trim($identifier)) : '';
+
+            if (preg_match('/^[\d.\-\s]+$/', $identifier) === 1) {
+                $identifier = preg_replace('/\D/', '', $identifier);
+            }
 
             return [
                 Limit::perMinute(5)->by('identifier:'.$identifier.'|'.$request->ip()),
