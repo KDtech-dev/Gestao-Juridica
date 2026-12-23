@@ -1,3 +1,5 @@
+import { normalizeDocument } from "@/utils/documentos";
+
   export const clearNumber = (value = "") => {
     return value.replace(/\D+/g, "");
   };
@@ -39,43 +41,20 @@
   }
 
   export function formatCnpj(cnpj: string) {
-    const digits = clearNumber(cnpj).slice(0, 14);
-
-    return digits
-      .replace(/^(\d{2})(\d)/, "$1.$2")
-      .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-      .replace(/\.(\d{3})(\d)/, ".$1/$2")
-      .replace(/(\d{4})(\d)/, "$1-$2");
+    return normalizeDocument(cnpj)
+      .slice(0, 14)
+      .replace(/^(\w{2})(\w)/, "$1.$2")
+      .replace(/^(\w{2})\.(\w{3})(\w)/, "$1.$2.$3")
+      .replace(/\.(\w{3})(\w)/, ".$1/$2")
+      .replace(/(\w{4})(\w)/, "$1-$2");
   }
 
   export function formatCpfCnpj(value: string) {
-    const digits = clearNumber(value);
+    const document = normalizeDocument(value);
 
-    if (digits.length <= 11) {
-      const cpf = digits.slice(0, 11);
-
-      if (cpf.length <= 3) {
-        return cpf;
-      }
-
-      if (cpf.length <= 6) {
-        return `${cpf.slice(0, 3)}.${cpf.slice(3)}`;
-      }
-
-      if (cpf.length <= 9) {
-        return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6)}`;
-      }
-
-      return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9)}`;
-    }
-
-    const cnpj = digits.slice(0, 14);
-
-    return cnpj
-      .replace(/^(\d{2})(\d)/, "$1.$2")
-      .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-      .replace(/\.(\d{3})(\d)/, ".$1/$2")
-      .replace(/(\d{4})(\d)/, "$1-$2");
+    return /^\d{0,11}$/.test(document)
+      ? formatCpf(document)
+      : formatCnpj(document);
   }
 
   export function formatNumeroProcesso(value: string) {

@@ -15,14 +15,20 @@ export function isValidCpf(value: string): boolean {
   return true;
 }
 
+export const normalizeDocument = (value: string = "") =>
+  value.toUpperCase().replace(/[^0-9A-Z]/g, "");
+
 export function isValidCnpj(value: string): boolean {
-  const cnpj = onlyDigits(value);
-  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  const cnpj = normalizeDocument(value);
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(\d)\1{13}$/.test(cnpj)) return false;
 
   const weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   for (const length of [12, 13]) {
     const used = weights.slice(weights.length - length);
-    const sum = used.reduce((total, weight, index) => total + Number(cnpj[index]) * weight, 0);
+    const sum = used.reduce(
+      (total, weight, index) => total + (cnpj.charCodeAt(index) - 48) * weight,
+      0,
+    );
     const remainder = sum % 11;
     if (Number(cnpj[length]) !== (remainder < 2 ? 0 : 11 - remainder)) return false;
   }
@@ -31,8 +37,8 @@ export function isValidCnpj(value: string): boolean {
 }
 
 export function isValidCpfOuCnpj(value: string): boolean {
-  const digits = onlyDigits(value);
-  if (digits.length === 11) return isValidCpf(digits);
-  if (digits.length === 14) return isValidCnpj(digits);
+  const document = normalizeDocument(value);
+  if (/^\d{11}$/.test(document)) return isValidCpf(document);
+  if (document.length === 14) return isValidCnpj(document);
   return false;
 }
