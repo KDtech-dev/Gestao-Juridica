@@ -112,8 +112,8 @@ class PublicacaoController extends Controller
         Publicacao $publicacao
     ) {
         $request->validate([
-            'imagem' => 'required|image|max:10240',
-        ]);
+            'imagem' => 'required|image|max:10240|dimensions:max_width=5000,max_height=5000',
+        ], ['imagem.dimensions' => 'validation.imagem.dimensions']);
 
         $publicacao = $this->service->uploadBanner(
             $publicacao,
