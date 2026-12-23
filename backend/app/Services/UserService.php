@@ -381,6 +381,7 @@ class UserService
 
         $user->forceFill(['desativado_em' => null])->save();
         $this->activityLogger->record('user_reactivated', 'users', $user);
+        app(NotificacaoService::class)->sincronizarLembretesCompromissos($user);
 
         return $this->carregarRelacoes($user->fresh());
     }
