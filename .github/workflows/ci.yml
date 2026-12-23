@@ -23,6 +23,30 @@ jobs:
       - name: Procurar segredos nos arquivos versionados
         run: backend/scripts/verificar-segredos.sh
 
+  estilo:
+    name: Estilo do PHP
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, intl
+          coverage: none
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Conferir os arquivos alterados
+        run: ./vendor/bin/pint --test --diff=origin/main
+
   backend:
     name: Backend
     runs-on: ubuntu-latest
@@ -123,6 +147,15 @@ jobs:
 
       - name: Testes em MySQL
         run: php artisan test
+
+      - name: Ensaio de backup e restauração
+        run: |
+          php artisan migrate:fresh --seed --force
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE restaurado"
+          copia="$(scripts/backup.sh "$RUNNER_TEMP/backups")"
+          scripts/restaurar.sh "$copia" restaurado "$RUNNER_TEMP/arquivos"
+          total() { mysql -h 127.0.0.1 -u root -N -e "select count(*) from information_schema.tables where table_schema = '$1'"; }
+          test "$(total testes)" = "$(total restaurado)"
 
   frontend:
     name: Frontend

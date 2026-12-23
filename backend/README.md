@@ -131,6 +131,43 @@ O limite padrão é de 20 páginas por consulta (`DJEN_MAX_PAGES`). Cada consult
 
 Anexos de casos, compromissos e publicações ficam no disco privado. Em uma instalação que já tinha anexos no disco público, faça um backup e rode `php artisan anexos:privatizar` para ver o que será movido e `php artisan anexos:privatizar --apply` para mover. `php artisan anexos:limpar-orfaos` lista arquivos de publicações já excluídas; só apaga com `--apply`.
 
+## Produção: backup, restauração, publicação e saúde
+
+Os scripts ficam em `backend/scripts` e leem a conexão do banco do próprio `.env`. Exigem MySQL ou MariaDB, `mysqldump`, `mysql`, `gzip`, `tar` e `flock`.
+
+**Backup.** Rode todos os dias com o usuário do servidor web. O exemplo guarda 14 dias e nunca deixa menos de 3 cópias:
+
+```cron
+30 2 * * * BACKUP_RETENCAO_DIAS=14 /var/www/advocacia-gestao/backend/scripts/backup.sh /var/backups/advocacia-gestao
+```
+
+Cada cópia tem o banco, os anexos (`storage/app`), a sessão do WhatsApp e as somas de verificação. O `.env` fica de fora: guarde-o, com a `APP_KEY`, em um cofre de senhas. A cópia contém dados pessoais e não é cifrada; leve-a para fora do servidor em um destino cifrado e com acesso restrito.
+
+**Restauração.** O script só grava em um banco vazio e em uma pasta vazia, e confere as somas antes. O usuário do banco precisa de acesso ao banco de destino:
+
+```bash
+backend/scripts/restaurar.sh /var/backups/advocacia-gestao/2026-12-01_023000 advocacia_restaurado /tmp/arquivos-restaurados
+```
+
+Confira as contagens exibidas. Para usar a cópia, coloque o sistema em manutenção, aponte `DB_DATABASE` para o banco restaurado, copie os arquivos para `backend/` e rode `php artisan config:cache`. Ensaie a restauração ao menos uma vez por trimestre.
+
+**Publicação.** O script recusa alterações locais e versões que não continuem a atual, entra em manutenção, faz o backup, atualiza código, dependências, migrations, caches e frontend, reinicia filas e serviços e verifica a saúde:
+
+```bash
+BACKUP_DIR=/var/backups/advocacia-gestao SERVICOS="advocacia-whatsapp.service advocacia-fila-djen.service advocacia-fila-whatsapp.service" backend/scripts/publicar.sh origin/main
+```
+
+Inclua em `SERVICOS` também o PHP-FPM e o serviço do frontend, com permissão de `sudo` sem senha só para esses comandos. Se uma etapa falhar, o sistema continua em manutenção e o script mostra a versão anterior e o backup.
+
+**Saúde.** `php artisan sistema:verificar-saude` confere banco, agendador, filas, jobs com falha, idade do backup, disco, API e site, e termina com erro se algo estiver fora do normal. Defina `BACKUP_DIR` no `.env`. Rode pelo cron, fora do agendador do Laravel, e ligue a saída a um aviso:
+
+```cron
+MAILTO=responsavel@example.com
+*/10 * * * * cd /var/www/advocacia-gestao/backend && php artisan sistema:verificar-saude 2>&1 | grep -v "Tudo certo"
+```
+
+Se o servidor inteiro cair, esse aviso também para: mantenha um monitor externo consultando `/up`.
+
 ## Produção: fila e agendador
 
 Em produção, além do PHP-FPM, precisam ficar ativos o cron do Laravel Scheduler, os workers das filas `djen` e `whatsapp` e o serviço Node do WhatsApp (`backend/whatsapp`).
@@ -142,6 +179,7 @@ Em produção, além do PHP-FPM, precisam ficar ativos o cron do Laravel Schedul
 | `whatsapp:verificar-conexao` (a cada 5 minutos): consulta o serviço do WhatsApp e avisa os administradores quando a conexão cai ou volta | Sim | Não |
 | `whatsapp:limpar-historico` (diário, 03:30) | Sim | Não |
 | `compromissos:sincronizar-lembretes --sem-whatsapp` (diário, 00:05): cria os lembretes do dia no sistema | Sim | Não |
+| `operacao:agendador` (a cada minuto): registra que o agendador está rodando | Sim | Não |
 | `auditoria:limpar` (diário, 04:00): apaga movimentações mais antigas que `AUDITORIA_RETENCAO_DIAS`; sem prazo definido, não apaga nada | Sim | Não |
 | `sanctum:prune-expired --hours=24` (diário, 03:45): apaga tokens de acesso vencidos | Sim | Não |
 | E-mail de redefinição de senha | Não | Não: o envio é síncrono, na própria requisição |
