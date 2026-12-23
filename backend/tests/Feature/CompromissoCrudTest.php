@@ -123,6 +123,21 @@ class CompromissoCrudTest extends TestCase
         ]);
     }
 
+    public function test_agenda_compartilhada_permite_editar_compromisso_de_outra_pessoa(): void
+    {
+        $compromisso = Compromisso::factory()->create([
+            'user_id' => $this->usuarioComPapel('advogado')->id,
+            'data' => now()->addDays(2)->toDateString(),
+        ]);
+
+        foreach (['advogado', 'funcionario', 'admin'] as $papel) {
+            $this->entrarComo($papel);
+            $this->putJson("/api/compromissos/{$compromisso->id}", ['titulo' => "Alterado por {$papel}"])
+                ->assertOk()
+                ->assertJsonPath('data.titulo', "Alterado por {$papel}");
+        }
+    }
+
     public function test_advogado_e_funcionario_nao_excluem_compromisso(): void
     {
         $compromisso = Compromisso::factory()->create(['user_id' => $this->usuarioComPapel('advogado')->id]);

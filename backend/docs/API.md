@@ -168,7 +168,7 @@ Status de caso: `aberto`, `em_andamento`, `encerrado`, `arquivado`. O status `en
 | `GET` | `/api/compromissos/responsaveis` | `compromissos.criar` ou `compromissos.editar`; lista `id` e `name` dos usuários ativos. `incluir={id}` acrescenta esse usuário mesmo desativado, com `desativado: true`. |
 | `POST` | `/api/compromissos` | `compromissos.criar`; requer `titulo`, `data`, `tipo`; aceita `descricao`, `hora`, `status`, `user_id` (responsável desativado responde `422` com `validation.user_id.inactive`; na edição, manter o atual é aceito), `anexo` (PDF, DOC, DOCX, JPG, JPEG ou PNG, até 10 MB) ou `starts_at`. |
 | `GET` | `/api/compromissos/{compromisso}` | `compromissos.visualizar`. |
-| `PUT` | `/api/compromissos/{compromisso}` | `compromissos.editar`; campos parciais equivalentes ao cadastro. |
+| `PUT` | `/api/compromissos/{compromisso}` | `compromissos.editar`; campos parciais equivalentes ao cadastro. A agenda é compartilhada: quem tem a permissão edita compromissos de qualquer responsável. |
 | `DELETE` | `/api/compromissos/{compromisso}` | `compromissos.excluir`. |
 | `GET` | `/api/compromissos/{compromisso}/anexo/visualizar` | `compromissos.visualizar`; transmite o arquivo privado. |
 | `GET` | `/api/compromissos/{compromisso}/anexo/download` | `compromissos.visualizar`; baixa o arquivo privado. |
