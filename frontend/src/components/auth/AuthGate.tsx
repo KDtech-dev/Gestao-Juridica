@@ -28,9 +28,6 @@ function permissionForPath(pathname: string): RoutePermission | null {
     return { permission: "compromissos.visualizar" };
   }
 
-  if (pathname === "/clientes/novo") {
-    return { permission: "clientes.criar" };
-  }
   if (/^\/clientes\/[^/]+\/editar$/.test(pathname)) {
     return { permission: "clientes.editar" };
   }
