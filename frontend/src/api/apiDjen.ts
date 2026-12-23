@@ -80,6 +80,7 @@ export type DjenCodigoFalha =
   | "http_error"
   | "unavailable"
   | "page_limit"
+  | "expired"
   | "lawyer_removed"
   | "unknown";
 

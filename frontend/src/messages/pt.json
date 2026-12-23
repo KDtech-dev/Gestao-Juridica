@@ -186,7 +186,8 @@
         "unavailable": "Não foi possível conectar ao DJEN.",
         "page_limit": "Um único dia passou do limite de páginas (DJEN_MAX_PAGES).",
         "lawyer_removed": "O advogado foi removido antes da sincronização.",
-        "unknown": "Erro inesperado."
+        "unknown": "Erro inesperado.",
+        "expired": "A sincronização passou do tempo máximo sem terminar."
       },
       "text": {
         "showOriginal": "Ver texto original",

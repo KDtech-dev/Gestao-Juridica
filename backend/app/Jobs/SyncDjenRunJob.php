@@ -27,6 +27,10 @@ class SyncDjenRunJob implements ShouldQueue
 
     public int $timeout = 1800;
 
+    public const HORAS_MAXIMAS_EXECUTANDO = 2;
+
+    public const HORAS_MAXIMAS_NA_FILA = 24;
+
     public function __construct(public readonly string $runId) {}
 
     public function backoff(): array
@@ -37,7 +41,7 @@ class SyncDjenRunJob implements ShouldQueue
     public function handle(DjenService $service): void
     {
         $run = DjenSyncRun::query()->findOrFail($this->runId);
-        if ($run->status === DjenSyncRun::STATUS_COMPLETED) {
+        if ($run->status === DjenSyncRun::STATUS_COMPLETED || $run->error_code === DjenSyncRun::ERRO_EXPIRADA) {
             return;
         }
 
@@ -65,7 +69,7 @@ class SyncDjenRunJob implements ShouldQueue
             } elseif ($run->target_type === 'advogado') {
                 $advogado = Advogado::query()->comUsuario()->find($run->target_id);
                 if (! $advogado) {
-                    $this->registrarFalha($run, DjenSyncRun::ERRO_ADVOGADO_REMOVIDO, 'Advogado removido antes da sincronização.');
+                    self::registrarFalha($run, DjenSyncRun::ERRO_ADVOGADO_REMOVIDO, 'Advogado removido antes da sincronização.');
 
                     return;
                 }
@@ -74,7 +78,7 @@ class SyncDjenRunJob implements ShouldQueue
                 throw new \InvalidArgumentException('Tipo de sincronização DJEN inválido.');
             }
         } catch (DjenPageLimitReachedException $exception) {
-            $this->registrarFalha($run, DjenSyncRun::ERRO_LIMITE_PAGINAS, $exception->getMessage());
+            self::registrarFalha($run, DjenSyncRun::ERRO_LIMITE_PAGINAS, $exception->getMessage());
 
             return;
         } catch (DjenIndisponivelException $exception) {
@@ -82,7 +86,7 @@ class SyncDjenRunJob implements ShouldQueue
                 throw $exception;
             }
 
-            $this->registrarFalha($run, $exception->codigo, $exception->getMessage());
+            self::registrarFalha($run, $exception->codigo, $exception->getMessage());
 
             return;
         }
@@ -111,10 +115,10 @@ class SyncDjenRunJob implements ShouldQueue
             default => DjenSyncRun::ERRO_DESCONHECIDO,
         };
 
-        $this->registrarFalha($run, $codigo, $exception->getMessage());
+        self::registrarFalha($run, $codigo, $exception->getMessage());
     }
 
-    private function registrarFalha(DjenSyncRun $run, string $codigo, string $mensagem): void
+    public static function registrarFalha(DjenSyncRun $run, string $codigo, string $mensagem): void
     {
         $run->forceFill([
             'status' => DjenSyncRun::STATUS_FAILED,
