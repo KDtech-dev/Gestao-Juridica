@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\PermissionEnum;
 use App\Models\User;
+use App\Rules\CorDePerfilDisponivel;
 use App\Rules\Cpf;
 use App\Support\ProfileColors;
 use Illuminate\Foundation\Http\FormRequest;
@@ -53,7 +54,7 @@ class UpdateUserRequest extends FormRequest
             'celular' => ['sometimes', 'nullable', 'string', 'max:20', Rule::prohibitedIf(fn () => $this->papelFinal() !== 'admin')],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
-            'cor_perfil' => ['sometimes', 'required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')->ignore($userId)],
+            'cor_perfil' => ['sometimes', 'required', 'string', Rule::in(ProfileColors::OPTIONS), new CorDePerfilDisponivel($userId, $user?->cor_perfil)],
 
             'endereco' => ['sometimes', 'nullable', 'array'],
             'endereco.logradouro' => ['required_with:endereco', 'string', 'max:255'],
@@ -100,7 +101,6 @@ class UpdateUserRequest extends FormRequest
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',
             'cor_perfil.in' => 'validation.cor_perfil.in',
-            'cor_perfil.unique' => 'validation.cor_perfil.unique',
             'role.in' => 'validation.role.in',
             'cpf.size' => 'validation.cpf.size',
             'endereco.uf.size' => 'validation.uf.size',

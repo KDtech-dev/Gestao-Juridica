@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PermissionEnum;
+use App\Rules\CorDePerfilDisponivel;
 use App\Rules\Cpf;
 use App\Support\ProfileColors;
 use Illuminate\Foundation\Http\FormRequest;
@@ -94,7 +95,7 @@ class StoreUserRequest extends FormRequest
             'celular' => ['nullable', 'string', 'max:20', Rule::prohibitedIf(fn () => $this->input('role') !== 'admin')],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', 'distinct', Rule::enum(PermissionEnum::class)],
-            'cor_perfil' => ['required', 'string', Rule::in(ProfileColors::OPTIONS), Rule::unique('users', 'cor_perfil')],
+            'cor_perfil' => ['required', 'string', Rule::in(ProfileColors::OPTIONS), new CorDePerfilDisponivel],
             'endereco' => ['nullable', 'array'],
             'endereco.logradouro' => ['required_with:endereco', 'string', 'max:255'],
             'endereco.numero' => ['required_with:endereco', 'string', 'max:20'],
@@ -135,7 +136,6 @@ class StoreUserRequest extends FormRequest
             'email.email' => 'validation.email.invalid',
             'email.unique' => 'validation.email.unique',
             'cor_perfil.in' => 'validation.cor_perfil.in',
-            'cor_perfil.unique' => 'validation.cor_perfil.unique',
             'role.in' => 'validation.role.in',
             'cpf.size' => 'validation.cpf.size',
             'advogado.oab_numero.required_if' => 'validation.oab_numero.required_if',

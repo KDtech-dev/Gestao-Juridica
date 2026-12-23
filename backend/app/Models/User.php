@@ -38,8 +38,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
         static::creating(function (User $user) {
             if (! $user->cor_perfil) {
-                $user->cor_perfil = app(ProfileColorService::class)->nextAvailable()
-                    ?? throw new \RuntimeException('Não há cores de perfil disponíveis.');
+                $user->cor_perfil = app(ProfileColorService::class)->nextAvailable();
             }
         });
     }
