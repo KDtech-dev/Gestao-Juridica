@@ -16,8 +16,8 @@ const casoBaseObjectSchema = (t: TFunction) =>
 
     numero_processo: z
       .string()
-      .min(20, t("numero_processo.min"))
       .max(255, t("numero_processo.max"))
+      .refine((valor) => valor === "" || valor.length >= 20, t("numero_processo.min"))
       .optional()
       .nullable(),
 
