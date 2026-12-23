@@ -253,7 +253,7 @@ export default function ProfileView() {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       <SidebarDashboard activeKey="perfil" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, pb: 3.2 }}>
           <Box sx={{ mb: 2 }}>
             <Typography variant="h4" fontWeight={700} color="text.primary">

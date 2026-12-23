@@ -389,7 +389,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       <SidebarDashboard activeKey="casos" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>

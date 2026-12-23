@@ -254,7 +254,7 @@ export default function ClientesView() {
       <SidebarDashboard activeKey="clientes" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack

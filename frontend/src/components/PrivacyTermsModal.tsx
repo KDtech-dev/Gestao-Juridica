@@ -1,6 +1,6 @@
 "use client";
 
-import { BaseModal } from "@/components/BaseModal";
+import { SectionsModal } from "@/components/SectionsModal";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 
@@ -30,7 +30,7 @@ export function PrivacyTermsModal({ open, onClose }: Props) {
   );
 
   return (
-    <BaseModal
+    <SectionsModal
       open={open}
       onClose={onClose}
       title={t("title")}

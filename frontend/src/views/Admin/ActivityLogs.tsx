@@ -156,7 +156,7 @@ export default function ActivityLogsView() {
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
       <SidebarDashboard activeKey="admin-logs" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
           <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", md: "center" }} gap={1} mb={2.5}>
             <Box>

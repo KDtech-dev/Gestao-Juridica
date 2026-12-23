@@ -20,7 +20,7 @@ interface Section {
   body: string;
 }
 
-interface BaseModalProps {
+interface SectionsModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
@@ -28,13 +28,13 @@ interface BaseModalProps {
   headerAction?: ReactNode;
 }
 
-export function BaseModal({
+export function SectionsModal({
   open,
   onClose,
   title,
   sections,
   headerAction,
-}: BaseModalProps) {
+}: SectionsModalProps) {
   const tu = useTranslations("common.ui");
   return (
     <Dialog

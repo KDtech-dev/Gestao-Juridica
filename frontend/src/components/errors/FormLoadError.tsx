@@ -20,7 +20,7 @@ export default function FormLoadError({ activeKey, backHref, onRetry }: Props) {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       <SidebarDashboard activeKey={activeKey} />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth="md" sx={{ px: { xs: 2, md: 4 }, py: 5 }}>
           <Alert severity="error">
             <AlertTitle>{t("title")}</AlertTitle>
