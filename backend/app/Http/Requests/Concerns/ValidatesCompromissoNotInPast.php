@@ -41,6 +41,28 @@ trait ValidatesCompromissoNotInPast
         }
     }
 
+    protected function interpretarStartsAt(): void
+    {
+        $startsAt = $this->input('starts_at') ?? $this->input('startsAt');
+
+        if ($startsAt === null || $startsAt === '') {
+            return;
+        }
+
+        try {
+            $dataHora = is_string($startsAt)
+                ? CarbonImmutable::parse($startsAt, config('app.timezone'))->setTimezone(config('app.timezone'))
+                : null;
+        } catch (Throwable) {
+            $dataHora = null;
+        }
+
+        $this->merge($dataHora === null ? ['starts_at' => $startsAt] : [
+            'data' => $dataHora->toDateString(),
+            'hora' => $dataHora->format('H:i'),
+        ]);
+    }
+
     private function scheduleChanged(Compromisso $original, string $data, ?string $hora): bool
     {
         $originalData = $original->data?->toDateString();

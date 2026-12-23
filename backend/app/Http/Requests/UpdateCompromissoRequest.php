@@ -7,7 +7,6 @@ use App\Enums\TipoCompromisso;
 use App\Http\Requests\Concerns\ValidatesCompromissoNotInPast;
 use App\Models\Compromisso;
 use App\Rules\UsuarioAtivo;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -27,7 +26,7 @@ class UpdateCompromissoRequest extends FormRequest
             'titulo' => ['sometimes', 'string', 'max:255'],
             'descricao' => ['nullable', 'string'],
             'data' => ['sometimes', 'date'],
-            'hora' => ['nullable'],
+            'hora' => ['nullable', 'date_format:H:i,H:i:s'],
             'starts_at' => ['nullable', 'date'],
             'tipo' => ['sometimes', Rule::enum(TipoCompromisso::class)],
             'status' => ['sometimes', Rule::enum(StatusCompromisso::class)],
@@ -39,6 +38,8 @@ class UpdateCompromissoRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'hora.date_format' => 'validation.hora.invalid',
+            'starts_at.date' => 'validation.data.invalid',
             'anexo.file' => 'validation.anexos.arquivo.file',
             'anexo.mimes' => 'validation.anexos.arquivo.mimes',
             'anexo.max' => 'validation.anexos.arquivo.max',
@@ -52,17 +53,6 @@ class UpdateCompromissoRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $startsAt = $this->input('starts_at', $this->input('startsAt'));
-
-        if (! $startsAt) {
-            return;
-        }
-
-        $dataHora = CarbonImmutable::parse($startsAt);
-
-        $this->merge([
-            'data' => $dataHora->toDateString(),
-            'hora' => $dataHora->format('H:i'),
-        ]);
+        $this->interpretarStartsAt();
     }
 }
