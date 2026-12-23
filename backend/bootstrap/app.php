@@ -16,6 +16,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Middleware\TrustProxies as FrameworkTrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
@@ -33,11 +35,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->use([
-            TrustProxies::class,
-            CorsHeaders::class,
-            CabecalhosDeSeguranca::class,
-        ]);
+        $middleware->replace(FrameworkTrustProxies::class, TrustProxies::class);
+        $middleware->replace(HandleCors::class, CorsHeaders::class);
+        $middleware->prepend(CabecalhosDeSeguranca::class);
+        $middleware->trimStrings(except: ['new_password', 'new_password_confirmation', 'admin_password']);
         $middleware->throttleApi('api');
         $middleware->prependToGroup('api', AutenticarPorCookie::class);
         $middleware->alias([
