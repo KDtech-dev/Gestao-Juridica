@@ -253,3 +253,15 @@ test("tela avisa sobre anexo grande demais e sobre excesso de anexos", async ({ 
   await expect(page.getByText(/no máximo 10 arquivos/)).toBeVisible();
   await expect(page.getByTitle(/^lote-/)).toHaveCount(10);
 });
+
+test("robots e sitemap mostram só as páginas públicas", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /casos");
+  expect(robots).toContain("http://127.0.0.1:3010/sitemap.xml");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const texto = await sitemap.text();
+  expect(texto).toContain("<loc>http://127.0.0.1:3010/posts</loc>");
+  expect(texto).not.toMatch(/\/(casos|clientes|admin)/);
+});
