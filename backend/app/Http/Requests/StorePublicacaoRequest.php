@@ -16,7 +16,6 @@ class StorePublicacaoRequest extends FormRequest
         return [
             'titulo' => 'required|string|max:255',
             'categoria_id' => 'nullable|exists:categorias,id',
-            'imagem_caminho' => 'nullable|string|max:255',
             'imagem' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'autor' => 'required|string|max:255',
             'resumo' => 'nullable|string|max:2000',
@@ -35,8 +34,6 @@ class StorePublicacaoRequest extends FormRequest
             'titulo.string' => 'validation.titulo.string',
             'titulo.max' => 'validation.titulo.max',
             'categoria_id.exists' => 'validation.categoria_id.exists',
-            'imagem_caminho.string' => 'validation.imagem_caminho.string',
-            'imagem_caminho.max' => 'validation.imagem_caminho.max',
             'imagem.file' => 'validation.imagem.file',
             'imagem.mimes' => 'validation.imagem.mimes',
             'imagem.max' => 'validation.imagem.max',

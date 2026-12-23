@@ -28,6 +28,7 @@ class PublicacaoUploadTest extends TestCase
     public function test_publicacao_can_be_created_with_attachments(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         $user->givePermissionTo(Permission::findOrCreate('publicacoes.criar', 'api'));
@@ -62,12 +63,14 @@ class PublicacaoUploadTest extends TestCase
             'publicacao_id' => $response->json('data.id'),
             'nome_arquivo' => 'contrato.pdf',
         ]);
-        Storage::disk('public')->assertExists($anexo->arquivo);
+        Storage::disk('local')->assertExists($anexo->arquivo);
+        Storage::disk('public')->assertMissing($anexo->arquivo);
     }
 
     public function test_publicacao_update_removes_selected_attachments_and_adds_new_files(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         $user->givePermissionTo(Permission::findOrCreate('publicacoes.editar', 'api'));

@@ -13,7 +13,7 @@ class PrivatizarAnexosCommand extends Command
 {
     protected $signature = 'anexos:privatizar {--apply : Copia para o disco privado e remove a cópia pública}';
 
-    protected $description = 'Move anexos existentes de casos e compromissos para o disco privado';
+    protected $description = 'Move anexos existentes de casos, compromissos e publicações para o disco privado';
 
     public function handle(): int
     {
@@ -25,6 +25,14 @@ class PrivatizarAnexosCommand extends Command
             ->where('anexavel_type', Caso::class)
             ->whereNotNull('arquivo')
             ->where('arquivo', 'like', 'casos/%')
+            ->each(function (Anexo $anexo) use ($apply, &$total, &$falhas): void {
+                $total++;
+                $this->privatizarArquivo($anexo->arquivo, $apply, $falhas);
+            });
+
+        Anexo::query()
+            ->whereNotNull('publicacao_id')
+            ->where('arquivo', 'like', 'publicacoes/%')
             ->each(function (Anexo $anexo) use ($apply, &$total, &$falhas): void {
                 $total++;
                 $this->privatizarArquivo($anexo->arquivo, $apply, $falhas);

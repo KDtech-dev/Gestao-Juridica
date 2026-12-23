@@ -49,6 +49,15 @@ class Anexo extends Model
         return $this->morphTo();
     }
 
+    public function disco(): string
+    {
+        if (Storage::disk('local')->exists($this->arquivo)) {
+            return 'local';
+        }
+
+        return str_starts_with((string) $this->arquivo, 'casos/') ? 'local' : 'public';
+    }
+
     protected function url(): Attribute
     {
         return Attribute::make(
@@ -57,7 +66,7 @@ class Anexo extends Model
                     return null;
                 }
 
-                if ($this->anexavel_type === Caso::class) {
+                if ($this->anexavel_type === Caso::class || $this->publicacao_id !== null) {
                     return url("/api/anexos/{$this->uuid}/visualizar");
                 }
 

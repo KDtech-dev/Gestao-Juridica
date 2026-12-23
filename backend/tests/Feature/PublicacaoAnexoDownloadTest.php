@@ -50,7 +50,7 @@ class PublicacaoAnexoDownloadTest extends TestCase
         ]);
 
         $this->assertSame(
-            "/storage/{$path}",
+            url("/api/anexos/{$anexo->uuid}/visualizar"),
             $anexo->url
         );
 

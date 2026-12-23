@@ -83,10 +83,10 @@ class PublicacaoBannerPadraoTest extends TestCase
     public function test_trocar_banner_proprio_continua_apagando_o_arquivo_antigo(): void
     {
         Storage::fake('public');
-        $antigo = 'publicacoes/antigo/banner/antigo.jpg';
+        [$user, $publicacao] = $this->editorComPublicacao(self::LEGADO);
+        $antigo = "publicacoes/{$publicacao->id}/banner/antigo.jpg";
         Storage::disk('public')->put($antigo, 'banner antigo');
-
-        [$user, $publicacao] = $this->editorComPublicacao($antigo);
+        $publicacao->update(['imagem_caminho' => $antigo]);
 
         $this->actingAs($user, 'sanctum')
             ->post("/api/publicacoes/{$publicacao->id}/banner", [

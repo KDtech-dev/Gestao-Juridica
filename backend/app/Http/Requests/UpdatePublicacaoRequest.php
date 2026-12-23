@@ -16,7 +16,6 @@ class UpdatePublicacaoRequest extends FormRequest
         return [
             'titulo' => 'sometimes|string|max:255',
             'categoria_id' => 'nullable|exists:categorias,id',
-            'imagem_caminho' => 'nullable|string|max:255',
             'imagem' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'autor' => 'sometimes|string|max:255',
             'resumo' => 'nullable|string|max:2000',

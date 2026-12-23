@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePublicacaoRequest;
 use App\Http\Requests\UpdatePublicacaoRequest;
+use App\Http\Resources\AnexoResource;
 use App\Http\Resources\PublicacaoResource;
 use App\Models\Anexo;
 use App\Models\Publicacao;
@@ -68,7 +69,7 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $publicacao->anexos,
+            'data' => AnexoResource::collection($publicacao->anexos),
         ]);
     }
 
@@ -87,7 +88,7 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $anexo,
+            'data' => new AnexoResource($anexo),
         ], 201);
     }
 

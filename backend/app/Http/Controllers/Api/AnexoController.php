@@ -30,7 +30,7 @@ class AnexoController extends Controller
 
     private function authorizeRead(Request $request, Anexo $anexo): void
     {
-        $permission = match ($anexo->anexavel_type) {
+        $permission = match ($anexo->publicacao_id !== null ? Publicacao::class : $anexo->anexavel_type) {
             Caso::class => PermissionEnum::CasosVisualizar,
             Cliente::class => PermissionEnum::ClientesVisualizar,
             Publicacao::class => PermissionEnum::PublicacoesVisualizar,
@@ -45,10 +45,8 @@ class AnexoController extends Controller
 
     private function responder(Anexo $anexo, string $disposition): StreamedResponse
     {
-        $disk = str_starts_with((string) $anexo->arquivo, 'casos/')
-            ? 'local'
-            : 'public';
-
+        abort_unless((bool) $anexo->arquivo, 404);
+        $disk = $anexo->disco();
         abort_unless(Storage::disk($disk)->exists($anexo->arquivo), 404);
 
         $mime = Storage::disk($disk)->mimeType($anexo->arquivo);

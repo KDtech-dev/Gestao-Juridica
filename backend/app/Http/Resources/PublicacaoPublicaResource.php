@@ -26,7 +26,6 @@ class PublicacaoPublicaResource extends JsonResource
                 $this->anexos->map(fn($anexo) => [
                     'id'           => $anexo->uuid,
                     'nome_arquivo' => $anexo->nome_arquivo,
-                    'arquivo'      => $anexo->arquivo,
                 ])
             ),
         ];

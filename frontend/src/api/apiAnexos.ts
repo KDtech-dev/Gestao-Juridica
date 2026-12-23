@@ -2,6 +2,10 @@ import { getAxios } from "@/configs/axios";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
+export function getAnexoInternoUrl(anexoId: string) {
+  return `${API_URL}/api/anexos/${anexoId}/visualizar`;
+}
+
 export function getAnexoVisualizarUrl(postId: string, anexoId: string) {
   return `${API_URL}/api/posts/${postId}/anexos/${anexoId}`;
 }

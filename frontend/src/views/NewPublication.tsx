@@ -1,5 +1,6 @@
 "use client";
 
+import { getAnexoInternoUrl } from "@/api/apiAnexos";
 import {
   Autocomplete,
   Box,
@@ -150,7 +151,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
           (publicacao.anexos ?? []).map((a) => ({
             id: String(a.id),
             nome: a.nome_arquivo ?? "",
-            viewUrl: `/publicacoes/${slug}/anexos/${a.id}/visualizar`,
+            viewUrl: getAnexoInternoUrl(a.id),
           })),
         );
       } catch {
