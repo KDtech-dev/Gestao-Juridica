@@ -147,6 +147,13 @@ O nginx entrega `/api`, `/up` e `/storage` pelo Laravel e o restante pelo Next, 
 
 **Retorno do WhatsApp.** Com este modelo, use `BAILEYS_CALLBACK_URL=https://app.example.com/api/internal/whatsapp/delivery`. O nginx recusa `/api/internal` para quem está fora do servidor.
 
+**Atrás de um túnel da Cloudflare.** O túnel já entrega HTTPS e chega ao nginx por `127.0.0.1`. Nesse caso:
+
+- escute só em `127.0.0.1` e restaure o IP do visitante com `set_real_ip_from 127.0.0.1;` e `real_ip_header CF-Connecting-IP;`. Sem isso, todos os visitantes dividem o mesmo limite de tentativas e a regra de `/api/internal` do modelo libera o acesso externo;
+- responda 404 em `/api/internal` no site do túnel e use em `BAILEYS_CALLBACK_URL` um endereço interno do Laravel, como `http://127.0.0.1:8000/api/internal/whatsapp/delivery`;
+- envie `X-Forwarded-Proto: https` ao Laravel e ao Next;
+- se o Laravel tiver um endereço interno em `127.0.0.1:8000`, deixe `NEXT_PUBLIC_API_URL` vazia e defina `ASSET_URL` no `backend/.env` com o domínio público. Sem `ASSET_URL`, as imagens das páginas públicas apontariam para `127.0.0.1`.
+
 **Certificado.** Emita antes de ativar o site, por exemplo com `certbot certonly`, e confira os caminhos no `nginx.conf`. Depois:
 
 ```bash
@@ -232,7 +239,7 @@ Confira as contagens exibidas. Para usar a cópia, coloque o sistema em manuten�
 BACKUP_DIR=/var/backups/advocacia-gestao SERVICOS="php8.3-fpm.service advocacia-frontend.service advocacia-whatsapp.service advocacia-fila-djen.service advocacia-fila-whatsapp.service" backend/scripts/publicar.sh origin/main
 ```
 
-O usuário que publica precisa de `sudo` sem senha só para reiniciar os serviços de `SERVICOS`. Rode a partir de uma versão que já tenha o script; a primeira vez está em [Primeira atualização de um sistema já no ar](#produção-primeira-atualização-de-um-sistema-já-no-ar). Se uma etapa falhar, o sistema continua em manutenção e o script mostra a versão anterior e o backup.
+O usuário que publica precisa de `sudo` sem senha para reiniciar os serviços de `SERVICOS`. Se o código pertence a um usuário e os arquivos enviados a outro, informe `USUARIO_WEB=www-data`: o Artisan e o backup rodam como ele, e a pasta de backup precisa ser dele. Nesse caso, rode `sudo -v` antes ou libere também os comandos desse usuário. Rode a partir de uma versão que já tenha o script; a primeira vez está em [Primeira atualização de um sistema já no ar](#produção-primeira-atualização-de-um-sistema-já-no-ar). Se uma etapa falhar, o sistema continua em manutenção e o script mostra a versão anterior e o backup.
 
 **Saúde.** `php artisan sistema:verificar-saude` confere banco, agendador, filas, jobs com falha, idade do backup, disco, API e site, e termina com erro se algo estiver fora do normal. Defina `BACKUP_DIR` no `.env`. Rode pelo cron, fora do agendador do Laravel, e ligue a saída a um aviso:
 
@@ -422,6 +429,7 @@ Com um único worker para `djen,whatsapp,default`, os lembretes esperam o fim de
 | `COMPROMISSO_LEMBRETE_HORARIO` | horário inicial dos lembretes (depois vale o da tela WhatsApp) |
 | `LOG_STACK` / `LOG_LEVEL` / `LOG_DAILY_DAYS` | `daily` / `warning` / `14` |
 | `BACKUP_DIR` | pasta das cópias, usada na verificação de saúde |
+| `ASSET_URL` | domínio público com `https://`, quando o Next chama o Laravel por um endereço interno |
 | `NEXT_PUBLIC_API_URL` (frontend) | `https://` e o domínio público, sem barra no fim; definida antes do `npm run build` |
 | `SITE_URL` (frontend) | o mesmo domínio público, usado no `sitemap.xml` e no `robots.txt` |
 
