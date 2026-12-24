@@ -275,7 +275,7 @@ Use três serviços: o processo Node do WhatsApp e um worker para cada fila. Wor
 
 ```ini
 [Unit]
-Description=Central Jurídico - serviço WhatsApp (Baileys)
+Description=Gestão Jurídica - serviço WhatsApp (Baileys)
 After=network-online.target
 Wants=network-online.target
 
@@ -298,7 +298,7 @@ WantedBy=multi-user.target
 
 ```ini
 [Unit]
-Description=Central Jurídico - fila djen
+Description=Gestão Jurídica - fila djen
 After=network-online.target
 Wants=network-online.target
 
@@ -319,7 +319,7 @@ WantedBy=multi-user.target
 
 ```ini
 [Unit]
-Description=Central Jurídico - fila whatsapp
+Description=Gestão Jurídica - fila whatsapp
 After=network-online.target advocacia-whatsapp.service
 Wants=network-online.target
 
