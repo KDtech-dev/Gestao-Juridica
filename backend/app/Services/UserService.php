@@ -17,20 +17,22 @@ use App\Models\Endereco;
 use App\Models\Funcionario;
 use App\Models\Publicacao;
 use App\Models\User;
+use App\Support\LeitorDeImagem;
 use App\Support\Locales;
+use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Format;
-use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class UserService
 {
     public function __construct(
-        private readonly ImageManagerInterface $imageManager,
+        private readonly LeitorDeImagem $leitorDeImagem,
         private readonly ActivityLogger $activityLogger,
         private readonly AccessControlService $accessControl,
         private readonly UserEmailVerificationService $emailVerification,
@@ -96,6 +98,7 @@ class UserService
         if ($role === 'advogado') {
             $advogado = Advogado::create([
                 'user_id' => $user->id,
+                'data_nascimento' => $dados['advogado']['data_nascimento'] ?? null,
                 'sexo' => $dados['advogado']['sexo'] ?? null,
                 'celular' => $dados['advogado']['celular'] ?? null,
                 'resumo_pessoal' => $dados['advogado']['resumo_pessoal'] ?? null,
@@ -140,10 +143,6 @@ class UserService
                 $this->atualizarFotoPerfil($user, $dados['foto_perfil']);
             }
 
-            if (array_key_exists('endereco', $dados)) {
-                $this->sincronizarEndereco($user, $dados['endereco']);
-            }
-
             $roleAlvo = $dados['role'] ?? $user->getRoleNames()->first();
             $this->atualizarPerfil($user, $roleAlvo, $dados);
 
@@ -156,6 +155,10 @@ class UserService
                     ['role'],
                     details: ['role' => $dados['role']],
                 );
+            }
+
+            if (array_key_exists('endereco', $dados)) {
+                $this->sincronizarEndereco($user->fresh(), $dados['endereco']);
             }
 
             if (array_key_exists('permissions', $dados)) {
@@ -181,34 +184,32 @@ class UserService
 
     public function atualizarFotoPerfil(User $user, UploadedFile $foto): User
     {
-        if ($user->foto_perfil) {
-            Storage::disk('public')->delete($user->foto_perfil);
-        }
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($user, $foto) {
+            $caminho = "usuarios/{$user->id}/profile/".hash_file('sha1', $foto->getRealPath()).'.jpg';
+            $imagem = $this->leitorDeImagem
+                ->ler($foto, 'foto_perfil')
+                ->scale(width: 500, height: 500)
+                ->encodeUsingFormat(Format::JPEG, quality: 85);
 
-        $hash = hash_file('sha1', $foto->getRealPath());
-        $diretorio = "usuarios/{$user->id}/profile";
-        $caminhoRelativo = "{$diretorio}/{$hash}.jpg";
+            if ($user->foto_perfil !== $caminho) {
+                $arquivos->apagar($user->foto_perfil, 'public');
+            }
 
-        $imagem = $this->imageManager
-            ->decode($foto)
-            ->scale(width: 500, height: 500);
+            $arquivos->gravar('public', $caminho, (string) $imagem);
+            $user->update(['foto_perfil' => $caminho]);
 
-        $encoded = $imagem->encodeUsingFormat(Format::JPEG, quality: 85);
-
-        Storage::disk('public')->put($caminhoRelativo, (string) $encoded);
-        $user->update(['foto_perfil' => $caminhoRelativo]);
-
-        return $user->fresh();
+            return $user->fresh();
+        });
     }
 
     public function removerFotoPerfil(User $user): User
     {
-        if ($user->foto_perfil) {
-            Storage::disk('public')->delete($user->foto_perfil);
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($user) {
+            $arquivos->apagar($user->foto_perfil, 'public');
             $user->update(['foto_perfil' => null]);
-        }
 
-        return $user->fresh();
+            return $user->fresh();
+        });
     }
 
     private function atualizarFuncionario(User $user, array $dados): void
@@ -217,13 +218,7 @@ class UserService
             return;
         }
 
-        $campos = array_filter([
-            'data_nascimento' => $dados['data_nascimento'] ?? null,
-            'sexo' => $dados['sexo'] ?? null,
-            'celular' => $dados['celular'] ?? null,
-            'resumo_pessoal' => $dados['resumo_pessoal'] ?? null,
-            'foto_perfil' => $dados['foto_perfil'] ?? null,
-        ], fn ($v) => $v !== null);
+        $campos = Arr::only($dados, ['data_nascimento', 'sexo', 'celular', 'resumo_pessoal', 'foto_perfil']);
 
         $user->funcionario()->updateOrCreate(
             ['user_id' => $user->id],
@@ -237,14 +232,7 @@ class UserService
             return;
         }
 
-        $campos = array_filter([
-            'sexo' => $dados['sexo'] ?? null,
-            'celular' => $dados['celular'] ?? null,
-            'resumo_pessoal' => $dados['resumo_pessoal'] ?? null,
-            'foto_perfil' => $dados['foto_perfil'] ?? null,
-            'oab_numero' => $dados['oab_numero'] ?? null,
-            'oab_uf' => $dados['oab_uf'] ?? null,
-        ], fn ($v) => $v !== null);
+        $campos = Arr::only($dados, ['data_nascimento', 'sexo', 'celular', 'resumo_pessoal', 'foto_perfil', 'oab_numero', 'oab_uf']);
 
         $advogado = $user->advogado()->updateOrCreate(
             ['user_id' => $user->id],
@@ -264,7 +252,7 @@ class UserService
             return;
         }
 
-        $perfil = $user->funcionario ?? $user->advogado;
+        $perfil = $user->perfilAtual();
 
         if ($perfil === null) {
             return;
@@ -280,7 +268,7 @@ class UserService
 
     private function desvincularEndereco(User $user): void
     {
-        $perfil = $user->funcionario ?? $user->advogado;
+        $perfil = $user->perfilAtual();
 
         if ($perfil?->endereco_id) {
             $enderecoId = $perfil->endereco_id;
@@ -359,13 +347,10 @@ class UserService
         }
 
         DB::transaction(function () use ($user) {
-            $perfil = $user->funcionario ?? $user->advogado;
-
-            if ($perfil?->endereco_id) {
-                Endereco::destroy($perfil->endereco_id);
-            }
+            $enderecos = array_filter([$user->funcionario?->endereco_id, $user->advogado?->endereco_id]);
 
             $user->delete();
+            Endereco::destroy($enderecos);
         });
     }
 
@@ -397,8 +382,24 @@ class UserService
 
         $user->forceFill(['desativado_em' => null])->save();
         $this->activityLogger->record('user_reactivated', 'users', $user);
+        app(NotificacaoService::class)->sincronizarLembretesCompromissos($user);
 
         return $this->carregarRelacoes($user->fresh());
+    }
+
+    public function opcoesDeResponsavel(?string $incluir = null): Collection
+    {
+        return User::query()
+            ->where(fn ($query) => $query
+                ->whereNull('desativado_em')
+                ->when($incluir, fn ($query) => $query->orWhere('id', $incluir)))
+            ->orderBy('name')
+            ->get(['id', 'name', 'desativado_em'])
+            ->map(fn (User $user) => $user->estaDesativado()
+                ? ['id' => $user->id, 'name' => $user->name, 'desativado' => true]
+                : ['id' => $user->id, 'name' => $user->name])
+            ->values()
+            ->toBase();
     }
 
     public function responsabilidades(User $user): array
@@ -438,6 +439,7 @@ class UserService
             'password' => Hash::make($novaSenha),
         ]);
         $alvo->tokens()->delete();
+        $this->activityLogger->record('password_reset_by_admin', 'users', $alvo, actor: $admin);
 
         if ($alvo->hasVerifiedEmail()) {
             return null;

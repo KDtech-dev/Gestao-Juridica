@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\AdvogadoSemOabException;
 use App\Exceptions\CasoSemNumeroProcessoException;
 use App\Exceptions\DjenIndisponivelException;
-use App\Facades\Response;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ComunicacaoDjenResource;
 use App\Http\Resources\DjenSyncRunResource;
@@ -13,8 +12,10 @@ use App\Models\Advogado;
 use App\Models\Caso;
 use App\Models\ComunicacaoDjen;
 use App\Models\DjenSyncRun;
+use App\Services\ActivityLogger;
 use App\Services\DjenSyncCoordinator;
 use App\Services\DjenSyncStatusService;
+use App\Services\ResponseService;
 use Illuminate\Http\Request;
 
 class ComunicacaoDjenController extends Controller
@@ -60,35 +61,29 @@ class ComunicacaoDjenController extends Controller
 
         $comunicacoes = $query->paginate($filtros['por_pagina'] ?? 20);
 
-        return Response::success()
-            ->data([
-                'items' => ComunicacaoDjenResource::collection($comunicacoes)->resolve($request),
-                'pagination' => [
-                    'current_page' => $comunicacoes->currentPage(),
-                    'per_page' => $comunicacoes->perPage(),
-                    'last_page' => $comunicacoes->lastPage(),
-                    'total' => $comunicacoes->total(),
-                ],
-            ])
-            ->send();
+        return ResponseService::success([
+            'items' => ComunicacaoDjenResource::collection($comunicacoes)->resolve($request),
+            'pagination' => [
+                'current_page' => $comunicacoes->currentPage(),
+                'per_page' => $comunicacoes->perPage(),
+                'last_page' => $comunicacoes->lastPage(),
+                'total' => $comunicacoes->total(),
+            ],
+        ]);
     }
 
     public function show(ComunicacaoDjen $comunicacaoDjen)
     {
         $comunicacaoDjen->load('caso');
 
-        return Response::success()
-            ->data(new ComunicacaoDjenResource($comunicacaoDjen))
-            ->send();
+        return ResponseService::success(new ComunicacaoDjenResource($comunicacaoDjen));
     }
 
     public function marcarLida(ComunicacaoDjen $comunicacaoDjen)
     {
         $comunicacaoDjen->update(['lida_em' => now()]);
 
-        return Response::success()
-            ->data(new ComunicacaoDjenResource($comunicacaoDjen))
-            ->send();
+        return ResponseService::success(new ComunicacaoDjenResource($comunicacaoDjen));
     }
 
     public function vincular(Request $request, ComunicacaoDjen $comunicacaoDjen)
@@ -96,10 +91,9 @@ class ComunicacaoDjenController extends Controller
         $request->validate(['caso_id' => ['required', 'uuid', 'exists:casos,id']]);
 
         $comunicacaoDjen->update(['caso_id' => $request->string('caso_id')]);
+        app(ActivityLogger::class)->record('djen_linked', 'djen', $comunicacaoDjen, details: ['caso_id' => (string) $request->string('caso_id')]);
 
-        return Response::success()
-            ->data(new ComunicacaoDjenResource($comunicacaoDjen->load('caso')))
-            ->send();
+        return ResponseService::success(new ComunicacaoDjenResource($comunicacaoDjen->load('caso')));
     }
 
     public function sincronizarCaso(Caso $caso, Request $request)
@@ -107,16 +101,13 @@ class ComunicacaoDjenController extends Controller
         try {
             [$run, $created] = $this->syncCoordinator->enqueue($caso, $request->user());
 
-            return Response::success()
-                ->message($created ? 'Sincronização adicionada à fila.' : 'Já existe uma sincronização em andamento para este caso.')
-                ->data(new DjenSyncRunResource($run))
-                ->status($created ? 202 : 200)
-                ->send();
+            return ResponseService::success(
+                new DjenSyncRunResource($run),
+                $created ? 'Sincronização adicionada à fila.' : 'Já existe uma sincronização em andamento para este caso.',
+                $created ? 202 : 200,
+            );
         } catch (CasoSemNumeroProcessoException|DjenIndisponivelException $e) {
-            return Response::error()
-                ->message($e->getMessage())
-                ->status(422)
-                ->send();
+            return ResponseService::error($e->getMessage(), 422);
         }
     }
 
@@ -125,33 +116,25 @@ class ComunicacaoDjenController extends Controller
         abort_unless($advogado->user()->exists(), 404);
 
         if ($advogado->user->estaDesativado()) {
-            return Response::error()
-                ->message('internal.djen.errors.lawyerInactive')
-                ->status(422)
-                ->send();
+            return ResponseService::error('internal.djen.errors.lawyerInactive', 422);
         }
 
         try {
             [$run, $created] = $this->syncCoordinator->enqueue($advogado, $request->user());
 
-            return Response::success()
-                ->message($created ? 'Sincronização adicionada à fila.' : 'Já existe uma sincronização em andamento para este advogado.')
-                ->data(new DjenSyncRunResource($run))
-                ->status($created ? 202 : 200)
-                ->send();
+            return ResponseService::success(
+                new DjenSyncRunResource($run),
+                $created ? 'Sincronização adicionada à fila.' : 'Já existe uma sincronização em andamento para este advogado.',
+                $created ? 202 : 200,
+            );
         } catch (AdvogadoSemOabException|DjenIndisponivelException $e) {
-            return Response::error()
-                ->message($e->getMessage())
-                ->status(422)
-                ->send();
+            return ResponseService::error($e->getMessage(), 422);
         }
     }
 
     public function resumoSincronizacao(DjenSyncStatusService $status)
     {
-        return Response::success()
-            ->data($status->resumo())
-            ->send();
+        return ResponseService::success($status->resumo());
     }
 
     public function syncRun(DjenSyncRun $djenSyncRun, Request $request)
@@ -161,8 +144,6 @@ class ComunicacaoDjenController extends Controller
             403,
         );
 
-        return Response::success()
-            ->data(new DjenSyncRunResource($djenSyncRun))
-            ->send();
+        return ResponseService::success(new DjenSyncRunResource($djenSyncRun));
     }
 }

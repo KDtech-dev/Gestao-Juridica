@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { MouseEventHandler } from "react";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
@@ -75,10 +76,11 @@ const InputSingleFile = ({
   existingFiles,
   onRemoveExisting,
   onRemoveExistingFile,
-  label = "Anexo",
-  helperText = "Solte o arquivo aqui ou clique para navegar.",
+  label,
+  helperText,
   ...props
 }: props) => {
+  const tu = useTranslations("common.ui");
   const selectedFiles = multiple ? (values ?? []) : value ? [value] : [];
   const hasSelectedFile = selectedFiles.length > 0;
   const currentExistingFiles = multiple ? (existingFiles ?? []) : [];
@@ -198,7 +200,7 @@ const InputSingleFile = ({
             textAlign: { xs: "center", sm: "left" },
           }}
         >
-          <IconButton
+          <IconButton aria-label={tu("chooseFile")}
             sx={{
               width: 58,
               height: 58,
@@ -217,10 +219,10 @@ const InputSingleFile = ({
 
           <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
             <HeadingTypography variant="subtitle1" fontWeight={700}>
-              {label}
+              {label ?? tu("attachment")}
             </HeadingTypography>
             <Typography variant="body2" color="textSecondary">
-              {helperText}
+              {helperText ?? tu("dropFile")}
             </Typography>
             {tipos_aceitos && (
               <Stack
@@ -276,6 +278,7 @@ const InputSingleFile = ({
               </Typography>
               <IconButton
                 sx={{ marginRight: "8px", marginLeft: "20px" }}
+                aria-label={onlyView ? tu("view") : tu("remove")}
                 onClick={handleDeleteFile(index)}
               >
                 {onlyView ? (
@@ -323,12 +326,12 @@ const InputSingleFile = ({
                   file.viewUrl && window.open(file.viewUrl, "_blank")
                 }
               >
-                {file.nome || "Anexo"}
+                {file.nome || tu("attachment")}
               </Typography>
 
               <Stack direction="row" spacing={0.5} flexShrink={0}>
                 {file.viewUrl && (
-                  <Tooltip title="Visualizar">
+                  <Tooltip title={tu("view")}>
                     <IconButton
                       onClick={(e) => {
                         e.stopPropagation();
@@ -340,7 +343,7 @@ const InputSingleFile = ({
                   </Tooltip>
                 )}
                 {!onlyView && (
-                  <Tooltip title="Remover">
+                  <Tooltip title={tu("remove")}>
                     <IconButton
                       onClick={(e) => {
                         e.stopPropagation();
@@ -393,7 +396,8 @@ const InputSingleFile = ({
           </Typography>
           <IconButton
             sx={{ marginRight: "8px", marginLeft: "20px" }}
-            onClick={handleDeleteImage}
+            aria-label={onlyView ? tu("view") : tu("remove")}
+                onClick={handleDeleteImage}
           >
             {onlyView ? (
               <Icon icon="mdi:eye-outline" />

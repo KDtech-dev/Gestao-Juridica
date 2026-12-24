@@ -3,10 +3,11 @@
 namespace App\Services;
 
 use App\Models\Compromisso;
+use App\Support\TransacaoComArquivos;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class CompromissoService
 {
@@ -14,12 +15,14 @@ class CompromissoService
         bool $somenteDoUsuario = false,
         ?string $periodo = null,
         array $filtros = [],
-    ) {
+        int $porPagina = 100,
+    ): LengthAwarePaginator {
         $hoje = CarbonImmutable::today();
         $query = Compromisso::query()
             ->with('criador')
-            ->orderBy('data')
-            ->orderBy('hora');
+            ->orderBy('data', $periodo === 'all' ? 'desc' : 'asc')
+            ->orderBy('hora', $periodo === 'all' ? 'desc' : 'asc')
+            ->orderBy('id');
 
         if ($somenteDoUsuario) {
             $query->where('user_id', Auth::id());
@@ -33,12 +36,24 @@ class CompromissoService
             $query->where('status', $filtros['status']);
         }
 
-        if ($periodo) {
+        if (! empty($filtros['tipo'])) {
+            $query->where('tipo', $filtros['tipo']);
+        }
+
+        if (! empty($filtros['de'])) {
+            $query->whereDate('data', '>=', $filtros['de']);
+        }
+
+        if (! empty($filtros['ate'])) {
+            $query->whereDate('data', '<=', $filtros['ate']);
+        }
+
+        if ($periodo && $periodo !== 'all') {
             $query->where('status', '!=', 'CANCELADO');
             $this->aplicarFiltroPeriodo($query, $periodo, $hoje);
         }
 
-        return $query->get();
+        return $query->paginate($porPagina);
     }
 
     public function buscar(Compromisso $compromisso): Compromisso
@@ -72,6 +87,18 @@ class CompromissoService
             return;
         }
 
+        if ($periodo === 'overdue') {
+            $query->where('status', 'PENDENTE')
+                ->where(fn ($atrasados) => $atrasados
+                    ->whereDate('data', '<', $hoje->toDateString())
+                    ->orWhere(fn ($deHoje) => $deHoje
+                        ->whereDate('data', $hoje->toDateString())
+                        ->whereNotNull('hora')
+                        ->whereTime('hora', '<', now()->format('H:i:s'))));
+
+            return;
+        }
+
         if ($periodo === 'upcoming') {
             $query->whereDate('data', '>=', $hoje->toDateString());
         }
@@ -80,58 +107,43 @@ class CompromissoService
     public function criar(array $dados): Compromisso
     {
         unset($dados['starts_at'], $dados['startsAt']);
-
-        if (isset($dados['anexo']) && $dados['anexo'] instanceof UploadedFile) {
-            $dados['anexo'] = $dados['anexo']
-                ->store('compromissos', 'local');
-        }
-
         $dados['user_id'] = $dados['user_id'] ?? Auth::id();
 
-        $compromisso = Compromisso::create($dados);
-
-        app(NotificacaoService::class)->registrarCompromissoCriado($compromisso);
-
-        return $compromisso;
-    }
-
-    public function atualizar(
-        Compromisso $compromisso,
-        array $dados
-    ): Compromisso {
-        unset($dados['starts_at'], $dados['startsAt']);
-
-        if (isset($dados['anexo']) && $dados['anexo'] instanceof UploadedFile) {
-
-            if ($compromisso->anexo) {
-                Storage::disk('local')
-                    ->delete($compromisso->anexo);
-                Storage::disk('public')
-                    ->delete($compromisso->anexo);
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($dados) {
+            if (($dados['anexo'] ?? null) instanceof UploadedFile) {
+                $dados['anexo'] = $arquivos->guardar($dados['anexo'], 'compromissos', 'local');
             }
 
-            $dados['anexo'] = $dados['anexo']
-                ->store('compromissos', 'local');
-        }
+            $compromisso = Compromisso::create($dados);
+            app(NotificacaoService::class)->registrarCompromissoCriado($compromisso);
 
-        $compromisso->update($dados);
+            return $compromisso;
+        });
+    }
 
-        app(NotificacaoService::class)->sincronizarCompromissoAtualizado($compromisso);
+    public function atualizar(Compromisso $compromisso, array $dados): Compromisso
+    {
+        unset($dados['starts_at'], $dados['startsAt']);
 
-        return $compromisso;
+        return TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($compromisso, $dados) {
+            if (($dados['anexo'] ?? null) instanceof UploadedFile) {
+                $arquivos->apagar($compromisso->anexo, 'local', 'public');
+                $dados['anexo'] = $arquivos->guardar($dados['anexo'], 'compromissos', 'local');
+            }
+
+            $compromisso->update($dados);
+            app(NotificacaoService::class)->sincronizarCompromissoAtualizado($compromisso);
+
+            return $compromisso;
+        });
     }
 
     public function deletar(Compromisso $compromisso): void
     {
-        app(NotificacaoService::class)->removerNotificacoesDoCompromisso($compromisso);
-
-        if ($compromisso->anexo) {
-            Storage::disk('local')
-                ->delete($compromisso->anexo);
-            Storage::disk('public')
-                ->delete($compromisso->anexo);
-        }
-
-        $compromisso->delete();
+        TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($compromisso): void {
+            app(NotificacaoService::class)->removerNotificacoesDoCompromisso($compromisso);
+            $arquivos->apagar($compromisso->anexo, 'local', 'public');
+            $compromisso->delete();
+        });
     }
 }

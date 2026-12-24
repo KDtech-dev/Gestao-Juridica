@@ -1,5 +1,5 @@
-import ClienteFormView from "@/views/Clientes/ClienteFormView";
+import { redirect } from "next/navigation";
 
 export default function NovoClientePage() {
-  return <ClienteFormView mode="create" />;
+  redirect("/clientes");
 }

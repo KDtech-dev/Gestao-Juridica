@@ -1058,7 +1058,7 @@
         },
         "validation": {
           "currentRequired": "Enter your current password.",
-          "newMin": "The new password must be at least 6 characters.",
+          "newMin": "The new password must be at least 8 characters.",
           "confirmRequired": "Confirm the new password.",
           "passwordsMatch": "Passwords must match."
         },

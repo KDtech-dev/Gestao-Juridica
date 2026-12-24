@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\StatusCompromisso;
+use App\Enums\TipoCompromisso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCompromissoRequest;
 use App\Http\Requests\UpdateCompromissoRequest;
 use App\Http\Resources\CompromissoResource;
 use App\Models\Compromisso;
-use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\CompromissoService;
+use App\Services\UserService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,22 +32,32 @@ class CompromissoController extends Controller
         $filtros = $request->validate([
             'responsavel_id' => ['sometimes', 'nullable', 'uuid'],
             'status' => ['sometimes', 'nullable', Rule::enum(StatusCompromisso::class)],
+            'tipo' => ['sometimes', 'nullable', Rule::enum(TipoCompromisso::class)],
+            'de' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'ate' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:de'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
         ]);
         $somenteDoUsuario = $request->query('visao') === 'pessoal';
         $periodo = $request->query('periodo');
-        $periodo = in_array($periodo, ['today', 'week', 'month', 'upcoming'], true)
+        $periodo = in_array($periodo, ['today', 'week', 'month', 'upcoming', 'overdue', 'all'], true)
             ? $periodo
             : null;
+        $compromissos = $this->service->listar(
+            $somenteDoUsuario,
+            $periodo,
+            $filtros,
+            (int) ($filtros['per_page'] ?? 100),
+        );
 
         return response()->json([
             'success' => true,
-            'data' => CompromissoResource::collection(
-                $this->service->listar($somenteDoUsuario, $periodo, $filtros)
-            ),
+            'data' => CompromissoResource::collection($compromissos->items()),
+            'meta' => $this->metaDePaginacao($compromissos),
         ]);
     }
 
-    public function responsaveis(Request $request): JsonResponse
+    public function responsaveis(Request $request, UserService $usuarios): JsonResponse
     {
         $incluir = $request->validate([
             'incluir' => ['sometimes', 'nullable', 'uuid'],
@@ -53,14 +65,7 @@ class CompromissoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => User::query()
-                ->where(fn ($query) => $query->whereNull('desativado_em')->when($incluir, fn ($query) => $query->orWhere('id', $incluir)))
-                ->orderBy('name')
-                ->get(['id', 'name', 'desativado_em'])
-                ->map(fn (User $user) => $user->estaDesativado()
-                    ? ['id' => $user->id, 'name' => $user->name, 'desativado' => true]
-                    : ['id' => $user->id, 'name' => $user->name])
-                ->values(),
+            'data' => $usuarios->opcoesDeResponsavel($incluir),
         ]);
     }
 
@@ -107,6 +112,12 @@ class CompromissoController extends Controller
                 str_starts_with($path, 'compromissos/') &&
                 Storage::disk('local')->exists($path),
             404,
+        );
+
+        app(ActivityLogger::class)->record(
+            $disposition === 'inline' ? 'attachment_viewed' : 'attachment_downloaded',
+            'appointments',
+            $compromisso,
         );
 
         $name = basename($path);

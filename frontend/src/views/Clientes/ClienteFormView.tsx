@@ -25,6 +25,8 @@ import { getCasosDoCliente } from "@/api/apiCasos";
 import { CreateClientePayload } from "@/schemas/ClienteSchema";
 import { HeaderDashboard } from "@/components/HeaderADM";
 import { Icon } from "@/components/AppIcon";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
 import { SidebarDashboard } from "@/components/Sidebar";
 import DeactivatedChip from "@/components/users/DeactivatedChip";
 import { getApiErrorMessage } from "@/configs/ApiError";
@@ -33,8 +35,8 @@ import LocalizedDatePicker from "@/components/LocalizedDatePicker";
 import usePermission from "@/@core/hooks/custom/usePermission";
 
 type Props = {
-  mode: "create" | "edit" | "view";
-  clienteId?: string;
+  mode: "edit" | "view";
+  clienteId: string;
 };
 
 const STATUS_COLOR: Record<
@@ -52,9 +54,11 @@ function detailValue(value?: string | null) {
 }
 
 export default function ClienteFormView({ mode, clienteId }: Props) {
+  const tu = useTranslations("common.ui");
   const [cliente, setCliente] = useState<ClienteType | null>(null);
   const [casos, setCasos] = useState<CasoType[]>([]);
-  const [loadedClienteId, setLoadedClienteId] = useState<string | null>(null);
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(clienteId);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState<CreateClientePayload>(
     {} as CreateClientePayload,
@@ -67,14 +71,7 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
   const canViewCases = hasPermission("casos.visualizar");
   const isEdit = mode === "edit";
 
-  const loading = !!clienteId && loadedClienteId !== clienteId;
-
   useEffect(() => {
-    if (!clienteId) {
-      toast.error(t("errors.loadClient"));
-      return;
-    }
-
     let active = true;
 
     Promise.all([
@@ -92,18 +89,18 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
           data_nascimento: clienteResponse.data_nascimento ?? "",
         });
         setCasos(casosResponse);
+        concluir(false);
       })
       .catch(() => {
-        if (active) toast.error(t("errors.loadClient"));
-      })
-      .finally(() => {
-        if (active) setLoadedClienteId(clienteId);
+        if (!active) return;
+        toast.error(t("errors.loadClient"));
+        concluir(true);
       });
 
     return () => {
       active = false;
     };
-  }, [canViewCases, clienteId, t]);
+  }, [canViewCases, clienteId, concluir, t]);
 
   const handleEditSubmit = async () => {
     if (!hasPermission("clientes.editar") || !cliente) return;
@@ -119,6 +116,10 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
       setSubmitting(false);
     }
   };
+
+  if (falhou) {
+    return <FormLoadError activeKey="clientes" backHref="/clientes" onRetry={tentarNovamente} />;
+  }
 
   if (loading) {
     return (
@@ -140,11 +141,11 @@ export default function ClienteFormView({ mode, clienteId }: Props) {
       <SidebarDashboard activeKey="clientes" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/clientes")}>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/clientes")}>
               <Icon icon="mdi:arrow-left" width={22} />
             </IconButton>
             <Typography variant="h4" fontWeight={800} color="text.primary">

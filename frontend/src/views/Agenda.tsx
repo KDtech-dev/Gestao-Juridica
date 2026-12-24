@@ -28,29 +28,40 @@ export default function AgendaView() {
   const [visao, setVisao] = useState<CompromissoVisao>("publica");
   const [period, setPeriod] = useState<AgendaPeriod>("today");
   const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const [visibleMonth, setVisibleMonth] = useState(selectedDate);
+
+  const selectDate = useCallback((date: Date) => {
+    setSelectedDate(date);
+    setVisibleMonth(date);
+  }, []);
 
   const modals = useAgendaModals();
-  const { all, upcoming, create, update, remove } = useAgendaData(visao, period);
+  const { month, day, upcoming, create, update, remove } = useAgendaData(
+    visao,
+    period,
+    visibleMonth,
+    selectedDate,
+  );
 
   const summary = useMemo(() => buildSummary(upcoming.data), [upcoming.data]);
 
   const calendarEvents = useMemo(
     () =>
-      all.data.map((c) => ({
+      month.data.map((c) => ({
         date: compromissoDate(c),
         color: c.criador.cor_perfil ?? null,
       })),
-    [all.data],
+    [month.data],
   );
 
   const handlePeriodChange = useCallback((value: AgendaPeriod) => {
     setPeriod(value);
-    if (value === "today") setSelectedDate(new Date());
-  }, []);
+    if (value === "today") selectDate(new Date());
+  }, [selectDate]);
 
   const handleSaved = useCallback(
-    (compromisso: Compromisso) => setSelectedDate(compromissoDate(compromisso)),
-    [],
+    (compromisso: Compromisso) => selectDate(compromissoDate(compromisso)),
+    [selectDate],
   );
 
   return (
@@ -58,7 +69,7 @@ export default function AgendaView() {
       <SidebarDashboard activeKey="agenda" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <AgendaHeader
@@ -98,13 +109,14 @@ export default function AgendaView() {
             <Stack spacing={2}>
               <CalendarCard
                 value={selectedDate}
-                onSelectDate={setSelectedDate}
+                onSelectDate={selectDate}
+                onMonthChange={setVisibleMonth}
                 events={calendarEvents}
               />
               <SelectedDayPanel
                 date={selectedDate}
-                events={all.data}
-                error={all.error}
+                events={day.data}
+                error={day.error}
                 onView={modals.openView}
                 onDelete={modals.openDelete}
                 canDelete={canDelete}

@@ -20,6 +20,7 @@ class Notificacao extends Model
         'mensagem',
         'dados',
         'lida_em',
+        'descartada_em',
         'whatsapp_enviado_em',
         'whatsapp_enfileirado_em',
         'whatsapp_erro',
@@ -32,6 +33,7 @@ class Notificacao extends Model
     protected $casts = [
         'dados' => 'array',
         'lida_em' => 'datetime',
+        'descartada_em' => 'datetime',
         'whatsapp_enviado_em' => 'datetime',
         'whatsapp_enfileirado_em' => 'datetime',
         'whatsapp_entregue_em' => 'datetime',

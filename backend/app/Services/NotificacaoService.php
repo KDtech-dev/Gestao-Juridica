@@ -7,6 +7,8 @@ use App\Models\Compromisso;
 use App\Models\Notificacao;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -16,6 +18,8 @@ class NotificacaoService
         'COMPROMISSO_HOJE',
         'COMPROMISSO_SEMANA',
     ];
+
+    private ?array $opcoesMensagem = null;
 
     public function registrarCompromissoCriado(Compromisso $compromisso): void
     {
@@ -28,49 +32,60 @@ class NotificacaoService
         $this->sincronizarCompromissoAtualizado($compromisso);
     }
 
+    public function listar(User $usuario, int $limite = 30): Collection
+    {
+        $hoje = CarbonImmutable::today()->toDateString();
+
+        return Notificacao::query()
+            ->where('usuario_id', $usuario->id)
+            ->where('tipo', '!=', 'COMPROMISSO_CRIADO')
+            ->whereNull('descartada_em')
+            ->where(fn ($query) => $query
+                ->whereNotIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO)
+                ->orWhereHas('compromisso', fn ($compromisso) => $compromisso
+                    ->where('user_id', $usuario->id)
+                    ->where('status', 'PENDENTE')
+                    ->whereDate('data', '>=', $hoje)))
+            ->latest()
+            ->limit($limite)
+            ->get();
+    }
+
+    public function descartar(User $usuario, array $ids = []): void
+    {
+        Notificacao::query()
+            ->where('usuario_id', $usuario->id)
+            ->whereNull('descartada_em')
+            ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids))
+            ->update(['descartada_em' => now()]);
+    }
+
     public function sincronizarLembretesCompromissos(User $usuario, bool $enviarWhatsApp = false): void
     {
         if ($usuario->estaDesativado()) {
             return;
         }
 
+        $this->opcoesMensagem = null;
         $hoje = CarbonImmutable::today();
         $fimDaSemana = $hoje->endOfWeek();
 
-        $this->removerLembretesInvalidos($usuario, $hoje, $fimDaSemana);
+        $existentes = $this->removerLembretesInvalidos($usuario, $hoje, $fimDaSemana)
+            ->keyBy(fn (Notificacao $notificacao) => $notificacao->compromisso_id.'|'.$notificacao->tipo);
 
         Compromisso::query()
             ->where('user_id', $usuario->id)
             ->where('status', 'PENDENTE')
             ->whereBetween('data', [$hoje->toDateString(), $fimDaSemana->toDateString()])
-            ->with('criador.funcionario', 'criador.advogado')
+            ->with('criador.roles', 'criador.funcionario', 'criador.advogado')
             ->orderBy('data')
             ->orderBy('hora')
             ->get()
-            ->each(function (Compromisso $compromisso) use ($hoje, $enviarWhatsApp) {
-                $data = CarbonImmutable::parse($compromisso->data);
+            ->each(function (Compromisso $compromisso) use ($hoje, $enviarWhatsApp, $existentes) {
+                $ehHoje = CarbonImmutable::parse($compromisso->data)->isSameDay($hoje);
+                $tipo = $ehHoje ? 'COMPROMISSO_HOJE' : 'COMPROMISSO_SEMANA';
 
-                if ($data->isSameDay($hoje)) {
-                    $this->criarSeNaoExiste(
-                        compromisso: $compromisso,
-                        tipo: 'COMPROMISSO_HOJE',
-                        titulo: 'Compromisso para hoje',
-                        mensagem: $this->formatarMensagemCompromisso($compromisso, 'hoje'),
-                        dados: $this->dadosCompromisso($compromisso, 'hoje'),
-                        enviarWhatsApp: $enviarWhatsApp
-                    );
-
-                    return;
-                }
-
-                $this->criarSeNaoExiste(
-                    compromisso: $compromisso,
-                    tipo: 'COMPROMISSO_SEMANA',
-                    titulo: 'Compromisso nesta semana',
-                    mensagem: $this->formatarMensagemCompromisso($compromisso, 'nesta semana'),
-                    dados: $this->dadosCompromisso($compromisso, 'semana'),
-                    enviarWhatsApp: $enviarWhatsApp
-                );
+                $this->gravarLembrete($compromisso, $ehHoje, $enviarWhatsApp, $existentes->get("{$compromisso->id}|{$tipo}"));
             });
     }
 
@@ -95,23 +110,25 @@ class NotificacaoService
 
         $ehHoje = $data->isSameDay($hoje);
         $tipo = $ehHoje ? 'COMPROMISSO_HOJE' : 'COMPROMISSO_SEMANA';
+        $lembretes = $this->notificacoesDoCompromisso($compromisso)
+            ->whereIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO);
+        $atual = $lembretes->first(fn (Notificacao $notificacao) => $notificacao->tipo === $tipo
+            && $notificacao->usuario_id === $compromisso->user_id);
 
-        $this->notificacoesDoCompromisso($compromisso)
-            ->whereIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO)
-            ->reject(fn (Notificacao $notificacao) => $notificacao->tipo === $tipo)
+        $lembretes
+            ->reject(fn (Notificacao $notificacao) => $notificacao->is($atual))
             ->each(fn (Notificacao $notificacao) => $notificacao->delete());
 
         $configuracoes = app(ConfiguracaoSistemaService::class);
+        $this->opcoesMensagem = null;
 
-        $this->criarSeNaoExiste(
-            compromisso: $compromisso,
-            tipo: $tipo,
-            titulo: $ehHoje ? 'Compromisso para hoje' : 'Compromisso nesta semana',
-            mensagem: $this->formatarMensagemCompromisso($compromisso, $ehHoje ? 'hoje' : 'nesta semana'),
-            dados: $this->dadosCompromisso($compromisso, $ehHoje ? 'hoje' : 'semana'),
-            enviarWhatsApp: $ehHoje
+        $this->gravarLembrete(
+            $compromisso,
+            $ehHoje,
+            $ehHoje
                 && $configuracoes->lembretesWhatsappAtivos()
                 && $configuracoes->horarioDoLembretePassou(),
+            $atual,
         );
     }
 
@@ -121,51 +138,41 @@ class NotificacaoService
             ->each(fn (Notificacao $notificacao) => $notificacao->delete());
     }
 
-    private function criarSeNaoExiste(
+    private function gravarLembrete(
         Compromisso $compromisso,
-        string $tipo,
-        string $titulo,
-        string $mensagem,
-        array $dados,
-        bool $enviarWhatsApp = false
+        bool $ehHoje,
+        bool $enviarWhatsApp,
+        ?Notificacao $existente,
     ): void {
-        $notificacao = Notificacao::query()
-            ->where('usuario_id', $compromisso->user_id)
-            ->where('compromisso_id', $compromisso->id)
-            ->where('tipo', $tipo)
-            ->latest()
-            ->get()
-            ->first(function (Notificacao $notificacao) use ($dados) {
-                $notificacaoDados = $notificacao->dados ?? [];
+        $conteudo = [
+            'titulo' => $ehHoje ? 'Compromisso para hoje' : 'Compromisso nesta semana',
+            'mensagem' => $this->formatarMensagemCompromisso($compromisso, $ehHoje ? 'hoje' : 'nesta semana'),
+            'dados' => $this->dadosCompromisso($compromisso, $ehHoje ? 'hoje' : 'semana'),
+        ];
 
-                return (string) ($notificacaoDados['compromisso_id'] ?? '') === (string) $dados['compromisso_id']
-                    && ($notificacaoDados['janela'] ?? null) === $dados['janela'];
-            });
+        if ($existente) {
+            $antes = $existente->dados ?? [];
+            $remarcado = ($antes['data'] ?? null) !== $conteudo['dados']['data']
+                || ($antes['hora'] ?? null) !== $conteudo['dados']['hora'];
 
-        if ($notificacao) {
-            $notificacao->update([
-                'titulo' => $titulo,
-                'mensagem' => $mensagem,
-                'dados' => $dados,
-            ]);
-
-            if ($enviarWhatsApp && $tipo === 'COMPROMISSO_HOJE' && $this->aguardaPrimeiroEnvio($notificacao)) {
-                $this->enviarWhatsAppSeNecessario($notificacao, $compromisso);
+            if ($antes == $conteudo['dados']) {
+                unset($conteudo['dados']);
             }
 
-            return;
+            $existente->update($conteudo + [
+                'compromisso_id' => $compromisso->id,
+                'descartada_em' => $remarcado ? null : $existente->descartada_em,
+            ]);
+            $notificacao = $existente;
+        } else {
+            $notificacao = Notificacao::query()->createOrFirst([
+                'usuario_id' => $compromisso->user_id,
+                'compromisso_id' => $compromisso->id,
+                'tipo' => $ehHoje ? 'COMPROMISSO_HOJE' : 'COMPROMISSO_SEMANA',
+            ], $conteudo);
         }
 
-        $notificacao = Notificacao::create([
-            'usuario_id' => $compromisso->user_id,
-            'compromisso_id' => $compromisso->id,
-            'tipo' => $tipo,
-            'titulo' => $titulo,
-            'mensagem' => $mensagem,
-            'dados' => $dados,
-        ]);
-
-        if ($enviarWhatsApp && $tipo === 'COMPROMISSO_HOJE') {
+        if ($enviarWhatsApp && $ehHoje && $this->aguardaPrimeiroEnvio($notificacao)) {
             $this->enviarWhatsAppSeNecessario($notificacao, $compromisso);
         }
     }
@@ -216,6 +223,11 @@ class NotificacaoService
             return;
         }
 
+        DB::afterCommit(fn () => $this->enfileirarWhatsApp($notificacao));
+    }
+
+    private function enfileirarWhatsApp(Notificacao $notificacao): void
+    {
         try {
             EnviarNotificacaoWhatsAppJob::dispatch($notificacao->id);
         } catch (Throwable $exception) {
@@ -338,85 +350,46 @@ class NotificacaoService
         User $usuario,
         CarbonImmutable $hoje,
         CarbonImmutable $fimDaSemana
-    ): void {
-        Notificacao::query()
+    ): Collection {
+        return Notificacao::query()
             ->where('usuario_id', $usuario->id)
             ->whereIn('tipo', self::TIPOS_LEMBRETE_COMPROMISSO)
             ->with('compromisso')
             ->get()
-            ->each(function (Notificacao $notificacao) use ($usuario, $hoje, $fimDaSemana) {
-                $compromisso = $notificacao->compromisso
-                    ?? $this->buscarCompromissoLegado($notificacao);
+            ->filter(function (Notificacao $notificacao) use ($usuario, $hoje, $fimDaSemana) {
+                $compromisso = $notificacao->compromisso;
+                $data = $compromisso ? CarbonImmutable::parse($compromisso->data) : null;
 
-                if (! $compromisso || $compromisso->user_id !== $usuario->id) {
+                $valida = $compromisso
+                    && $compromisso->user_id === $usuario->id
+                    && $compromisso->status === 'PENDENTE'
+                    && $data->betweenIncluded($hoje, $fimDaSemana)
+                    && $notificacao->tipo === ($data->isSameDay($hoje) ? 'COMPROMISSO_HOJE' : 'COMPROMISSO_SEMANA');
+
+                if (! $valida) {
                     $notificacao->delete();
-
-                    return;
                 }
 
-                if (! $notificacao->compromisso_id) {
-                    $notificacao->update([
-                        'compromisso_id' => $compromisso->id,
-                    ]);
-                }
-
-                $data = CarbonImmutable::parse($compromisso->data);
-                $tipoEsperado = $data->isSameDay($hoje)
-                    ? 'COMPROMISSO_HOJE'
-                    : 'COMPROMISSO_SEMANA';
-                $janelaEsperada = $data->isSameDay($hoje) ? 'hoje' : 'semana';
-
-                $invalida = $compromisso->status !== 'PENDENTE'
-                    || $data->lt($hoje)
-                    || $data->gt($fimDaSemana)
-                    || $notificacao->tipo !== $tipoEsperado;
-
-                if ($invalida) {
-                    $notificacao->delete();
-
-                    return;
-                }
-
-                $notificacao->update([
-                    'titulo' => $tipoEsperado === 'COMPROMISSO_HOJE'
-                        ? 'Compromisso para hoje'
-                        : 'Compromisso nesta semana',
-                    'mensagem' => $this->formatarMensagemCompromisso(
-                        $compromisso,
-                        $tipoEsperado === 'COMPROMISSO_HOJE'
-                            ? 'hoje'
-                            : 'nesta semana'
-                    ),
-                    'dados' => $this->dadosCompromisso($compromisso, $janelaEsperada),
-                ]);
+                return $valida;
             });
     }
 
-    private function notificacoesDoCompromisso(Compromisso $compromisso)
+    private function notificacoesDoCompromisso(Compromisso $compromisso): Collection
     {
         return Notificacao::query()
-            ->where('usuario_id', $compromisso->user_id)
+            ->where(fn ($query) => $query
+                ->where('compromisso_id', $compromisso->id)
+                ->orWhere(fn ($legado) => $legado
+                    ->whereNull('compromisso_id')
+                    ->where('usuario_id', $compromisso->user_id)))
             ->get()
-            ->filter(function (Notificacao $notificacao) use ($compromisso) {
-                return (string) $notificacao->compromisso_id === (string) $compromisso->id
-                    || (string) (($notificacao->dados ?? [])['compromisso_id'] ?? '') === (string) $compromisso->id;
-            });
-    }
-
-    private function buscarCompromissoLegado(Notificacao $notificacao): ?Compromisso
-    {
-        $compromissoId = ($notificacao->dados ?? [])['compromisso_id'] ?? null;
-
-        if (! $compromissoId) {
-            return null;
-        }
-
-        return Compromisso::find($compromissoId);
+            ->filter(fn (Notificacao $notificacao) => (string) ($notificacao->compromisso_id
+                ?? ($notificacao->dados ?? [])['compromisso_id'] ?? '') === (string) $compromisso->id);
     }
 
     private function formatarMensagemCompromisso(Compromisso $compromisso, string $periodo): string
     {
-        $opcoesMensagem = app(ConfiguracaoSistemaService::class)->opcoesMensagemWhatsapp();
+        $opcoesMensagem = $this->opcoesMensagem ??= app(ConfiguracaoSistemaService::class)->opcoesMensagemWhatsapp();
         $nome = trim((string) $compromisso->criador?->name);
         $primeiroNome = $opcoesMensagem['incluir_nome'] && $nome !== ''
             ? explode(' ', $nome)[0]

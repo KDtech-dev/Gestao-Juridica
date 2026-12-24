@@ -28,7 +28,7 @@ class Anexo extends Model
     protected static function booted(): void
     {
         static::creating(function (Anexo $anexo): void {
-            if (!$anexo->uuid) {
+            if (! $anexo->uuid) {
                 $anexo->uuid = (string) Str::uuid();
             }
         });
@@ -49,15 +49,24 @@ class Anexo extends Model
         return $this->morphTo();
     }
 
+    public function disco(): string
+    {
+        if (Storage::disk('local')->exists($this->arquivo)) {
+            return 'local';
+        }
+
+        return str_starts_with((string) $this->arquivo, 'casos/') ? 'local' : 'public';
+    }
+
     protected function url(): Attribute
     {
         return Attribute::make(
             get: function () {
-                if (!$this->arquivo) {
+                if (! $this->arquivo) {
                     return null;
                 }
 
-                if ($this->anexavel_type === Caso::class) {
+                if ($this->anexavel_type === Caso::class || $this->publicacao_id !== null) {
                     return url("/api/anexos/{$this->uuid}/visualizar");
                 }
 

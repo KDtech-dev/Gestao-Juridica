@@ -76,7 +76,7 @@ export default function LoginView() {
 
     const route = getRouteByRole(roles);
 
-    setAuth(data.user, data.token, formData.remember);
+    setAuth(data.user, formData.remember);
     router.replace(route || "/agenda");
     setLoading(false);
   };

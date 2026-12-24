@@ -16,6 +16,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
+            $table->dropUnique(['api_token']);
             $table->dropColumn('api_token');
         });
     }

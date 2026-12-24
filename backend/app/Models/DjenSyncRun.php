@@ -28,6 +28,8 @@ class DjenSyncRun extends Model
 
     public const ERRO_ADVOGADO_REMOVIDO = 'lawyer_removed';
 
+    public const ERRO_EXPIRADA = 'expired';
+
     public const ERRO_DESCONHECIDO = 'unknown';
 
     protected $fillable = [

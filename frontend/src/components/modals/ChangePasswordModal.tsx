@@ -1,5 +1,6 @@
 "use client";
 
+import { strongPassword } from "@/schemas/PasswordSchema";
 import { useMemo, useState } from "react";
 import { Stack, TextField, Typography } from "@mui/material";
 import { BaseModal } from "@/components/modals/BaseModal";
@@ -37,7 +38,7 @@ export function ChangePasswordModal({ open, onClose }: Props) {
       z
         .object({
           currentPassword: z.string().min(1, t("validation.currentRequired")),
-          newPassword: z.string().min(6, t("validation.newMin")),
+          newPassword: strongPassword(t("validation.newMin"), t("validation.newComplexity")),
           confirmPassword: z.string().min(1, t("validation.confirmRequired")),
         })
         .superRefine(({ newPassword, confirmPassword }, ctx) => {

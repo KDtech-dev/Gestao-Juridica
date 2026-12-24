@@ -1,4 +1,6 @@
 import { CasoType, PaginatedResponseType } from "@/@core/types";
+import type { CompromissoResponsavel } from "@/api/apiCompromissos";
+import { buscarTodasAsPaginas } from "@/api/paginacao";
 import { getAxios } from "@/configs/axios";
 import {
   CreateCasoPayload,
@@ -15,6 +17,7 @@ export type GetCasosParams = {
   advogado_id?: string;
   cliente_id?: string;
   abertos?: 1;
+  excluidos?: 1;
 };
 
 const MAX_PER_PAGE = 100;
@@ -29,23 +32,24 @@ const getCasos = async (
 };
 
 const getCasosDoCliente = async (clienteId: string): Promise<CasoType[]> => {
-  const casos: CasoType[] = [];
-  let page = 1;
-  let lastPage = 1;
-
-  do {
-    const response = await getCasos({ page, per_page: MAX_PER_PAGE, cliente_id: clienteId });
-    casos.push(...response.data);
-    lastPage = response.meta?.last_page ?? page;
-    page += 1;
-  } while (page <= lastPage);
-
-  return casos;
+  return buscarTodasAsPaginas((page) =>
+    getCasos({ page, per_page: MAX_PER_PAGE, cliente_id: clienteId }),
+  );
 };
 
 const getCasoById = async (id: string): Promise<CasoType> => {
   const response = await getAxios().get(`/casos/${id}`);
   return response.data;
+};
+
+const getCasoResponsaveis = async (
+  incluir?: string | null,
+): Promise<CompromissoResponsavel[]> => {
+  const response = await getAxios().get("/casos/responsaveis", {
+    params: incluir ? { incluir } : undefined,
+  });
+
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 };
 
 const buildCasoFormData = (
@@ -54,8 +58,8 @@ const buildCasoFormData = (
   const formData = new FormData();
 
   const appendIfPresent = (key: string, value: unknown) => {
-    if (value === undefined || value === null) return;
-    formData.append(key, String(value));
+    if (value === undefined) return;
+    formData.append(key, value === null ? "" : String(value));
   };
 
   appendIfPresent("titulo", payload.titulo);
@@ -66,10 +70,12 @@ const buildCasoFormData = (
   appendIfPresent("data_encerramento", payload.data_encerramento);
   appendIfPresent("advogado_id", payload.advogado_id);
 
+  if (payload.categorias?.length === 0) formData.append("categorias", "");
   (payload.categorias ?? []).forEach((categoriaId, index) => {
     formData.append(`categorias[${index}]`, String(categoriaId));
   });
 
+  if (payload.clientes?.length === 0) formData.append("clientes", "");
   (payload.clientes ?? []).forEach((cliente, index) => {
     formData.append(`clientes[${index}][id]`, cliente.id);
     formData.append(`clientes[${index}][papel]`, cliente.papel);
@@ -112,6 +118,10 @@ const deleteCaso = async (id: string): Promise<void> => {
   await getAxios().delete(`/casos/${id}`);
 };
 
+const restoreCaso = async (id: string): Promise<void> => {
+  await getAxios().post(`/casos/${id}/restaurar`);
+};
+
 const attachClientesCaso = async (
   casoId: string,
   data: SyncClientesCasoPayload,
@@ -139,9 +149,11 @@ export {
   getCasos,
   getCasosDoCliente,
   getCasoById,
+  getCasoResponsaveis,
   postCaso,
   updateCaso,
   deleteCaso,
+  restoreCaso,
   attachClientesCaso,
   syncClientesCaso,
   detachClienteCaso,

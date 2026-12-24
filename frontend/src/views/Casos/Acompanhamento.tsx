@@ -24,7 +24,7 @@ import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/utils/toast";
 import { CasoType, StatusCaso } from "@/@core/types";
-import { deleteCaso, getCasos } from "@/api/apiCasos";
+import { deleteCaso, getCasos, restoreCaso } from "@/api/apiCasos";
 import { formatNumeroProcesso } from "@/@core/format";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import ConfirmDialog from "@/components/users/ConfirmDialog";
@@ -42,6 +42,7 @@ const STATUS_COLOR: Record<
 };
 
 export default function CasosView() {
+  const tu = useTranslations("common.ui");
   const { hasPermission } = usePermission();
   const canCreate = hasPermission("casos.criar");
   const canEdit = hasPermission("casos.editar");
@@ -57,6 +58,8 @@ export default function CasosView() {
   const [casos, setCasos] = useState<CasoType[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<CasoType | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showTrashed, setShowTrashed] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState("");
   const isSearching = search.trim().length > 0;
@@ -76,6 +79,7 @@ export default function CasosView() {
           search: search.trim() || undefined,
           advogado_id: advogadoFiltro,
           abertos: somenteAbertos ? 1 : undefined,
+          excluidos: showTrashed ? 1 : undefined,
         });
         setCasos(response.data);
         setTotal(response.meta.total);
@@ -85,7 +89,7 @@ export default function CasosView() {
         setLoading(false);
       }
     },
-    [advogadoFiltro, search, somenteAbertos, t],
+    [advogadoFiltro, search, showTrashed, somenteAbertos, t],
   );
 
   useEffect(() => {
@@ -116,6 +120,19 @@ export default function CasosView() {
       toast.error(t("errors.delete"));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleRestore = async (id: string) => {
+    setRestoringId(id);
+    try {
+      await restoreCaso(id);
+      toast.success(t("trash.restored"));
+      await loadCasos(paginationModel.page + 1, paginationModel.pageSize);
+    } catch {
+      toast.error(t("trash.error"));
+    } finally {
+      setRestoringId(null);
     }
   };
 
@@ -212,9 +229,19 @@ export default function CasosView() {
       sortable: false,
       align: "left",
       headerAlign: "center",
-      renderCell: ({ row }) => (
+      renderCell: ({ row }) => showTrashed ? (
+        <Button
+          size="small"
+          startIcon={<Icon icon="mdi:refresh" width={18} />}
+          onClick={() => handleRestore(row.id)}
+          disabled={restoringId === row.id}
+          sx={{ textTransform: "none" }}
+        >
+          {t("trash.restore")}
+        </Button>
+      ) : (
         <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-          <IconButton
+          <IconButton aria-label={tu("view")}
             size="small"
             onClick={(e) => {
               e.stopPropagation();
@@ -225,7 +252,7 @@ export default function CasosView() {
             <Icon icon="mdi:eye-outline" width={20} />
           </IconButton>
           {canEdit && (
-            <IconButton
+            <IconButton aria-label={tu("edit")}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
@@ -237,7 +264,7 @@ export default function CasosView() {
             </IconButton>
           )}
           {canDelete && (
-            <IconButton
+            <IconButton aria-label={tu("delete")}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
@@ -264,7 +291,7 @@ export default function CasosView() {
       <SidebarDashboard activeKey="casos" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack
@@ -379,6 +406,21 @@ export default function CasosView() {
                     />
                   </Tooltip>
                 )}
+              {canDelete && (
+                <Chip
+                  label={t("trash.show")}
+                  icon={<Icon icon="mdi:trash-can-outline" width={16} />}
+                  size="small"
+                  color={showTrashed ? "primary" : "default"}
+                  variant={showTrashed ? "filled" : "outlined"}
+                  onClick={() => {
+                    setShowTrashed((current) => !current);
+                    setPaginationModel((current) => ({ ...current, page: 0 }));
+                  }}
+                  aria-pressed={showTrashed}
+                  sx={{ borderRadius: "12px", height: 32 }}
+                />
+              )}
                 <Chip
                   label={t("registeredCount", { count: total })}
                   size="small"
@@ -451,7 +493,7 @@ export default function CasosView() {
                     <Typography color="text.secondary" variant="h6">
                       {t("empty.title")}
                     </Typography>
-                    {!isSearching && canCreate && (
+                    {!isSearching && !showTrashed && canCreate && (
                       <Button
                         variant="outlined"
                         onClick={() => router.push("/casos/novo")}

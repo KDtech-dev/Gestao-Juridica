@@ -44,7 +44,7 @@ class ProfileService
             }
 
             if (array_key_exists('endereco', $data)) {
-                $profile = $user->funcionario ?? $user->advogado;
+                $profile = $user->perfilAtual();
                 if ($profile) {
                     if ($data['endereco'] === null) {
                         $profile->update(['endereco_id' => null]);
@@ -65,7 +65,7 @@ class ProfileService
     {
         if (! Hash::check($data['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => 'A senha atual está incorreta.',
+                'current_password' => 'validation.current_password.incorrect',
             ]);
         }
 

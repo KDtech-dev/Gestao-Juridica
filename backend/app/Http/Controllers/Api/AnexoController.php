@@ -8,6 +8,7 @@ use App\Models\Anexo;
 use App\Models\Caso;
 use App\Models\Cliente;
 use App\Models\Publicacao;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,6 +18,7 @@ class AnexoController extends Controller
     public function visualizar(Request $request, Anexo $anexo): StreamedResponse
     {
         $this->authorizeRead($request, $anexo);
+        $this->registrarAcesso($anexo, 'attachment_viewed');
 
         return $this->responder($anexo, disposition: 'inline');
     }
@@ -24,13 +26,23 @@ class AnexoController extends Controller
     public function download(Request $request, Anexo $anexo): StreamedResponse
     {
         $this->authorizeRead($request, $anexo);
+        $this->registrarAcesso($anexo, 'attachment_downloaded');
 
         return $this->responder($anexo, disposition: 'attachment');
     }
 
+    private function registrarAcesso(Anexo $anexo, string $evento): void
+    {
+        app(ActivityLogger::class)->record($evento, match (true) {
+            $anexo->publicacao_id !== null => 'publications',
+            $anexo->anexavel_type === Cliente::class => 'clients',
+            default => 'cases',
+        }, $anexo);
+    }
+
     private function authorizeRead(Request $request, Anexo $anexo): void
     {
-        $permission = match ($anexo->anexavel_type) {
+        $permission = match ($anexo->publicacao_id !== null ? Publicacao::class : $anexo->anexavel_type) {
             Caso::class => PermissionEnum::CasosVisualizar,
             Cliente::class => PermissionEnum::ClientesVisualizar,
             Publicacao::class => PermissionEnum::PublicacoesVisualizar,
@@ -45,10 +57,8 @@ class AnexoController extends Controller
 
     private function responder(Anexo $anexo, string $disposition): StreamedResponse
     {
-        $disk = str_starts_with((string) $anexo->arquivo, 'casos/')
-            ? 'local'
-            : 'public';
-
+        abort_unless((bool) $anexo->arquivo, 404);
+        $disk = $anexo->disco();
         abort_unless(Storage::disk($disk)->exists($anexo->arquivo), 404);
 
         $mime = Storage::disk($disk)->mimeType($anexo->arquivo);
@@ -56,7 +66,7 @@ class AnexoController extends Controller
 
         return Storage::disk($disk)->response($anexo->arquivo, $nome, [
             'Content-Type' => $mime,
-            'Content-Disposition' => $disposition . '; filename="' . addslashes($nome) . '"',
+            'Content-Disposition' => $disposition.'; filename="'.addslashes($nome).'"',
         ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\Documento;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -9,11 +10,11 @@ class CpfOuCnpj implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $digits = preg_replace('/\D/', '', (string) $value);
+        $documento = Documento::normalizar($value);
 
-        $valid = match (strlen($digits)) {
-            11 => Cpf::isValid($digits),
-            14 => Cnpj::isValid($digits),
+        $valid = match (strlen($documento)) {
+            11 => ctype_digit($documento) && Cpf::isValid($documento),
+            14 => Cnpj::isValid($documento),
             default => false,
         };
 

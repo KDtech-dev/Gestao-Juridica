@@ -1,5 +1,6 @@
 "use client";
 
+import { strongPassword } from "@/schemas/PasswordSchema";
 import { useMemo, useState } from "react";
 import { Alert, Stack, TextField, Typography } from "@mui/material";
 import { BaseModal } from "@/components/modals/BaseModal";
@@ -43,7 +44,7 @@ export function AdminResetPasswordModal({ open, onClose, targetUser }: Props) {
             z
                 .object({
                     adminPassword: z.string().min(1, t("validation.adminRequired")),
-                    newPassword: z.string().min(8, t("validation.newMin")),
+                    newPassword: strongPassword(t("validation.newMin"), t("validation.newComplexity")),
                     confirmPassword: z.string().min(1, t("validation.confirmRequired")),
                 })
                 .superRefine(({ newPassword, confirmPassword }, ctx) => {

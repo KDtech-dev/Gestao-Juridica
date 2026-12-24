@@ -1,6 +1,6 @@
 "use client";
 
-import { BaseModal } from "@/components/BaseModal";
+import { SectionsModal } from "@/components/SectionsModal";
 import { useTranslations } from "next-intl";
 
 interface Props {
@@ -17,7 +17,7 @@ export function PrivacyPolicyModal({ open, onClose }: Props) {
   }[];
 
   return (
-    <BaseModal
+    <SectionsModal
       open={open}
       onClose={onClose}
       title={t("title")}

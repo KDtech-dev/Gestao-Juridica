@@ -143,18 +143,23 @@ class DjenService
         return [
             'djen_id' => (string) ($item['id'] ?? $item['hash']),
             'numero_processo' => NumeroCnj::limpar($item['numero_processo'] ?? $item['numeroprocessocommascara'] ?? null),
-            'sigla_tribunal' => $item['siglaTribunal'] ?? null,
-            'nome_orgao' => $item['nomeOrgao'] ?? null,
-            'tipo_comunicacao' => $item['tipoComunicacao'] ?? null,
+            'sigla_tribunal' => $this->cortar($item['siglaTribunal'] ?? null, 20),
+            'nome_orgao' => $this->cortar($item['nomeOrgao'] ?? null, 255),
+            'tipo_comunicacao' => $this->cortar($item['tipoComunicacao'] ?? null, 255),
             'data_disponibilizacao' => $this->parseData($item['data_disponibilizacao'] ?? $item['datadisponibilizacao'] ?? null),
             'texto' => $item['texto'] ?? null,
             'texto_limpo' => $this->limpador->limpar($item['texto'] ?? null),
-            'link' => $item['link'] ?? null,
-            'status_djen' => $item['status'] ?? null,
-            'motivo_cancelamento' => $item['motivo_cancelamento'] ?? null,
+            'link' => $this->cortar($item['link'] ?? null, 10000),
+            'status_djen' => $this->cortar($item['status'] ?? null, 50),
+            'motivo_cancelamento' => $this->cortar($item['motivo_cancelamento'] ?? null, 10000),
             'data_cancelamento' => $this->parseData($item['data_cancelamento'] ?? null),
             'payload' => $item,
         ];
+    }
+
+    private function cortar(mixed $valor, int $limite): ?string
+    {
+        return is_scalar($valor) ? mb_substr((string) $valor, 0, $limite) : null;
     }
 
     private function parseData(?string $valor): ?string

@@ -6,8 +6,8 @@ use App\Enums\StatusPublicacao;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Publicacao extends Model
 {
@@ -34,7 +34,7 @@ class Publicacao extends Model
     protected function casts(): array
     {
         return [
-            'status'       => StatusPublicacao::class,
+            'status' => StatusPublicacao::class,
             'publicado_em' => 'datetime',
         ];
     }
@@ -67,5 +67,17 @@ class Publicacao extends Model
     {
         return filled($this->imagem_caminho)
             && $this->imagem_caminho !== self::BANNER_PADRAO_LEGADO;
+    }
+
+    public function resumirConteudo(): static
+    {
+        $texto = html_entity_decode((string) preg_replace('/<[^>]*>/', ' ', (string) $this->conteudo), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $palavras = preg_split('/\s+/u', $texto, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $this->setAttribute('trecho', mb_substr(implode(' ', $palavras), 0, 300));
+        $this->setAttribute('tempo_leitura', max(1, (int) ceil(count($palavras) / 180)));
+        unset($this->conteudo);
+
+        return $this;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePublicacaoRequest;
 use App\Http\Requests\UpdatePublicacaoRequest;
+use App\Http\Resources\AnexoResource;
 use App\Http\Resources\PublicacaoResource;
 use App\Models\Anexo;
 use App\Models\Publicacao;
@@ -17,11 +18,18 @@ class PublicacaoController extends Controller
         protected PublicacaoService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
+        $filtros = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        $publicacoes = $this->service->getPublicacoes((int) ($filtros['per_page'] ?? 100));
+
         return response()->json([
             'success' => true,
-            'data'    => PublicacaoResource::collection($this->service->getPublicacoes()),
+            'data' => PublicacaoResource::collection($publicacoes->items()),
+            'meta' => $this->metaDePaginacao($publicacoes),
         ]);
     }
 
@@ -29,7 +37,7 @@ class PublicacaoController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($this->service->getPublicacaoById($id)),
+            'data' => new PublicacaoResource($this->service->getPublicacaoById($id)),
         ]);
     }
 
@@ -37,7 +45,7 @@ class PublicacaoController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($this->service->createPublicacao($request->validated())),
+            'data' => new PublicacaoResource($this->service->createPublicacao($request->validated())),
         ], 201);
     }
 
@@ -50,15 +58,17 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => new PublicacaoResource($publicacao),
+            'data' => new PublicacaoResource($publicacao),
         ]);
     }
+
     public function destroy(string $id)
     {
         $this->service->deletePublicacao($id);
+
         return response()->json([
             'success' => true,
-            'data'    => null,
+            'data' => null,
         ]);
     }
 
@@ -68,7 +78,7 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $publicacao->anexos,
+            'data' => AnexoResource::collection($publicacao->anexos),
         ]);
     }
 
@@ -87,7 +97,7 @@ class PublicacaoController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $anexo,
+            'data' => new AnexoResource($anexo),
         ], 201);
     }
 
@@ -111,8 +121,8 @@ class PublicacaoController extends Controller
         Publicacao $publicacao
     ) {
         $request->validate([
-            'imagem' => 'required|image|max:10240',
-        ]);
+            'imagem' => 'required|image|max:10240|dimensions:max_width=5000,max_height=5000',
+        ], ['imagem.dimensions' => 'validation.imagem.dimensions']);
 
         $publicacao = $this->service->uploadBanner(
             $publicacao,

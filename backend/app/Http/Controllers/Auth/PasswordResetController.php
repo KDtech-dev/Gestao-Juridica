@@ -15,13 +15,17 @@ class PasswordResetController extends Controller
 {
     public function sendResetLink(ForgotPasswordRequest $request)
     {
-        try {
-            if (! User::where('email', $request->input('email'))->first()?->estaDesativado()) {
-                Password::sendResetLink($request->only('email'));
+        $credenciais = $request->only('email');
+
+        dispatch(function () use ($credenciais): void {
+            try {
+                if (! User::where('email', $credenciais['email'])->first()?->estaDesativado()) {
+                    Password::sendResetLink($credenciais);
+                }
+            } catch (Throwable $exception) {
+                report($exception);
             }
-        } catch (Throwable $exception) {
-            report($exception);
-        }
+        })->afterResponse();
 
         return response()->json([
             'success' => true,

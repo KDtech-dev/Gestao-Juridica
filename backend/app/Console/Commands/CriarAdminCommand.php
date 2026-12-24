@@ -74,11 +74,6 @@ class CriarAdminCommand extends Command
         }
 
         $cor = $colors->nextAvailable();
-        if ($cor === null) {
-            $this->error('Não há cor de perfil disponível para um novo usuário.');
-
-            return self::FAILURE;
-        }
 
         $user = DB::transaction(function () use ($dados, $cor) {
             $user = new User;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PermissionEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCasoRequest;
 use App\Http\Requests\SyncClientesCasoRequest;
@@ -9,7 +10,9 @@ use App\Http\Requests\UpdateCasoRequest;
 use App\Http\Resources\CasoResource;
 use App\Models\Anexo;
 use App\Models\Caso;
+use App\Services\ActivityLogger;
 use App\Services\CasoService;
+use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -23,14 +26,16 @@ class CasoController extends Controller
         $filters = $request->validate([
             'search' => ['sometimes', 'nullable', 'string', 'max:255'],
             'status' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'area_direito' => ['sometimes', 'nullable', 'string', 'max:100'],
             'categoria_id' => ['sometimes', 'nullable', 'integer'],
             'advogado_id' => ['sometimes', 'nullable', 'uuid'],
+            'excluidos' => ['sometimes', 'boolean'],
             'abertos' => ['sometimes', 'boolean'],
             'cliente_id' => ['sometimes', 'nullable', 'uuid'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
+        abort_if($request->boolean('excluidos') && ! $request->user()->can(PermissionEnum::CasosExcluir->value), 403);
+
         $casos = $this->casoService->getCasos(
             $filters,
             (int) ($filters['per_page'] ?? 15),
@@ -50,6 +55,18 @@ class CasoController extends Controller
                 'prev' => $casos->previousPageUrl(),
                 'next' => $casos->nextPageUrl(),
             ],
+        ]);
+    }
+
+    public function responsaveis(Request $request, UserService $usuarios): JsonResponse
+    {
+        $incluir = $request->validate([
+            'incluir' => ['sometimes', 'nullable', 'uuid'],
+        ])['incluir'] ?? null;
+
+        return response()->json([
+            'success' => true,
+            'data' => $usuarios->opcoesDeResponsavel($incluir),
         ]);
     }
 
@@ -79,6 +96,11 @@ class CasoController extends Controller
         $this->casoService->deleteCaso($caso);
 
         return response()->json(['message' => 'Caso excluído com sucesso.']);
+    }
+
+    public function restaurar(Caso $caso): JsonResponse
+    {
+        return response()->json(new CasoResource($this->casoService->restaurarCaso($caso)));
     }
 
     public function syncClientes(SyncClientesCasoRequest $request, Caso $caso): JsonResponse
@@ -117,6 +139,8 @@ class CasoController extends Controller
             404
         );
 
+        app(ActivityLogger::class)->record('attachment_viewed', 'cases', $anexo);
+
         return response()->file(
             Storage::disk('local')->path($anexo->arquivo)
         );
@@ -136,6 +160,8 @@ class CasoController extends Controller
                 Storage::disk('local')->exists($anexo->arquivo),
             404
         );
+
+        app(ActivityLogger::class)->record('attachment_downloaded', 'cases', $anexo);
 
         return Storage::disk('local')->download(
             $anexo->arquivo,

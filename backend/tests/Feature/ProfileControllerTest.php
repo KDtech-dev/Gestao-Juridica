@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use App\Models\Role;
 use Tests\TestCase;
 
 class ProfileControllerTest extends TestCase
@@ -15,7 +15,7 @@ class ProfileControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        if (!extension_loaded('pdo_sqlite')) {
+        if (! extension_loaded('pdo_sqlite')) {
             $this->markTestSkipped('The pdo_sqlite extension is required.');
         }
 
@@ -60,8 +60,8 @@ class ProfileControllerTest extends TestCase
             ->actingAs($user, 'sanctum')
             ->putJson('/api/profile/password', [
                 'current_password' => 'senha-antiga',
-                'new_password' => 'senha-nova',
-                'new_password_confirmation' => 'senha-nova',
+                'new_password' => 'senha-nova1',
+                'new_password_confirmation' => 'senha-nova1',
             ]);
 
         $response
@@ -69,7 +69,7 @@ class ProfileControllerTest extends TestCase
             ->assertJsonPath('message', 'Senha atualizada com sucesso.');
 
         $this->assertTrue(
-            Hash::check('senha-nova', $user->fresh()->password)
+            Hash::check('senha-nova1', $user->fresh()->password)
         );
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }

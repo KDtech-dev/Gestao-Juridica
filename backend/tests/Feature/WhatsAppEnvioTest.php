@@ -90,6 +90,7 @@ class WhatsAppEnvioTest extends TestCase
         Http::assertSent(fn (Request $request) => $request->url() === self::URL.'/messages'
             && $request->hasHeader('Authorization', 'Bearer '.self::TOKEN)
             && $request['phone'] === '5538999998888'
+            && $request['idempotency_key'] === $notificacao->id
             && $request['message'] === 'Lembrete: audiência às 23:59.');
     }
 

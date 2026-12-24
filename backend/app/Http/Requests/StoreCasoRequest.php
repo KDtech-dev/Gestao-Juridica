@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Caso;
+use App\Rules\NumeroProcessoCnj;
+use App\Rules\UnicoIncluindoExcluidos;
 use App\Rules\UsuarioAtivo;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,11 +28,11 @@ class StoreCasoRequest extends FormRequest
     {
         return [
             'titulo' => 'required|string|max:255',
-            'numero_processo' => 'nullable|string|unique:casos,numero_processo',
+            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj, new UnicoIncluindoExcluidos(Caso::class)],
             'descricao' => 'nullable|string',
             'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura' => 'required|date',
-            'data_encerramento' => 'nullable|date|after_or_equal:data_abertura',
+            'data_encerramento' => 'nullable|required_if:status,encerrado|date|after_or_equal:data_abertura',
             'advogado_id' => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo],
             'categorias' => 'nullable|array',
             'categorias.*' => 'integer|exists:categorias,id',
@@ -47,10 +50,10 @@ class StoreCasoRequest extends FormRequest
             'titulo.required' => 'validation.titulo.required',
             'titulo.string' => 'validation.titulo.string',
             'titulo.max' => 'validation.titulo.max',
-            'numero_processo.unique' => 'validation.numero_processo.unique',
             'status.in' => 'validation.status.in',
             'data_abertura.required' => 'validation.data_abertura.required',
             'data_abertura.date' => 'validation.data_abertura.invalid',
+            'data_encerramento.required_if' => 'validation.data_encerramento.required',
             'data_encerramento.date' => 'validation.data_encerramento.invalid',
             'data_encerramento.after_or_equal' => 'validation.data_encerramento.after_or_equal',
             'anexos.array' => 'validation.anexos.array',

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogActions,
@@ -19,7 +20,7 @@ interface Section {
   body: string;
 }
 
-interface BaseModalProps {
+interface SectionsModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
@@ -27,13 +28,14 @@ interface BaseModalProps {
   headerAction?: ReactNode;
 }
 
-export function BaseModal({
+export function SectionsModal({
   open,
   onClose,
   title,
   sections,
   headerAction,
-}: BaseModalProps) {
+}: SectionsModalProps) {
+  const tu = useTranslations("common.ui");
   return (
     <Dialog
       open={open}
@@ -72,7 +74,7 @@ export function BaseModal({
         </Stack>
         <Stack direction="row" spacing={1} alignItems="center">
           {headerAction}
-          <IconButton
+          <IconButton aria-label={tu("close")}
             onClick={onClose}
             size="small"
             sx={{ color: "text.secondary" }}

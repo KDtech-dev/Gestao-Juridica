@@ -25,6 +25,6 @@ O QR é sensível: trate a resposta como credencial de acesso e não a compartil
 
 ## Mensagens
 
-O endpoint interno `POST /messages` aceita `{ "phone": "5511999999999", "message": "..." }`. Ele exige Bearer token, valida se o telefone está registrado no WhatsApp e retorna `202` após o envio. As confirmações de entrega e leitura voltam ao Laravel com a conversão de `src/status.mjs`, coberta por `npm test`. No Laravel, os lembretes de compromisso para hoje são enfileirados na fila `whatsapp`; mantenha ativo um worker que consuma essa fila.
+O endpoint interno `POST /messages` aceita `{ "phone": "5511999999999", "message": "...", "idempotency_key": "..." }`. A chave é opcional: repetir uma chave já enviada devolve o resultado anterior sem enviar de novo. O registro fica em memória e se perde ao reiniciar o serviço. Ele exige Bearer token, valida se o telefone está registrado no WhatsApp e retorna `202` após o envio. As confirmações de entrega e leitura voltam ao Laravel com a conversão de `src/status.mjs`, coberta por `npm test`. No Laravel, os lembretes de compromisso para hoje são enfileirados na fila `whatsapp`; mantenha ativo um worker que consuma essa fila.
 
 O projeto usa a integração não oficial Baileys sobre WhatsApp Web. Use somente para mensagens esperadas pelos destinatários, mantenha o serviço privado e respeite os termos e limites aplicáveis do WhatsApp. Para operação comercial crítica, avalie a WhatsApp Business Platform oficial.

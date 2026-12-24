@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Compromisso;
 use App\Models\Notificacao;
 use App\Models\User;
+use App\Services\NotificacaoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CriaUsuariosComPapel;
 use Tests\TestCase;
@@ -59,6 +60,8 @@ class NotificacaoTest extends TestCase
             'status' => 'PENDENTE',
         ]);
 
+        app(NotificacaoService::class)->sincronizarLembretesCompromissos($user);
+
         $this->getJson('/api/notificacoes')
             ->assertOk()
             ->assertJsonCount(1, 'data')
@@ -104,7 +107,7 @@ class NotificacaoTest extends TestCase
         $this->assertNull($alheia->fresh()->lida_em);
     }
 
-    public function test_limpar_por_ids_nao_apaga_notificacao_de_outro_usuario(): void
+    public function test_limpar_por_ids_nao_afeta_notificacao_de_outro_usuario(): void
     {
         $user = $this->entrarComo('funcionario');
         $minha = $this->notificacao($user);
@@ -113,12 +116,13 @@ class NotificacaoTest extends TestCase
 
         $this->deleteJson('/api/notificacoes', ['ids' => [$minha->id, $alheia->id]])->assertOk();
 
-        $this->assertDatabaseMissing('notificacoes', ['id' => $minha->id]);
-        $this->assertDatabaseHas('notificacoes', ['id' => $mantida->id]);
-        $this->assertDatabaseHas('notificacoes', ['id' => $alheia->id]);
+        $this->getJson('/api/notificacoes')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $mantida->id);
+        $this->assertNotNull($minha->fresh()->descartada_em);
+        $this->assertNull($mantida->fresh()->descartada_em);
+        $this->assertNull($alheia->fresh()->descartada_em);
     }
 
-    public function test_limpar_sem_ids_apaga_todas_do_usuario(): void
+    public function test_limpar_sem_ids_limpa_todas_do_usuario(): void
     {
         $user = $this->entrarComo('funcionario');
         $this->notificacao($user);
@@ -127,8 +131,9 @@ class NotificacaoTest extends TestCase
 
         $this->deleteJson('/api/notificacoes')->assertOk();
 
-        $this->assertSame(0, Notificacao::where('usuario_id', $user->id)->count());
-        $this->assertDatabaseHas('notificacoes', ['id' => $alheia->id]);
+        $this->getJson('/api/notificacoes')->assertOk()->assertJsonCount(0, 'data');
+        $this->assertSame(0, Notificacao::where('usuario_id', $user->id)->whereNull('descartada_em')->count());
+        $this->assertNull($alheia->fresh()->descartada_em);
     }
 
     public function test_notificacao_inexistente_retorna_404(): void

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 class WhatsAppService
 {
-    public function enviar(string $telefone, string $mensagem): ?string
+    public function enviar(string $telefone, string $mensagem, ?string $chave = null): ?string
     {
         $url = rtrim((string) config('services.baileys.url'), '/');
         $token = (string) config('services.baileys.token');
@@ -23,10 +23,11 @@ class WhatsAppService
             ->withToken($token)
             ->connectTimeout(5)
             ->timeout(20)
-            ->post($url.'/messages', [
+            ->post($url.'/messages', array_filter([
                 'phone' => $numero,
                 'message' => $mensagem,
-            ]);
+                'idempotency_key' => $chave,
+            ]));
 
         if ($response->failed()) {
             $status = $response->status();

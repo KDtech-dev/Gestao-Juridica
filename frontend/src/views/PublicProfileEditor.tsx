@@ -134,7 +134,7 @@ export default function PublicProfileEditor() {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       <SidebarDashboard activeKey="perfil" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth="md" sx={{ py: 3 }}>
           <Button component={Link} href="/profile" sx={{ mb: 2 }}>
             {t("publicPage.back")}

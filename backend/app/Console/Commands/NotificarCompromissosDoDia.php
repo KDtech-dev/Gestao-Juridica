@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 class NotificarCompromissosDoDia extends Command
 {
-    protected $signature = 'compromissos:sincronizar-lembretes';
+    protected $signature = 'compromissos:sincronizar-lembretes {--sem-whatsapp : Atualiza os lembretes do sistema agora, sem WhatsApp}';
 
     protected $description = 'Sincroniza lembretes de compromissos (hoje/semana) e envia WhatsApp para os de hoje';
 
@@ -19,14 +19,17 @@ class NotificarCompromissosDoDia extends Command
         $agora = CarbonImmutable::now();
         $hoje = $agora->toDateString();
 
+        $somenteSistema = (bool) $this->option('sem-whatsapp');
+
         if (
-            ! $configuracoes->horarioDoLembretePassou($agora)
-            || $configuracoes->ultimaRodadaLembretes() === $hoje
+            ! $somenteSistema
+            && (! $configuracoes->horarioDoLembretePassou($agora)
+            || $configuracoes->ultimaRodadaLembretes() === $hoje)
         ) {
             return self::SUCCESS;
         }
 
-        $enviarWhatsApp = $configuracoes->lembretesWhatsappAtivos();
+        $enviarWhatsApp = ! $somenteSistema && $configuracoes->lembretesWhatsappAtivos();
 
         $fimDaSemana = CarbonImmutable::today()->endOfWeek();
 
@@ -40,6 +43,12 @@ class NotificarCompromissosDoDia extends Command
                 $usuario,
                 enviarWhatsApp: $enviarWhatsApp,
             ));
+
+        if ($somenteSistema) {
+            $this->info('Lembretes do sistema atualizados.');
+
+            return self::SUCCESS;
+        }
 
         $configuracoes->registrarRodadaLembretes($hoje);
 

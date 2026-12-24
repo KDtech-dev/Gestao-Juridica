@@ -1,5 +1,6 @@
 "use client";
 
+import { getAnexoInternoUrl } from "@/api/apiAnexos";
 import {
   Autocomplete,
   Box,
@@ -41,7 +42,6 @@ import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
   publicationBannerPreview,
-  slugifyPublicacao,
 } from "@/@core/format";
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -49,6 +49,8 @@ import { getCategorias } from "@/api/ApiCategorias";
 import { getApiErrorMessage } from "@/configs/ApiError";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
 import InputBasico from "@/components/InputBasico";
 import RichTextEditor from "@/components/RichTextEditor";
 
@@ -60,6 +62,7 @@ type Props = {
 };
 
 export default function PublicacaoFormView({ mode, editId }: Props) {
+  const tu = useTranslations("common.ui");
   const { user } = useAuth();
   const router = useRouter();
   const theme = useTheme();
@@ -67,8 +70,8 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const tv = useTranslations("validation");
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const isCreate = mode === "create";
-  const [loadedEditId, setLoadedEditId] = useState<string | null>(null);
-  const loading = !isCreate && !!editId && loadedEditId !== editId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : editId);
   const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
@@ -141,22 +144,18 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
         });
 
         setEditItem(publicacao);
-        const slug = slugifyPublicacao(
-          publicacao.titulo ?? "publicacao",
-          publicacao.id,
-        );
-
         setAnexosExistentes(
           (publicacao.anexos ?? []).map((a) => ({
             id: String(a.id),
             nome: a.nome_arquivo ?? "",
-            viewUrl: `/publicacoes/${slug}/anexos/${a.id}/visualizar`,
+            viewUrl: getAnexoInternoUrl(a.id),
           })),
         );
+        concluir(false);
       } catch {
-        if (active) toast.error(tRef.current("errors.load"));
-      } finally {
-        if (active) setLoadedEditId(editId);
+        if (!active) return;
+        toast.error(tRef.current("errors.load"));
+        concluir(true);
       }
     };
 
@@ -165,7 +164,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     return () => {
       active = false;
     };
-  }, [isCreate, editId, reset]);
+  }, [isCreate, editId, reset, concluir]);
 
   const titleMap: Record<ViewMode, string> = {
     create: t("title.new"),
@@ -210,6 +209,10 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     }
   };
 
+  if (falhou) {
+    return <FormLoadError activeKey="publicacoes" backHref="/publicacoes?modo=interna" onRetry={tentarNovamente} />;
+  }
+
   if (loading) {
     return (
       <Box
@@ -229,10 +232,10 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       <SidebarDashboard activeKey="publicacoes" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton
+            <IconButton aria-label={tu("back")}
               onClick={() => router.push("/publicacoes?modo=interna")}
             >
               <Icon icon="mdi:arrow-left" width={22} />
@@ -333,7 +336,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                     maxLength={255}
                   />
 
-                  <InputBasico field="status" label="Status" select>
+                  <InputBasico field="status" label={tu("status")} select>
                     {STATUS_OPTIONS.map((status) => (
                       <MenuItem key={status} value={status}>
                         {t(`fields.statusOptions.${status}`)}

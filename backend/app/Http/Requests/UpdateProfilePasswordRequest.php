@@ -20,18 +20,9 @@ class UpdateProfilePasswordRequest extends FormRequest
             'new_password' => [
                 'required',
                 'string',
-                Password::min(8),
+                Password::defaults(),
                 'confirmed',
             ],
-        ];
-    }
-
-    public function messages(): array
-    {
-        return [
-            'current_password.required' => 'Informe a senha atual.',
-            'new_password.required' => 'Informe a nova senha.',
-            'new_password.confirmed' => 'As senhas não coincidem.',
         ];
     }
 }

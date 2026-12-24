@@ -38,6 +38,7 @@ export default function ResetPasswordView({ mode = "reset" }: ResetPasswordViewP
   const title = isInvite ? tInvite("title") : t("title");
   const subtitle = isInvite ? tInvite("subtitle") : t("subtitle");
   const tRoot = useTranslations();
+  const tValidation = useTranslations("validation");
   const tLogin = useTranslations("auth.login");
   const token = searchParams.get("token") ?? "";
   const emailFromLink = (searchParams.get("email") ?? searchParams.get("amp;email") ?? "").trim();
@@ -56,7 +57,8 @@ export default function ResetPasswordView({ mode = "reset" }: ResetPasswordViewP
 
   const passwordsMatch = password === passwordConfirmation;
 
-  const passwordIsValid = password.length >= 8;
+  const passwordIsStrong = /[A-Za-z]/.test(password) && /\d/.test(password);
+  const passwordIsValid = password.length >= 8 && passwordIsStrong;
 
   const canSubmit =
     !!token &&
@@ -82,6 +84,11 @@ export default function ResetPasswordView({ mode = "reset" }: ResetPasswordViewP
 
     if (password.length < 8) {
       toast.error(t("validation.passwordMinLength"));
+      return;
+    }
+
+    if (!passwordIsStrong) {
+      toast.error(tValidation("password.complexity"));
       return;
     }
 
@@ -268,7 +275,9 @@ export default function ResetPasswordView({ mode = "reset" }: ResetPasswordViewP
                 error={password.length > 0 && !passwordIsValid}
                 helperText={
                   password.length > 0 && !passwordIsValid
-                    ? t("validation.passwordMinLength")
+                    ? password.length < 8
+                      ? t("validation.passwordMinLength")
+                      : tValidation("password.complexity")
                     : ""
                 }
                 slotProps={{

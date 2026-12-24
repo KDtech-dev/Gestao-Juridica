@@ -46,6 +46,8 @@ import type { PermissionCatalogEntry } from "@/api/ApiUsers";
 import { formatCpf, formatTelefone } from "@/@core/format";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
 import { toast } from "@/utils/toast";
 import { CreateUserPayload, UpdateUserPayload, createUserSchema, UF_SIGLAS, updateUserSchema } from "@/schemas/UserSchema";
 import { profileColorName, profileColorTextColor } from "@/constants/profileColors";
@@ -56,6 +58,7 @@ type Mode = "create" | "edit" | "view";
 type Props = { mode: Mode; userId?: string };
 
 export default function UserFormView({ mode, userId }: Props) {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("internal.users");
   const locale = useLocale() as "pt" | "en" | "es";
   const tf = useTranslations("internal.users.form");
@@ -71,8 +74,8 @@ export default function UserFormView({ mode, userId }: Props) {
   const canCreateUser = hasPermission("usuarios.criar");
   const isCreate = mode === "create";
   const isView = mode === "view";
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
-  const loading = !isCreate && !!userId && loadedUserId !== userId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : userId);
   const messages = useRef({ tf, translateError });
   const [saving, setSaving] = useState(false);
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
@@ -167,18 +170,17 @@ export default function UserFormView({ mode, userId }: Props) {
         setUser(response.data);
         reset(defaults(response.data));
         setAvatarPreview(response.data.foto_perfil_url ?? null);
+        concluir(false);
       })
       .catch((error) => {
         if (!active) return;
         const { tf: translate, translateError: translateApiError } = messages.current;
         toast.error(translateApiError(error) || translate("errors.load"));
-      })
-      .finally(() => {
-        if (active) setLoadedUserId(userId);
+        concluir(true);
       });
 
     return () => { active = false; };
-  }, [isCreate, userId, reset]);
+  }, [isCreate, userId, reset, concluir]);
 
   const handleAvatarSelect = (file?: File) => {
     if (!file) return;
@@ -259,6 +261,10 @@ export default function UserFormView({ mode, userId }: Props) {
     ? `linear-gradient(90deg, ${corPerfil} 0%, ${corPerfil}99 100%)`
     : "linear-gradient(90deg, #2563eb 0%, #60a5fa 100%)";
 
+  if (falhou) {
+    return <FormLoadError activeKey="users" backHref="/users" onRetry={tentarNovamente} />;
+  }
+
   if (loading) {
     return <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><CircularProgress /></Box>;
   }
@@ -267,10 +273,10 @@ export default function UserFormView({ mode, userId }: Props) {
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
       <SidebarDashboard activeKey="users" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/users")}><Icon icon="mdi:arrow-left" width={22} /></IconButton>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/users")}><Icon icon="mdi:arrow-left" width={22} /></IconButton>
             <Box>
               <Typography variant="h4" fontWeight={800} color="text.primary">{pageTitle}</Typography>
               {user && <Typography color="text.secondary">{user.name}</Typography>}

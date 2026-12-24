@@ -26,6 +26,7 @@ class AlertasSistemaService
         DjenSyncRun::ERRO_BLOQUEIO_GEOGRAFICO => 'o DJEN recusou o acesso (403); o servidor precisa estar no Brasil',
         DjenSyncRun::ERRO_HTTP => 'o DJEN respondeu com erro',
         DjenSyncRun::ERRO_INDISPONIVEL => 'não foi possível conectar ao DJEN',
+        DjenSyncRun::ERRO_EXPIRADA => 'a sincronização passou do tempo máximo sem terminar; confira o worker da fila djen',
         DjenSyncRun::ERRO_LIMITE_PAGINAS => 'um único dia passou do limite de páginas (DJEN_MAX_PAGES)',
     ];
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { BaseModal } from "@/components/BaseModal";
+import { SectionsModal } from "@/components/SectionsModal";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   open: boolean;
@@ -9,29 +10,30 @@ interface Props {
 }
 
 export function PrivacyTermsModal({ open, onClose }: Props) {
+  const t = useTranslations("common.privacyTerms");
   const sections = useMemo(
     () => [
       {
-        title: "Finalidade do tratamento",
-        body: "Processamos dados pessoais apenas para entregar os serviços solicitados, responder às suas dúvidas e informar sobre o andamento dos casos.",
+        title: t("purpose.title"),
+        body: t("purpose.body"),
       },
       {
-        title: "Compartilhamento",
-        body: "Compartilhamos informações com parceiros confiáveis ou autoridades somente quando necessário para cumprir a lei ou executar um serviço solicitado.",
+        title: t("sharing.title"),
+        body: t("sharing.body"),
       },
       {
-        title: "Segurança e direitos",
-        body: "O acesso é restrito, as transmissões são protegidas e você pode consultar, corrigir ou excluir seus dados a qualquer momento.",
+        title: t("security.title"),
+        body: t("security.body"),
       },
     ],
-    [],
+    [t],
   );
 
   return (
-    <BaseModal
+    <SectionsModal
       open={open}
       onClose={onClose}
-      title="Termo de Privacidade"
+      title={t("title")}
       sections={sections}
     />
   );

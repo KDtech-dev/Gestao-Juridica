@@ -70,6 +70,36 @@ import MdiUser from "@iconify-react/mdi/user";
 import MdiWhatsapp from "@iconify-react/mdi/whatsapp";
 import MdiWeatherNight from "@iconify-react/mdi/weather-night";
 import MdiWhiteBalanceSunny from "@iconify-react/mdi/white-balance-sunny";
+import MdiAccessibility from "@iconify-react/mdi/accessibility";
+import MdiAccountCheckOutline from "@iconify-react/mdi/account-check-outline";
+import MdiAccountOffOutline from "@iconify-react/mdi/account-off-outline";
+import MdiAccountSearchOutline from "@iconify-react/mdi/account-search-outline";
+import MdiAlertOutline from "@iconify-react/mdi/alert-outline";
+import MdiCalendarBlankOutline from "@iconify-react/mdi/calendar-blank-outline";
+import MdiCamera from "@iconify-react/mdi/camera";
+import MdiCancel from "@iconify-react/mdi/cancel";
+import MdiCheck from "@iconify-react/mdi/check";
+import MdiCheckCircleOutline from "@iconify-react/mdi/check-circle-outline";
+import MdiChevronDown from "@iconify-react/mdi/chevron-down";
+import MdiCircleSmall from "@iconify-react/mdi/circle-small";
+import MdiClipboardTextClockOutline from "@iconify-react/mdi/clipboard-text-clock-outline";
+import MdiClockAlertOutline from "@iconify-react/mdi/clock-alert-outline";
+import MdiCodeTags from "@iconify-react/mdi/code-tags";
+import MdiCounter from "@iconify-react/mdi/counter";
+import MdiEyeOffOutline from "@iconify-react/mdi/eye-off-outline";
+import MdiFileOutline from "@iconify-react/mdi/file-outline";
+import MdiFilterOutline from "@iconify-react/mdi/filter-outline";
+import MdiInboxArrowDownOutline from "@iconify-react/mdi/inbox-arrow-down-outline";
+import MdiKeyOutline from "@iconify-react/mdi/key-outline";
+import MdiLinkVariant from "@iconify-react/mdi/link-variant";
+import MdiMagnifyMinusOutline from "@iconify-react/mdi/magnify-minus-outline";
+import MdiMagnifyPlusOutline from "@iconify-react/mdi/magnify-plus-outline";
+import MdiOpenInNew from "@iconify-react/mdi/open-in-new";
+import MdiPhone from "@iconify-react/mdi/phone";
+import MdiRefresh from "@iconify-react/mdi/refresh";
+import MdiShieldKeyOutline from "@iconify-react/mdi/shield-key-outline";
+import MdiText from "@iconify-react/mdi/text";
+import MdiTranslate from "@iconify-react/mdi/translate";
 
 export type IconProps = RemoteIconProps;
 
@@ -147,6 +177,40 @@ const mdiIcons: Record<string, MdiIconComponent> = {
   "mdi:whatsapp": MdiWhatsapp,
   "mdi:weather-night": MdiWeatherNight,
   "mdi:white-balance-sunny": MdiWhiteBalanceSunny,
+  "mdi:accessibility": MdiAccessibility,
+  "mdi:account-check-outline": MdiAccountCheckOutline,
+  "mdi:account-off-outline": MdiAccountOffOutline,
+  "mdi:account-search-outline": MdiAccountSearchOutline,
+  "mdi:alert-outline": MdiAlertOutline,
+  "mdi:calendar-blank-outline": MdiCalendarBlankOutline,
+  "mdi:camera": MdiCamera,
+  "mdi:cancel": MdiCancel,
+  "mdi:check": MdiCheck,
+  "mdi:check-circle-outline": MdiCheckCircleOutline,
+  "mdi:chevron-down": MdiChevronDown,
+  "mdi:circle-small": MdiCircleSmall,
+  "mdi:clipboard-text-clock-outline": MdiClipboardTextClockOutline,
+  "mdi:clock-alert-outline": MdiClockAlertOutline,
+  "mdi:code-tags": MdiCodeTags,
+  "mdi:counter": MdiCounter,
+  "mdi:eye-off-outline": MdiEyeOffOutline,
+  "mdi:file-outline": MdiFileOutline,
+  "mdi:filter-outline": MdiFilterOutline,
+  "mdi:inbox-arrow-down-outline": MdiInboxArrowDownOutline,
+  "mdi:key-outline": MdiKeyOutline,
+  "mdi:link-variant": MdiLinkVariant,
+  "mdi:magnify-minus-outline": MdiMagnifyMinusOutline,
+  "mdi:magnify-plus-outline": MdiMagnifyPlusOutline,
+  "mdi:open-in-new": MdiOpenInNew,
+  "mdi:phone": MdiPhone,
+  "mdi:refresh": MdiRefresh,
+  "mdi:shield-key-outline": MdiShieldKeyOutline,
+  "mdi:text": MdiText,
+  "mdi:translate": MdiTranslate,
+  "mdi:inbox-check-outline": MdiCheckAll,
+  "ph:envelope-simple": MdiEmailOutline,
+  "ph:map-pin": MdiMapMarkerOutline,
+  "ph:phone": MdiPhoneOutline,
 };
 
 const toIconSize = (size: RemoteIconProps["width"]) =>

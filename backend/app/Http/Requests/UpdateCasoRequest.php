@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Caso;
+use App\Rules\NumeroProcessoCnj;
+use App\Rules\UnicoIncluindoExcluidos;
 use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,13 +24,19 @@ class UpdateCasoRequest extends FormRequest
                 'numero_processo' => preg_replace('/\D/', '', $this->numero_processo),
             ]);
         }
+
+        foreach (['clientes', 'categorias'] as $lista) {
+            if ($this->has($lista) && $this->input($lista) === null) {
+                $this->merge([$lista => []]);
+            }
+        }
     }
 
     public function rules(): array
     {
         return [
             'titulo' => 'sometimes|required|string|max:255',
-            'numero_processo' => 'nullable|string|unique:casos,numero_processo,'.$this->caso->id,
+            'numero_processo' => ['nullable', 'string', new NumeroProcessoCnj($this->caso->numero_processo), new UnicoIncluindoExcluidos(Caso::class, $this->caso->id)],
             'descricao' => 'nullable|string',
             'status' => 'nullable|in:aberto,em_andamento,encerrado,arquivado',
             'data_abertura' => 'sometimes|required|date',
@@ -35,6 +44,9 @@ class UpdateCasoRequest extends FormRequest
             'advogado_id' => ['nullable', 'uuid', 'exists:users,id', new UsuarioAtivo($this->caso?->advogado_id)],
             'categorias' => 'nullable|array',
             'categorias.*' => 'integer|exists:categorias,id',
+            'clientes' => 'sometimes|array',
+            'clientes.*.id' => 'required|uuid|exists:clientes,id',
+            'clientes.*.papel' => 'nullable|in:autor,réu,interveniente,testemunha',
             'anexos' => 'nullable|array',
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
             'anexos_remover' => 'nullable|array',
@@ -56,6 +68,13 @@ class UpdateCasoRequest extends FormRequest
                 ? $this->input('data_encerramento')
                 : $this->caso->data_encerramento?->toDateString();
 
+            $status = $this->input('status') ?? $this->caso->status;
+            $jaEstavaSemData = $this->caso->status === 'encerrado' && ! $this->caso->data_encerramento;
+
+            if ($status === 'encerrado' && ! $encerramento && ! $jaEstavaSemData) {
+                $validator->errors()->add('data_encerramento', 'validation.data_encerramento.required');
+            }
+
             if (! $abertura || ! $encerramento) {
                 return;
             }
@@ -72,7 +91,6 @@ class UpdateCasoRequest extends FormRequest
             'titulo.required' => 'validation.titulo.required',
             'titulo.string' => 'validation.titulo.string',
             'titulo.max' => 'validation.titulo.max',
-            'numero_processo.unique' => 'validation.numero_processo.unique',
             'status.in' => 'validation.status.in',
             'data_abertura.required' => 'validation.data_abertura.required',
             'data_abertura.date' => 'validation.data_abertura.invalid',

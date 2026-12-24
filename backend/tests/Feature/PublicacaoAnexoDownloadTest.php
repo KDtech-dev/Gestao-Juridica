@@ -17,7 +17,7 @@ class PublicacaoAnexoDownloadTest extends TestCase
 
     protected function setUp(): void
     {
-        if (!extension_loaded('pdo_sqlite')) {
+        if (! extension_loaded('pdo_sqlite')) {
             $this->markTestSkipped('The pdo_sqlite extension is required.');
         }
 
@@ -50,7 +50,7 @@ class PublicacaoAnexoDownloadTest extends TestCase
         ]);
 
         $this->assertSame(
-            "/storage/{$path}",
+            url("/api/anexos/{$anexo->uuid}/visualizar"),
             $anexo->url
         );
 

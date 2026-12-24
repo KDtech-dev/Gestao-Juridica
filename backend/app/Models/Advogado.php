@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RoleEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -46,14 +47,17 @@ class Advogado extends Model
 
     public function scopeComUsuario(Builder $query): Builder
     {
-        return $query->whereHas('user', fn (Builder $user) => $user->whereNull('desativado_em'));
+        return $query->whereHas('user', fn (Builder $user) => $user
+            ->whereNull('desativado_em')
+            ->whereHas('roles', fn (Builder $papel) => $papel->where('name', RoleEnum::ADVOGADO->value)));
     }
 
     public function scopeVisivelNoSite(Builder $query): Builder
     {
         return $query->whereHas('user', fn (Builder $user) => $user
             ->whereNull('desativado_em')
-            ->whereNotNull('email_verified_at'));
+            ->whereNotNull('email_verified_at')
+            ->whereHas('roles', fn (Builder $papel) => $papel->where('name', RoleEnum::ADVOGADO->value)));
     }
 
     protected function casts(): array

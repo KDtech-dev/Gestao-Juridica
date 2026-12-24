@@ -16,8 +16,8 @@ const casoBaseObjectSchema = (t: TFunction) =>
 
     numero_processo: z
       .string()
-      .min(20, t("numero_processo.min"))
       .max(255, t("numero_processo.max"))
+      .refine((valor) => valor === "" || valor.length >= 20, t("numero_processo.min"))
       .optional()
       .nullable(),
 
@@ -43,16 +43,35 @@ const casoBaseObjectSchema = (t: TFunction) =>
     anexos_remover: z.array(z.string()).optional(),
   });
 
-export const createCasoSchema = (t: TFunction) => casoBaseObjectSchema(t);
+const exigirDataAoEncerrar =
+  (t: TFunction) =>
+  (
+    caso: { status?: string; data_encerramento?: string | null },
+    ctx: z.RefinementCtx,
+  ) => {
+    if (caso.status === "encerrado" && !caso.data_encerramento) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["data_encerramento"],
+        message: t("data_encerramento.required"),
+      });
+    }
+  };
 
-export const updateCasoSchema = (t: TFunction) =>
-  casoBaseObjectSchema(t)
+export const createCasoSchema = (t: TFunction) =>
+  casoBaseObjectSchema(t).superRefine(exigirDataAoEncerrar(t));
+
+export const updateCasoSchema = (t: TFunction, jaEncerradoSemData = false) => {
+  const schema = casoBaseObjectSchema(t)
     .partial()
     .extend({
       status: z
         .enum(["aberto", "em_andamento", "encerrado", "arquivado"])
         .optional(),
     });
+
+  return jaEncerradoSemData ? schema : schema.superRefine(exigirDataAoEncerrar(t));
+};
 
 export const syncClientesCasoSchema = () =>
   z.object({

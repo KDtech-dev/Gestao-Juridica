@@ -38,8 +38,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
         static::creating(function (User $user) {
             if (! $user->cor_perfil) {
-                $user->cor_perfil = app(ProfileColorService::class)->nextAvailable()
-                    ?? throw new \RuntimeException('Não há cores de perfil disponíveis.');
+                $user->cor_perfil = app(ProfileColorService::class)->nextAvailable();
             }
         });
     }
@@ -52,7 +51,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'email',
         'cpf',
         'celular',
-        'api_token',
         'password',
         'cor_perfil',
         'foto_perfil',
@@ -115,10 +113,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function celularWhatsApp(): ?string
     {
-        return $this->funcionario?->celular
-            ?: $this->advogado?->celular
+        return $this->perfilAtual()?->celular
             ?: $this->celular
             ?: null;
+    }
+
+    public function perfilAtual(): Advogado|Funcionario|null
+    {
+        return match (true) {
+            $this->isAdvogado() => $this->advogado,
+            $this->isFuncionario() => $this->funcionario,
+            default => null,
+        };
     }
 
     public function isAdmin(): bool

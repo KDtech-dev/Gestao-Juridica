@@ -2,11 +2,12 @@
 
 use App\Exceptions\DomainException;
 use App\Http\Middleware\ApplyRequestLocale;
+use App\Http\Middleware\AutenticarPorCookie;
+use App\Http\Middleware\CabecalhosDeSeguranca;
 use App\Http\Middleware\CorsHeaders;
 use App\Http\Middleware\EnsureCanManagePermissions;
 use App\Http\Middleware\NormalizeApiResponse;
 use App\Http\Middleware\TrustProxies;
-use App\Providers\ServiceServiceProvider;
 use App\Services\ResponseService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -14,6 +15,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Middleware\TrustProxies as FrameworkTrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
@@ -31,10 +34,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->use([
-            TrustProxies::class,
-            CorsHeaders::class,
-        ]);
+        $middleware->replace(FrameworkTrustProxies::class, TrustProxies::class);
+        $middleware->replace(HandleCors::class, CorsHeaders::class);
+        $middleware->prepend(CabecalhosDeSeguranca::class);
+        $middleware->trimStrings(except: ['new_password', 'new_password_confirmation', 'admin_password']);
+        $middleware->throttleApi('api');
+        $middleware->prependToGroup('api', AutenticarPorCookie::class);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
@@ -45,9 +50,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', ApplyRequestLocale::class);
         $middleware->redirectGuestsTo(fn () => null);
     })
-    ->withProviders([
-        ServiceServiceProvider::class,
-    ])
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->renderable(function (ValidationException $e, Request $request) {
             if (! $request->is('api/*')) {
@@ -66,7 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if (! $request->is('api/*')) {
                 return;
             }
-            if ($e instanceof ThrottleRequestsException && $request->is('api/auth/*')) {
+            if ($e instanceof ThrottleRequestsException) {
                 return ResponseService::exception($e, $e->getStatusCode(), 'auth.throttled');
             }
 

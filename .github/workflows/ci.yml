@@ -14,6 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  segredos:
+    name: Segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Procurar segredos nos arquivos versionados
+        run: backend/scripts/verificar-segredos.sh
+
+  estilo:
+    name: Estilo do PHP
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, intl
+          coverage: none
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Conferir os arquivos alterados
+        run: git diff --name-only --relative --diff-filter=d -z origin/main...HEAD -- '*.php' | xargs -0 -r ./vendor/bin/pint --test
+
   backend:
     name: Backend
     runs-on: ubuntu-latest
@@ -47,13 +80,82 @@ jobs:
       - name: Testes
         run: php artisan test
 
+      - name: Auditoria de dependências do Composer
+        run: composer audit --locked
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
+      - name: Auditoria de dependências do serviço WhatsApp
+        working-directory: backend/whatsapp
+        run: npm audit --audit-level=high
+
       - name: Testes do serviço WhatsApp
         working-directory: backend/whatsapp
         run: npm test
+
+  backend-mysql:
+    name: Backend (MySQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: testes
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testes
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      CACHE_STORE: array
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_mysql, pdo_sqlite, sqlite3, fileinfo, intl
+          coverage: none
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Preparar ambiente
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Subir, reverter e subir as migrations
+        run: |
+          php artisan migrate --force
+          php artisan migrate:reset --force
+          php artisan migrate --force
+
+      - name: Testes em MySQL
+        run: php artisan test
+
+      - name: Ensaio de backup e restauração
+        run: |
+          php artisan migrate:fresh --seed --force
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE restaurado"
+          copia="$(scripts/backup.sh "$RUNNER_TEMP/backups")"
+          scripts/restaurar.sh "$copia" restaurado "$RUNNER_TEMP/arquivos"
+          total() { mysql -h 127.0.0.1 -u root -N -e "select count(*) from information_schema.tables where table_schema = '$1'"; }
+          test "$(total testes)" = "$(total restaurado)"
 
   frontend:
     name: Frontend
@@ -73,6 +175,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
+      - name: Auditoria de dependências
+        run: npm audit --audit-level=high
+
       - name: Checagem de tipos
         run: npx tsc --noEmit
 
@@ -81,3 +186,39 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  telas:
+    name: Telas (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo, intl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Instalar dependências do frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Testes de tela
+        working-directory: frontend
+        run: npm run test:e2e

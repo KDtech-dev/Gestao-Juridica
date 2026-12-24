@@ -5,24 +5,29 @@ namespace App\Services;
 use App\Enums\StatusPublicacao;
 use App\Models\Anexo;
 use App\Models\Publicacao;
+use App\Support\LeitorDeImagem;
+use App\Support\TransacaoComArquivos;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Interfaces\ImageManagerInterface;
 use Intervention\Image\Encoders\JpegEncoder;
 
 class PublicacaoService
 {
     public function __construct(
-        protected ImageManagerInterface $imageManager
+        protected LeitorDeImagem $leitorDeImagem
     ) {}
 
-    public function getPublicacoes()
+    public function getPublicacoes(int $porPagina = 100): LengthAwarePaginator
     {
         return Publicacao::query()
             ->with(['categoria', 'anexos'])
             ->latest()
-            ->get();
+            ->orderBy('id')
+            ->paginate($porPagina)
+            ->through(fn (Publicacao $publicacao) => $publicacao->resumirConteudo());
     }
 
     public function getPublicacaoById(string $id)
@@ -33,11 +38,13 @@ class PublicacaoService
             ->firstOrFail();
     }
 
-    public function getPublicacoesPublicas()
+    public function getPublicacoesPublicas(int $porPagina = 100): LengthAwarePaginator
     {
         return $this->publicQuery()
             ->orderByDesc('publicado_em')
-            ->get();
+            ->orderBy('id')
+            ->paginate($porPagina)
+            ->through(fn (Publicacao $publicacao) => $publicacao->resumirConteudo());
     }
 
     public function getPublicacaoPublicaById(string $id)
@@ -55,22 +62,24 @@ class PublicacaoService
         unset(
             $data['anexos'],
             $data['imagem'],
-            $data['anexos_remover']
+            $data['anexos_remover'],
+            $data['imagem_caminho']
         );
 
         $data['user_id'] = Auth::id();
         $this->handlePublishedAt($data);
 
-        $publicacao = Publicacao::create($data);
+        $publicacao = TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($data, $imagem, $anexos) {
+            $publicacao = Publicacao::create($data);
 
-        if ($imagem instanceof UploadedFile) {
-            $path = $this->processImagem($imagem, $publicacao->id);
-            $publicacao->update(['imagem_caminho' => $path]);
-        }
+            if ($imagem instanceof UploadedFile) {
+                $publicacao->update(['imagem_caminho' => $this->processImagem($imagem, $publicacao, $arquivos)]);
+            }
 
-        if (!empty($anexos)) {
-            $this->storeAnexos($publicacao, $anexos);
-        }
+            $this->storeAnexos($publicacao, $anexos, $arquivos);
+
+            return $publicacao;
+        });
 
         return $publicacao->fresh([
             'categoria',
@@ -92,20 +101,15 @@ class PublicacaoService
 
         $this->handlePublishedAt($data, $publicacao);
 
-        if ($imagem instanceof UploadedFile) {
-            $this->deleteImagemAtual($publicacao);
-            $data['imagem_caminho'] = $this->processImagem($imagem, $publicacao->id);
-        }
+        TransacaoComArquivos::executar(function (TransacaoComArquivos $arquivos) use ($publicacao, $data, $imagem, $anexosNovos, $anexosRemover): void {
+            if ($imagem instanceof UploadedFile) {
+                $data['imagem_caminho'] = $this->processImagem($imagem, $publicacao, $arquivos);
+            }
 
-        $publicacao->update($data);
-
-        if (!empty($anexosNovos)) {
-            $this->storeAnexos($publicacao, $anexosNovos);
-        }
-
-        if (!empty($anexosRemover)) {
-            $this->removeAnexos($publicacao, $anexosRemover);
-        }
+            $publicacao->update($data);
+            $this->storeAnexos($publicacao, $anexosNovos, $arquivos);
+            $this->removeAnexos($publicacao, $anexosRemover, $arquivos);
+        });
 
         return $publicacao->fresh(['categoria', 'user', 'anexos']);
     }
@@ -116,20 +120,24 @@ class PublicacaoService
             ->where('id', $id)
             ->firstOrFail();
 
-        $this->deleteImagemAtual($publicacao);
+        DB::transaction(function () use ($publicacao): void {
+            $publicacao->anexos()->withTrashed()->forceDelete();
+            $publicacao->delete();
+        });
 
-        return $publicacao->delete();
+        Storage::disk('local')->deleteDirectory("publicacoes/{$id}");
+        Storage::disk('public')->deleteDirectory("publicacoes/{$id}");
+
+        return true;
     }
 
     public function uploadBanner(
         Publicacao $publicacao,
         UploadedFile $imagem
     ): Publicacao {
-        $this->deleteImagemAtual($publicacao);
-
-        $path = $this->processImagem($imagem, $publicacao->id);
-
-        $publicacao->update(['imagem_caminho' => $path]);
+        TransacaoComArquivos::executar(fn (TransacaoComArquivos $arquivos) => $publicacao->update([
+            'imagem_caminho' => $this->processImagem($imagem, $publicacao, $arquivos),
+        ]));
 
         return $publicacao->fresh([
             'categoria',
@@ -142,16 +150,9 @@ class PublicacaoService
         Publicacao $publicacao,
         UploadedFile $arquivo
     ): Anexo {
-        $path = $arquivo->storePublicly(
-            "publicacoes/{$publicacao->id}/anexos",
-            'public'
+        return TransacaoComArquivos::executar(
+            fn (TransacaoComArquivos $arquivos) => $this->criarAnexo($publicacao, $arquivo, $arquivos)
         );
-
-        return $publicacao->anexos()->create([
-            'descricao' => 'Anexo da publicação',
-            'arquivo' => $path,
-            'nome_arquivo' => $arquivo->getClientOriginalName(),
-        ]);
     }
 
     public function deleteAnexo(
@@ -160,11 +161,7 @@ class PublicacaoService
     ): void {
         abort_unless((string) $anexo->publicacao_id === (string) $publicacao->id, 404);
 
-        if ($anexo->arquivo) {
-            Storage::disk('public')->delete($anexo->arquivo);
-        }
-
-        $anexo->delete();
+        TransacaoComArquivos::executar(fn (TransacaoComArquivos $arquivos) => $this->apagarAnexo($anexo, $arquivos));
     }
 
     private function publicQuery()
@@ -212,68 +209,53 @@ class PublicacaoService
         }
     }
 
-    private function storeAnexos(Publicacao $publicacao, array $anexos): void
+    private function storeAnexos(Publicacao $publicacao, array $anexos, TransacaoComArquivos $arquivos): void
     {
         foreach ($anexos as $anexo) {
-            if (!$anexo instanceof UploadedFile) {
-                continue;
+            if ($anexo instanceof UploadedFile) {
+                $this->criarAnexo($publicacao, $anexo, $arquivos);
             }
-
-            $path = $anexo->storePublicly(
-                "publicacoes/{$publicacao->id}/anexos",
-                'public'
-            );
-
-            $publicacao->anexos()->create([
-                'descricao' => 'Anexo da publicação',
-                'arquivo' => $path,
-                'nome_arquivo' => $anexo->getClientOriginalName(),
-            ]);
         }
     }
 
-    private function removeAnexos(Publicacao $publicacao, array $anexoIds): void
+    private function criarAnexo(Publicacao $publicacao, UploadedFile $arquivo, TransacaoComArquivos $arquivos): Anexo
     {
-        if (empty($anexoIds)) {
-            return;
-        }
+        return $publicacao->anexos()->create([
+            'descricao' => 'Anexo da publicação',
+            'arquivo' => $arquivos->guardar($arquivo, "publicacoes/{$publicacao->id}/anexos", 'local'),
+            'nome_arquivo' => $arquivo->getClientOriginalName(),
+        ]);
+    }
 
+    private function removeAnexos(Publicacao $publicacao, array $anexoIds, TransacaoComArquivos $arquivos): void
+    {
         $publicacao->anexos()
             ->whereIn('uuid', $anexoIds)
             ->get()
-            ->each(function ($anexo): void {
-                if ($anexo->arquivo) {
-                    Storage::disk('public')->delete($anexo->arquivo);
-                }
-
-                $anexo->delete();
-            });
+            ->each(fn (Anexo $anexo) => $this->apagarAnexo($anexo, $arquivos));
     }
 
-    private function processImagem(UploadedFile $imagem, string $publicacaoId): string
+    private function apagarAnexo(Anexo $anexo, TransacaoComArquivos $arquivos): void
     {
-        $image = $this->imageManager
-            ->decode(file_get_contents($imagem->getRealPath()))
-            ->scale(width: 1600);
-
-        $encoded = $image->encode(new JpegEncoder(quality: 82));
-
-        $hash = sha1($encoded->toString());
-        $filename = "{$hash}.jpg";
-        $directory = "publicacoes/{$publicacaoId}/banner";
-
-        Storage::disk('public')->put(
-            "{$directory}/{$filename}",
-            (string) $encoded
-        );
-
-        return "{$directory}/{$filename}";
+        $arquivos->apagar($anexo->arquivo, 'local', 'public');
+        $anexo->delete();
     }
 
-    private function deleteImagemAtual(Publicacao $publicacao): void
+    private function processImagem(UploadedFile $imagem, Publicacao $publicacao, TransacaoComArquivos $arquivos): string
     {
-        if ($publicacao->temBannerProprio()) {
-            Storage::disk('public')->delete($publicacao->imagem_caminho);
+        $encoded = (string) $this->leitorDeImagem
+            ->ler($imagem, 'imagem')
+            ->scale(width: 1600)
+            ->encode(new JpegEncoder(quality: 82));
+
+        $pasta = "publicacoes/{$publicacao->id}/";
+        $caminho = $pasta.'banner/'.sha1($encoded).'.jpg';
+        $antigo = (string) $publicacao->imagem_caminho;
+
+        if ($antigo !== $caminho && str_starts_with($antigo, $pasta)) {
+            $arquivos->apagar($antigo, 'public');
         }
+
+        return $arquivos->gravar('public', $caminho, $encoded);
     }
 }

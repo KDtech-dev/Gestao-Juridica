@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
     "i18n:faltando": "node scripts/i18n-faltando.mjs",
     "lint": "eslint",
     "format": "prettier --write ."
@@ -31,11 +32,8 @@
     "axios": "^1.22.0",
     "date-fns": "^4.1.0",
     "isomorphic-dompurify": "^4.6.0",
-    "laravel-echo": "^2.3.4",
     "next": "^16.5.2",
     "next-intl": "^4.11.0",
-    "pusher-js": "^8.5.0",
-    "qrcode-terminal": "^0.12.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-dropzone": "^15.0.0",
@@ -45,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

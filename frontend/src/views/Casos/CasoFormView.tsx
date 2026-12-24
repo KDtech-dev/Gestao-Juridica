@@ -44,10 +44,14 @@ import { getCategorias } from "@/api/ApiCategorias";
 import { getAxios } from "@/configs/axios";
 import {
   getCasoById,
+  getCasoResponsaveis,
   postCaso,
-  syncClientesCaso,
   updateCaso,
 } from "@/api/apiCasos";
+import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
+import FormLoadError from "@/components/errors/FormLoadError";
+import type { CompromissoResponsavel } from "@/api/apiCompromissos";
+import DeactivatedChip from "@/components/users/DeactivatedChip";
 import InputBasico from "@/components/InputBasico";
 import InputSingleFile from "@/components/InputSingleFile";
 import { useApiErrorTranslator } from "@/utils/translateApiErrors";
@@ -79,6 +83,7 @@ type Props = {
 };
 
 export default function CasoFormView({ mode, casoId }: Props) {
+  const tu = useTranslations("common.ui");
   const translateError = useApiErrorTranslator();
   const t = useTranslations("internal.cases.form");
   const tv = useTranslations("validation");
@@ -87,8 +92,10 @@ export default function CasoFormView({ mode, casoId }: Props) {
   const router = useRouter();
   const isView = mode === "view";
   const isCreate = mode === "create";
-  const [loadedCasoId, setLoadedCasoId] = useState<string | null>(null);
-  const loading = !isCreate && !!casoId && loadedCasoId !== casoId;
+  const { carregando: loading, falhou, concluir, tentarNovamente } =
+    useCarregamentoDeFormulario(isCreate ? null : casoId);
+  const [responsaveis, setResponsaveis] = useState<CompromissoResponsavel[]>([]);
+  const [advogadoInicial, setAdvogadoInicial] = useState<CompromissoResponsavel | null>(null);
   const tRef = useRef(t);
   const [saving, setSaving] = useState(false);
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
@@ -107,9 +114,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
     useState<PapelClienteCaso>("autor");
   const [anexosExistentes, setAnexosExistentes] = useState<CasoAnexoType[]>([]);
 
+  const [jaEncerradoSemData, setJaEncerradoSemData] = useState(false);
+
   const casoSchema = useMemo(
-    () => (isCreate ? createCasoSchema(tv) : updateCasoSchema(tv)),
-    [isCreate, tv],
+    () => (isCreate ? createCasoSchema(tv) : updateCasoSchema(tv, jaEncerradoSemData)),
+    [isCreate, tv, jaEncerradoSemData],
   );
 
   const methods = useForm<CreateCasoPayload>({
@@ -122,6 +131,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       categorias: [],
       data_abertura: "",
       data_encerramento: "",
+      advogado_id: "",
       anexos: [],
       anexos_remover: [],
     },
@@ -136,6 +146,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
     formState: { isDirty },
   } = methods;
   const numeroProcessoAtual = useWatch({ control, name: "numero_processo" });
+  const statusAtual = useWatch({ control, name: "status" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -197,6 +208,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
           categorias: caso.categorias?.map((c) => c.id) ?? [],
           data_abertura: caso.data_abertura ?? "",
           data_encerramento: caso.data_encerramento ?? "",
+          advogado_id: caso.advogado?.id ?? "",
           anexos: [],
           anexos_remover: [],
         });
@@ -209,18 +221,45 @@ export default function CasoFormView({ mode, casoId }: Props) {
         setClientesSelecionados(clientes);
         setClientesIniciais(clientes);
         setAnexosExistentes(caso.anexos ?? []);
+        setJaEncerradoSemData(caso.status === "encerrado" && !caso.data_encerramento);
+        setAdvogadoInicial(caso.advogado ?? null);
+        concluir(false);
       })
       .catch(() => {
-        if (ativo) toast.error(tRef.current("errors.load"));
-      })
-      .finally(() => {
-        if (ativo) setLoadedCasoId(casoId);
+        if (!ativo) return;
+        toast.error(tRef.current("errors.load"));
+        concluir(true);
       });
 
     return () => {
       ativo = false;
     };
-  }, [isCreate, casoId, reset]);
+  }, [isCreate, casoId, reset, concluir]);
+
+  const advogadoInicialId = advogadoInicial?.id ?? null;
+
+  useEffect(() => {
+    if (isView || loading) return;
+
+    let ativo = true;
+
+    getCasoResponsaveis(advogadoInicialId)
+      .then((lista) => {
+        if (ativo) setResponsaveis(lista);
+      })
+      .catch(() => {
+        if (ativo) toast.error(tRef.current("errors.lawyers"));
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [isView, loading, advogadoInicialId]);
+
+  const opcoesAdvogado =
+    advogadoInicial && !responsaveis.some((r) => r.id === advogadoInicial.id)
+      ? [advogadoInicial, ...responsaveis]
+      : responsaveis;
 
   const hasClientesChanged = useMemo(() => {
     if (clientesSelecionados.length !== clientesIniciais.length) return true;
@@ -302,6 +341,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
         ...values,
         numero_processo: values.numero_processo || null,
         data_encerramento: values.data_encerramento || null,
+        advogado_id: values.advogado_id || null,
         clientes: clientesSelecionados.map(({ cliente, papel }) => ({
           id: String(cliente.id),
           papel: papel ?? "autor",
@@ -311,10 +351,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
       if (isCreate) {
         await postCaso(payload);
       } else {
-        const casoAtualizado = await updateCaso(casoId!, payload);
-        await syncClientesCaso(casoAtualizado.id, {
-          clientes: payload.clientes ?? [],
-        });
+        await updateCaso(casoId!, payload);
       }
 
       toast.success(isCreate ? t("toast.created") : t("toast.updated"));
@@ -331,6 +368,10 @@ export default function CasoFormView({ mode, casoId }: Props) {
     edit: t("title.edit"),
     view: t("title.view"),
   };
+
+  if (falhou) {
+    return <FormLoadError activeKey="casos" backHref="/casos" onRetry={tentarNovamente} />;
+  }
 
   if (loading) {
     return (
@@ -352,11 +393,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
       <SidebarDashboard activeKey="casos" />
 
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
 
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3.2 }}>
           <Stack direction="row" alignItems="center" spacing={1.5} mb={3.5}>
-            <IconButton onClick={() => router.push("/casos")}>
+            <IconButton aria-label={tu("back")} onClick={() => router.push("/casos")}>
               <Icon icon="mdi:arrow-left" width={22} />
             </IconButton>
             <Typography
@@ -452,8 +493,29 @@ export default function CasoFormView({ mode, casoId }: Props) {
                     field="data_encerramento"
                     label={t("fields.closingDate")}
                     type="date"
+                    required={!isView && statusAtual === "encerrado" && !jaEncerradoSemData}
                     disabled={isView}
                   />
+
+                  <Box sx={{ gridColumn: "1 / -1" }}>
+                    <InputBasico
+                      field="advogado_id"
+                      label={t("fields.lawyer")}
+                      select
+                      disabled={isView}
+                      SelectProps={{ displayEmpty: true }}
+                    >
+                      <MenuItem value="">{t("fields.noLawyer")}</MenuItem>
+                      {opcoesAdvogado.map((opcao) => (
+                        <MenuItem key={opcao.id} value={opcao.id}>
+                          <Stack direction="row" alignItems="center" gap={1}>
+                            {opcao.name}
+                            {opcao.desativado && <DeactivatedChip />}
+                          </Stack>
+                        </MenuItem>
+                      ))}
+                    </InputBasico>
+                  </Box>
 
                   <Box sx={{ gridColumn: "1 / -1" }}>
                     <Controller
@@ -667,7 +729,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
 
                           {!isView && (
                             <TableCell align="right">
-                              <IconButton
+                              <IconButton aria-label={tu("removeClient")}
                                 size="small"
                                 onClick={() => handleRemoveCliente(cliente.id)}
                               >
@@ -746,11 +808,11 @@ export default function CasoFormView({ mode, casoId }: Props) {
                           title={anexo.nome ?? ""}
                           onClick={() => handleViewAnexo(String(anexo.id))}
                         >
-                          {anexo.nome || "Anexo"}
+                          {anexo.nome || tu("attachment")}
                         </Typography>
 
                         <Stack direction="row" spacing={0.5}>
-                          <Tooltip title="Visualizar">
+                          <Tooltip title={tu("view")}>
                             <IconButton
                               size="small"
                               onClick={() => handleViewAnexo(String(anexo.id))}
@@ -763,7 +825,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
                             </IconButton>
                           </Tooltip>
 
-                          <Tooltip title="Download">
+                          <Tooltip title={tu("download")}>
                             <IconButton
                               size="small"
                               onClick={(e) => {
@@ -776,7 +838,7 @@ export default function CasoFormView({ mode, casoId }: Props) {
                           </Tooltip>
 
                           {!isView && (
-                            <Tooltip title="Excluir">
+                            <Tooltip title={tu("delete")}>
                               <IconButton
                                 size="small"
                                 color="error"

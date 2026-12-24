@@ -14,26 +14,23 @@ if (typeof window === "undefined") {
   API_BASE_URL = envUrl ? `${envUrl.replace(/\/$/, "")}/api` : "/api";
 }
 
-export const authStorage = {
-  get(): string | null {
-    if (typeof window === "undefined") return null;
-    return (
-      localStorage.getItem(auth.storageTokenKeyName) ??
-      sessionStorage.getItem(auth.storageTokenKeyName)
-    );
-  },
-  set(token: string | null, remember = true): void {
-    if (typeof window === "undefined") return;
-    if (token) {
-      const targetStorage = remember ? localStorage : sessionStorage;
-      const otherStorage = remember ? sessionStorage : localStorage;
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
-      targetStorage.setItem(auth.storageTokenKeyName, token);
-      otherStorage.removeItem(auth.storageTokenKeyName);
-    } else {
-      localStorage.removeItem(auth.storageTokenKeyName);
-      sessionStorage.removeItem(auth.storageTokenKeyName);
-    }
+export const sessionHint = {
+  exists(): boolean {
+    if (typeof document === "undefined") return false;
+    return document.cookie
+      .split("; ")
+      .includes(`${auth.sessionCookieName}=1`);
+  },
+  start(remember: boolean): void {
+    if (typeof document === "undefined") return;
+    const duration = remember ? `; max-age=${SESSION_MAX_AGE}` : "";
+    document.cookie = `${auth.sessionCookieName}=1; path=/; samesite=strict${duration}`;
+  },
+  clear(): void {
+    if (typeof document === "undefined") return;
+    document.cookie = `${auth.sessionCookieName}=; path=/; samesite=strict; max-age=0`;
   },
 };
 
@@ -72,36 +69,20 @@ export const getAxios = ({
     withCredentials: true,
   });
 
-  instance.interceptors.request.use((config) => {
-    const token = authStorage.get();
-
-    if (token) {
-      config.headers = config.headers ?? {};
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  });
-
   instance.interceptors.response.use(
     (response) => response,
     (error) => {
-      const authorization =
-        error.config?.headers?.Authorization ??
-        error.config?.headers?.get?.("Authorization");
-      const isLoginRequest = String(error.config?.url ?? "").includes(
-        "/auth/login",
-      );
+      const url = String(error.config?.url ?? "");
+      const isSessionRequest =
+        url.includes(auth.loginEndpoint) || url.includes(auth.logoutEndpoint);
 
       if (
         error.response?.status === 401 &&
-        Boolean(authorization) &&
-        !isLoginRequest
+        !isSessionRequest &&
+        sessionHint.exists()
       ) {
-        authStorage.set(null);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("app:session-expired"));
-        }
+        sessionHint.clear();
+        window.dispatchEvent(new Event("app:session-expired"));
       }
       return Promise.reject(error);
     },

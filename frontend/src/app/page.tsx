@@ -4,7 +4,7 @@ import HomeView from "@/views/Home";
 
 export default async function HomePage() {
   const [publicacoesRes, advogadosRes] = await Promise.all([
-    getPublicacoesPublicas(),
+    getPublicacoesPublicas(3),
     getAdvogadosPublicos(),
   ]);
 

@@ -21,7 +21,9 @@ use App\Http\Controllers\Api\WhatsAppController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate']);
+Route::post('/internal/whatsapp/delivery', [WhatsAppController::class, 'deliveryUpdate'])
+    ->withoutMiddleware('throttle:api')
+    ->middleware('throttle:retorno-whatsapp');
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
@@ -78,7 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
     Route::put('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
-        ->middleware('role:admin');
+        ->middleware(['role:admin', 'throttle:troca-de-senha']);
 
     Route::get('/anexos/{anexo}/visualizar', [AnexoController::class, 'visualizar']);
     Route::get('/anexos/{anexo}/download', [AnexoController::class, 'download']);
@@ -88,7 +90,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [ProfileController::class, 'show']);
         Route::post('/foto', [ProfileController::class, 'updatePhoto']);
         Route::put('/', [ProfileController::class, 'update']);
-        Route::put('/password', [ProfileController::class, 'updatePassword']);
+        Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:troca-de-senha');
     });
 
     Route::prefix('clientes')->group(function () {
@@ -101,6 +103,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{cliente}', [ClienteController::class, 'update'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesEditar));
         Route::delete('/{cliente}', [ClienteController::class, 'destroy'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesExcluir));
+        Route::post('/{cliente}/restaurar', [ClienteController::class, 'restaurar'])
+            ->withTrashed()
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::ClientesExcluir));
     });
 
@@ -211,11 +216,17 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosVisualizar));
         Route::post('/', [CasoController::class, 'store'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosCriar));
+        Route::get('/responsaveis', [CasoController::class, 'responsaveis'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosCriar, PermissionEnum::CasosEditar));
         Route::get('/{caso}', [CasoController::class, 'show'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosVisualizar));
         Route::put('/{caso}', [CasoController::class, 'update'])
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosEditar));
         Route::delete('/{caso}', [CasoController::class, 'destroy'])
+            ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosExcluir));
+
+        Route::post('/{caso}/restaurar', [CasoController::class, 'restaurar'])
+            ->withTrashed()
             ->middleware(PermissionEnum::middlewareAny(PermissionEnum::CasosExcluir));
 
         Route::post('/{caso}/sincronizar-djen', [ComunicacaoDjenController::class, 'sincronizarCaso'])

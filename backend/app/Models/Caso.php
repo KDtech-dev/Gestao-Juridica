@@ -24,7 +24,6 @@ class Caso extends Model
         'titulo',
         'descricao',
         'status',
-        'area_direito',
         'data_abertura',
         'data_encerramento',
         'advogado_id',

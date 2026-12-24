@@ -25,6 +25,7 @@ type HomeViewProps = {
 };
 
 export default function HomeView({ publicacoes, advogados }: HomeViewProps) {
+  const tu = useTranslations("common.ui");
   const t = useTranslations("public.home");
 
   return (
@@ -138,10 +139,10 @@ export default function HomeView({ publicacoes, advogados }: HomeViewProps) {
             subtitle={t('publicacoes.subTitle')}
             verMaisHref="/posts"
             sideAction={
-              <Tooltip title="Ver todas as publicações" arrow>
+              <Tooltip title={tu("allPublications")} arrow>
                 <IconButton
                   href="/posts"
-                  aria-label="Ver todas as publicações"
+                  aria-label={tu("allPublications")}
                   sx={{
                     flexShrink: 0,
                     width: 48,

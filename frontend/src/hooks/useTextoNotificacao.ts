@@ -8,6 +8,7 @@ const CODIGOS_FALHA_DJEN = [
   "http_error",
   "unavailable",
   "page_limit",
+  "expired",
   "lawyer_removed",
   "unknown",
 ] as const;

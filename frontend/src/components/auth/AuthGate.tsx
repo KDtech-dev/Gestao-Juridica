@@ -28,9 +28,6 @@ function permissionForPath(pathname: string): RoutePermission | null {
     return { permission: "compromissos.visualizar" };
   }
 
-  if (pathname === "/clientes/novo") {
-    return { permission: "clientes.criar" };
-  }
   if (/^\/clientes\/[^/]+\/editar$/.test(pathname)) {
     return { permission: "clientes.editar" };
   }
@@ -72,6 +69,7 @@ function permissionForPath(pathname: string): RoutePermission | null {
 }
 
 export function AuthGate({ children }: Props) {
+  const tu = useTranslations("common.ui");
   const router = useRouter();
   const pathname = usePathname() || "/";
   const { loading, isAuthenticated, hasPermission, hasRole } = useAuth();
@@ -126,7 +124,7 @@ export function AuthGate({ children }: Props) {
         <Box sx={{ textAlign: "center" }}>
           <CircularProgress size={28} />
           <Typography sx={{ mt: 1.5 }} color="text.secondary" fontSize="0.9rem">
-            Verificando sessão...
+            {tu("checkingSession")}
           </Typography>
         </Box>
       </Box>

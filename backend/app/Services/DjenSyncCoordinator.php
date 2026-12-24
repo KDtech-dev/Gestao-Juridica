@@ -29,8 +29,12 @@ class DjenSyncCoordinator
             ->latest('created_at')
             ->first();
 
-        if ($active) {
+        if ($active && ! $this->expirou($active)) {
             return [$active, false];
+        }
+
+        if ($active) {
+            SyncDjenRunJob::registrarFalha($active, DjenSyncRun::ERRO_EXPIRADA, 'A sincronização passou do tempo máximo sem terminar.');
         }
 
         if ($target instanceof Caso && ! $target->numero_processo_limpo) {
@@ -55,6 +59,15 @@ class DjenSyncCoordinator
         SyncDjenRunJob::dispatch($run->id)->afterCommit()->onQueue('djen');
 
         return [$run->fresh(), true];
+    }
+
+    private function expirou(DjenSyncRun $run): bool
+    {
+        $horas = $run->status === DjenSyncRun::STATUS_RUNNING
+            ? SyncDjenRunJob::HORAS_MAXIMAS_EXECUTANDO
+            : SyncDjenRunJob::HORAS_MAXIMAS_NA_FILA;
+
+        return $run->updated_at->lt(now()->subHours($horas));
     }
 
     private function checkpointDate(string $type, string $targetId, string $key): string

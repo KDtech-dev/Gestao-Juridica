@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\Documento;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -16,23 +17,22 @@ class Cnpj implements ValidationRule
 
     public static function isValid(mixed $value): bool
     {
-        $cnpj = preg_replace('/\D/', '', (string) $value);
+        $cnpj = Documento::normalizar($value);
 
-        if (strlen($cnpj) !== 14 || preg_match('/^(\d)\1{13}$/', $cnpj)) {
+        if (preg_match('/^[0-9A-Z]{12}\d{2}$/', $cnpj) !== 1 || preg_match('/^(\d)\1{13}$/', $cnpj) === 1) {
             return false;
         }
 
-        foreach ([12, 13] as $length) {
-            $weights = $length === 12
-                ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
-                : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-            $sum = 0;
-            for ($index = 0; $index < $length; $index++) {
-                $sum += (int) $cnpj[$index] * $weights[$index];
+        $pesos = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+        foreach ([12, 13] as $tamanho) {
+            $soma = 0;
+            foreach (array_slice($pesos, 13 - $tamanho) as $indice => $peso) {
+                $soma += (ord($cnpj[$indice]) - 48) * $peso;
             }
-            $remainder = $sum % 11;
-            $digit = $remainder < 2 ? 0 : 11 - $remainder;
-            if ((int) $cnpj[$length] !== $digit) {
+
+            $resto = $soma % 11;
+            if ((int) $cnpj[$tamanho] !== ($resto < 2 ? 0 : 11 - $resto)) {
                 return false;
             }
         }

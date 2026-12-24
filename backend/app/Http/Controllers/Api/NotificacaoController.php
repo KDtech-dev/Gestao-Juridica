@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\NotificacaoResource;
 use App\Models\Notificacao;
 use App\Services\NotificacaoService;
-use Illuminate\Http\JsonResponse; 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NotificacaoController extends Controller
@@ -17,16 +17,7 @@ class NotificacaoController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $usuario = $request->user();
-
-        $this->service->sincronizarLembretesCompromissos($usuario);
-
-        $notificacoes = Notificacao::query()
-            ->where('usuario_id', $usuario->id)
-            ->where('tipo', '!=', 'COMPROMISSO_CRIADO')
-            ->latest()
-            ->limit(30)
-            ->get();
+        $notificacoes = $this->service->listar($request->user());
 
         return response()->json([
             'success' => true,
@@ -62,16 +53,12 @@ class NotificacaoController extends Controller
 
     public function limpar(Request $request): JsonResponse
     {
-        $ids = $request->input('ids');
+        $dados = $request->validate([
+            'ids' => ['sometimes', 'nullable', 'array'],
+            'ids.*' => ['string'],
+        ]);
 
-        $query = Notificacao::query()
-            ->where('usuario_id', $request->user()->id);
-
-        if (is_array($ids) && count($ids) > 0) {
-            $query->whereIn('id', $ids);
-        }
-
-        $query->delete();
+        $this->service->descartar($request->user(), $dados['ids'] ?? []);
 
         return response()->json([
             'success' => true,

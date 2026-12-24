@@ -77,7 +77,9 @@ export type PublicacaoType = {
   id: string;
   titulo: string | null;
   resumo: string | null;
-  conteudo: string | null;
+  conteudo?: string | null;
+  trecho?: string | null;
+  tempo_leitura?: number;
   imagem_caminho: string | null;
   imagem_url: string | null;
   autor: string | null;

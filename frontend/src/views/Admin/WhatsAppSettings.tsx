@@ -234,7 +234,7 @@ export default function WhatsAppSettingsView() {
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
       <SidebarDashboard activeKey="admin-whatsapp" />
       <Box sx={{ ml: { xs: 0, md: "280px" }, minWidth: 0 }}>
-        <HeaderDashboard showSearch={false} />
+        <HeaderDashboard />
         <Container maxWidth={false} sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
           <Stack spacing={3}>
             <Box>
