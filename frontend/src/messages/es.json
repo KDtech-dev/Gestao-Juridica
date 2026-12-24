@@ -1442,6 +1442,12 @@
     },
     "privacyPolicy": {
       "title": "Política de Privacidad",
+      "controller": {
+        "title": "Responsable de los datos",
+        "body": "El despacho de abogados que atiende a través de este sitio es el responsable del tratamiento de los datos personales.",
+        "identification": "{name}, CNPJ {cnpj}.",
+        "contact": "Para consultas o solicitudes sobre sus datos, escriba a {email}."
+      },
       "sections": [
         {
           "title": "Introducción",

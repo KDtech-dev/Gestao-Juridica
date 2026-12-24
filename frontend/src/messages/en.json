@@ -1442,6 +1442,12 @@
     },
     "privacyPolicy": {
       "title": "Privacy Policy",
+      "controller": {
+        "title": "Data Controller",
+        "body": "The law firm that operates through this website is the controller of the personal data.",
+        "identification": "{name}, CNPJ {cnpj}.",
+        "contact": "For questions or requests about your data, write to {email}."
+      },
       "sections": [
         {
           "title": "Introduction",
