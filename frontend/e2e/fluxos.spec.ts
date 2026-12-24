@@ -289,3 +289,12 @@ test("site público usa um só e-mail e um só WhatsApp", async ({ page }) => {
   expect(enderecos.length).toBeGreaterThan(1);
   expect(new Set(enderecos)).toEqual(new Set(["/5533999377986"]));
 });
+
+test("política de privacidade informa o responsável e omite dados não preenchidos", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Política de Privacidade" }).first().click();
+  const janela = page.getByRole("dialog");
+  await expect(janela.getByText("Responsável pelos dados")).toBeVisible();
+  await expect(janela.getByText(/escritório de advocacia que atende por este site.*contato@kdtech\.dev/)).toBeVisible();
+  await expect(janela.getByText(/CNPJ/)).toHaveCount(0);
+});
