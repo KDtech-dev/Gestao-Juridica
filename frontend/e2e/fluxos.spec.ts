@@ -279,3 +279,13 @@ test("robots e sitemap mostram só as páginas públicas", async ({ request }) =
   expect(texto).toContain("<loc>http://127.0.0.1:3010/posts</loc>");
   expect(texto).not.toMatch(/\/(casos|clientes|admin)/);
 });
+
+test("site público usa um só e-mail e um só WhatsApp", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("contato@kdtech.dev")).toBeVisible();
+  const enderecos = await page
+    .locator('a[href*="wa.me/"]')
+    .evaluateAll((links) => links.map((link) => new URL((link as HTMLAnchorElement).href).pathname));
+  expect(enderecos.length).toBeGreaterThan(1);
+  expect(new Set(enderecos)).toEqual(new Set(["/5533999377986"]));
+});

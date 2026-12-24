@@ -17,6 +17,7 @@ import { PrivacyPolicyModal } from "@/components/PrivacyPolicyModal";
 import { useTranslations } from "next-intl";
 
 import {
+  institutionalEmail,
   institutionalPhone,
   institutionalWhatsappHref,
 } from "@/configs/publicContact";
@@ -29,7 +30,7 @@ export function Footer() {
   const [openTerms, setOpenTerms] = useState(false);
 
   const telefone = institutionalPhone;
-  const email = "contato@mcaadvogados.com.br";
+  const email = institutionalEmail;
 
   const mensagem = t("whatsappMessage");
   const whatsappHref = institutionalWhatsappHref(mensagem);
