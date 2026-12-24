@@ -94,7 +94,7 @@ class LimiteDeAnexosTest extends TestCase
 
         if ($edicao) {
             $registro = $tipo === 'caso'
-                ? Caso::factory()->create(['numero_processo' => null])
+                ? Caso::factory()->aberto()->create(['numero_processo' => null])
                 : Publicacao::factory()->create();
             $rota .= '/'.$registro->getKey();
             $dados['_method'] = 'PUT';
