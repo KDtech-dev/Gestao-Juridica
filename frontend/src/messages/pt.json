@@ -92,7 +92,13 @@
       "allPublications": "Ver todas as publicações",
       "unknownAuthor": "Autor não informado",
       "publication": "Publicação",
-      "dropFile": "Solte o arquivo aqui ou clique para navegar."
+      "dropFile": "Solte o arquivo aqui ou clique para navegar.",
+      "fileLimits": {
+        "size": "\"{name}\" passa do limite de {max} MB por arquivo.",
+        "count": "Envie no máximo {max} arquivos por vez. Para adicionar mais, salve e edite depois.",
+        "total": "Os arquivos deste envio passam de {max} MB no total. Salve e adicione os demais depois.",
+        "type": "Este arquivo não é aceito. São aceitos apenas os tipos: {types}"
+      }
     },
     "privacyTerms": {
       "title": "Termo de Privacidade",
@@ -108,6 +114,10 @@
         "title": "Segurança e direitos",
         "body": "O acesso é restrito, as transmissões são protegidas e você pode consultar, corrigir ou excluir seus dados a qualquer momento."
       }
+    },
+    "connection": {
+      "timeout": "A conexão demorou demais e o envio foi interrompido. Verifique sua internet e tente de novo.",
+      "unavailable": "Não foi possível falar com o servidor. Verifique sua internet e tente de novo."
     }
   },
   "branding": {
@@ -538,7 +548,8 @@
       "errors": {
         "categories": "Não foi possível carregar as categorias.",
         "save": "Erro ao salvar publicação.",
-        "draft": "Não foi possível enviar a publicação para rascunhos."
+        "draft": "Não foi possível enviar a publicação para rascunhos.",
+        "load": "Não foi possível carregar a publicação."
       },
       "draft": {
         "untitled": "Rascunho sem título",
@@ -1431,6 +1442,12 @@
     },
     "privacyPolicy": {
       "title": "Política de Privacidade",
+      "controller": {
+        "title": "Responsável pelos dados",
+        "body": "O escritório de advocacia que atende por este site é o responsável pelo tratamento dos dados pessoais.",
+        "identification": "{name}, CNPJ {cnpj}.",
+        "contact": "Para dúvidas ou pedidos sobre seus dados, escreva para {email}."
+      },
       "sections": [
         {
           "title": "Introdução",
@@ -1738,6 +1755,8 @@
     },
     "anexos": {
       "array": "Os anexos devem ser uma lista de arquivos.",
+      "max": "Envie no máximo 10 anexos por vez.",
+      "tamanho_total": "Os arquivos deste envio passam de 95 MB no total. Envie menos arquivos por vez.",
       "invalid": "A imagem não pode ser maior que 5MB.",
       "arquivo": {
         "file": "Cada anexo deve ser um arquivo válido.",

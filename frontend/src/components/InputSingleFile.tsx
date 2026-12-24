@@ -33,6 +33,9 @@ type props = {
   iconProps?: Omit<IconProps, "icon">;
   tipos_aceitos?: string[];
   maxSize?: number;
+  maxFiles?: number;
+  maxTotalSize?: number;
+  otherFilesSize?: number;
   existingFileName?: string;
   existingFileUrl?: string;
   existingFiles?: ExistingFile[];
@@ -71,6 +74,9 @@ const InputSingleFile = ({
   iconProps,
   tipos_aceitos,
   maxSize,
+  maxFiles,
+  maxTotalSize,
+  otherFilesSize = 0,
   existingFileName,
   existingFileUrl,
   existingFiles,
@@ -95,7 +101,10 @@ const InputSingleFile = ({
         const arquivosValidos = arquivoAceito.filter((arquivo) => {
           if (maxSize && arquivo.size > maxSize) {
             toast.error(
-              `O tamanho máximo permitido é de ${(maxSize / (1024 * 1024)).toFixed(0)} MB`,
+              tu("fileLimits.size", {
+                name: arquivo.name,
+                max: Math.floor(maxSize / (1024 * 1024)),
+              }),
             );
             return false;
           }
@@ -104,7 +113,7 @@ const InputSingleFile = ({
           if (!tipos_aceitos || tipos_aceitos.includes(extensao)) return true;
 
           toast.error(
-            `Este arquivo não é aceito. São aceitos apenas os tipos: .${tipos_aceitos.join(", .")}`,
+            tu("fileLimits.type", { types: `.${tipos_aceitos.join(", .")}` }),
           );
           return false;
         });
@@ -112,7 +121,27 @@ const InputSingleFile = ({
         if (arquivosValidos.length === 0) return;
 
         if (multiple) {
-          onFilesChange?.([...selectedFiles, ...arquivosValidos]);
+          const arquivos = [...selectedFiles, ...arquivosValidos];
+          if (maxFiles && arquivos.length > maxFiles) {
+            toast.error(tu("fileLimits.count", { max: maxFiles }));
+          }
+          const permitidos = arquivos.slice(0, maxFiles);
+          if (maxTotalSize) {
+            let total = otherFilesSize;
+            const dentroDoTotal = permitidos.filter((arquivo) => {
+              if (total + arquivo.size > maxTotalSize) return false;
+              total += arquivo.size;
+              return true;
+            });
+            if (dentroDoTotal.length < permitidos.length) {
+              toast.error(
+                tu("fileLimits.total", { max: maxTotalSize / 1_000_000 }),
+              );
+            }
+            onFilesChange?.(dentroDoTotal);
+            return;
+          }
+          onFilesChange?.(permitidos);
           return;
         }
 

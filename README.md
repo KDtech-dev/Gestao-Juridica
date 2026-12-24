@@ -121,9 +121,11 @@ Fluxo principal de autenticação:
 
 1. Usuário acessa `/login`.
 2. Frontend envia `POST /api/auth/login` com CPF/e-mail e senha.
-3. Backend valida credenciais e retorna token Sanctum.
-4. Frontend salva o token em `localStorage` ou `sessionStorage`.
-5. Requisições privadas enviam `Authorization: Bearer <token>`.
+3. Backend valida as credenciais e devolve a sessão em um cookie `HttpOnly` (`gj_sessao`), que o JavaScript da página não consegue ler.
+4. O navegador envia o cookie nas requisições seguintes; as que gravam dados exigem também o cabeçalho `X-Requested-With`.
+5. Sem "lembrar de mim", a sessão termina ao fechar o navegador ou após `SESSAO_HORAS_SEM_LEMBRAR` horas; com ela, vale `SANCTUM_EXPIRATION`. Sair encerra a sessão no servidor.
+
+Clientes fora do navegador recebem o token no login e enviam `Authorization: Bearer <token>`.
 
 ## Pré-requisitos
 

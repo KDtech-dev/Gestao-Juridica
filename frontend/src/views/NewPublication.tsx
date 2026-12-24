@@ -38,6 +38,12 @@ import {
   createPublicacaoSchema,
   STATUS_OPTIONS,
 } from "@/schemas/PublicationSchema";
+import {
+  ANEXOS_POR_ENVIO,
+  ANEXO_TAMANHO_MAXIMO,
+  ENVIO_TAMANHO_MAXIMO,
+  somarTamanhos,
+} from "@/constants/anexos";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
@@ -46,7 +52,7 @@ import {
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCategorias } from "@/api/ApiCategorias";
-import { getApiErrorMessage } from "@/configs/ApiError";
+import { useApiErrorTranslator } from "@/utils/translateApiErrors";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useCarregamentoDeFormulario } from "@/hooks/useCarregamentoDeFormulario";
@@ -68,6 +74,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   const theme = useTheme();
   const t = useTranslations("internal.publicationForm");
   const tv = useTranslations("validation");
+  const translateError = useApiErrorTranslator();
   const tPracticeAreas = useTranslations("internal.profile.practiceAreas");
   const isCreate = mode === "create";
   const { carregando: loading, falhou, concluir, tentarNovamente } =
@@ -102,6 +109,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     formState: { isDirty },
   } = methods;
   const imagemCaminho = useWatch({ control, name: "imagem_caminho" });
+  const imagem = useWatch({ control, name: "imagem" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -172,6 +180,13 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   };
 
   const onSubmit = async (values: CreatePublicacaoPayload) => {
+    if (
+      somarTamanhos([values.imagem, ...(values.anexos ?? [])]) >
+      ENVIO_TAMANHO_MAXIMO
+    ) {
+      toast.error(tu("fileLimits.total", { max: ENVIO_TAMANHO_MAXIMO / 1_000_000 }));
+      return;
+    }
     setSaving(true);
     try {
       const body = new FormData();
@@ -203,7 +218,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
       );
       router.push("/publicacoes?modo=interna");
     } catch (error) {
-      toast.error(getApiErrorMessage(error) || t("errors.save"));
+      toast.error(translateError(error) || t("errors.save"));
     } finally {
       setSaving(false);
     }
@@ -445,6 +460,10 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                         );
                         setAnexosRemovidos((prev) => [...prev, id]);
                       }}
+                      maxSize={ANEXO_TAMANHO_MAXIMO}
+                      maxFiles={ANEXOS_POR_ENVIO}
+                      maxTotalSize={ENVIO_TAMANHO_MAXIMO}
+                      otherFilesSize={imagem?.size ?? 0}
                       tipos_aceitos={[
                         "pdf",
                         "doc",
@@ -453,7 +472,6 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                         "jpeg",
                         "png",
                       ]}
-                      maxSize={10 * 1024 * 1024}
                       label={t("fields.attachment")}
                       helperText={t("fields.attachmentHelper")}
                     />

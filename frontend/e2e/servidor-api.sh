@@ -26,7 +26,7 @@ php -d variables_order=EGPCS artisan db:seed --force --quiet
 php -d variables_order=EGPCS artisan tinker --execute='require "../frontend/e2e/dados.php";'
 
 cd public
-php -d variables_order=EGPCS -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php &
+php -d variables_order=EGPCS -d upload_max_filesize=12M -d post_max_size=110M -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php &
 servidor=$!
 trap 'kill "$servidor" 2>/dev/null || true; rm -rf "$pasta"' EXIT
 trap 'exit 0' INT TERM

@@ -2,11 +2,11 @@
 
 import { Box, Button, Container, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
-import { homeWhatsappHref } from "@/configs/publicContact";
+import { institutionalWhatsappHref } from "@/configs/publicContact";
 
 export function HomeCard() {
   const t = useTranslations("public.home.hero");
-  const whatsappHref = homeWhatsappHref(
+  const whatsappHref = institutionalWhatsappHref(
     "Olá, gostaria de falar sobre o sistema Gestão Jurídica.",
   );
 

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Caso;
 use App\Rules\NumeroProcessoCnj;
+use App\Rules\TamanhoTotalDoEnvio;
 use App\Rules\UnicoIncluindoExcluidos;
 use App\Rules\UsuarioAtivo;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +40,7 @@ class StoreCasoRequest extends FormRequest
             'clientes' => 'nullable|array',
             'clientes.*.id' => 'required|uuid|exists:clientes,id',
             'clientes.*.papel' => 'nullable|in:autor,réu,interveniente,testemunha',
-            'anexos' => 'nullable|array',
+            'anexos' => ['nullable', 'array', 'max:10', new TamanhoTotalDoEnvio],
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ];
     }
@@ -57,6 +58,7 @@ class StoreCasoRequest extends FormRequest
             'data_encerramento.date' => 'validation.data_encerramento.invalid',
             'data_encerramento.after_or_equal' => 'validation.data_encerramento.after_or_equal',
             'anexos.array' => 'validation.anexos.array',
+            'anexos.max' => 'validation.anexos.max',
             'anexos.*.mimes' => 'validation.anexos.arquivo.mimes',
             'anexos.*.max' => 'validation.anexos.arquivo.max',
         ];

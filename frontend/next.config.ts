@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactCompiler: true,
+  experimental: {
+    proxyClientMaxBodySize: "110mb",
+  },
   turbopack: {
     resolveAlias: {
       react: "./node_modules/react",

@@ -121,11 +121,10 @@ const postFotoPerfil = async (
   const formData = new FormData();
   formData.append("foto_perfil", foto);
 
-  const response = await getAxios().post(`/users/${id}/foto`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  const response = await getAxios({ contentType: "formData" }).post(
+    `/users/${id}/foto`,
+    formData,
+  );
 
   return response.data;
 };

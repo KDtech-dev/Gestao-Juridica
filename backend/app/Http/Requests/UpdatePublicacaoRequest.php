@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\TamanhoTotalDoEnvio;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePublicacaoRequest extends FormRequest
@@ -22,7 +23,7 @@ class UpdatePublicacaoRequest extends FormRequest
             'conteudo' => 'nullable|string|max:1000000',
             'status' => 'sometimes|in:rascunho,publicado,arquivado',
             'publicado_em' => 'nullable|date',
-            'anexos' => 'nullable|array',
+            'anexos' => ['nullable', 'array', 'max:10', new TamanhoTotalDoEnvio],
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
             'anexos_remover' => 'nullable|array',
             'anexos_remover.*' => 'string|uuid',
@@ -47,6 +48,7 @@ class UpdatePublicacaoRequest extends FormRequest
             'status.in' => 'validation.status.in',
             'publicado_em.date' => 'validation.publicado_em.date',
             'anexos.array' => 'validation.anexos.array',
+            'anexos.max' => 'validation.anexos.max',
             'anexos.*.mimes' => 'validation.anexos.arquivo.mimes',
             'anexos.*.max' => 'validation.anexos.arquivo.max',
             'anexos_remover.array' => 'validation.anexos_remover.array',
