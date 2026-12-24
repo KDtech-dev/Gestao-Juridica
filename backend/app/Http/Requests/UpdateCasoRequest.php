@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Caso;
 use App\Rules\NumeroProcessoCnj;
+use App\Rules\TamanhoTotalDoEnvio;
 use App\Rules\UnicoIncluindoExcluidos;
 use App\Rules\UsuarioAtivo;
 use Carbon\CarbonImmutable;
@@ -47,7 +48,7 @@ class UpdateCasoRequest extends FormRequest
             'clientes' => 'sometimes|array',
             'clientes.*.id' => 'required|uuid|exists:clientes,id',
             'clientes.*.papel' => 'nullable|in:autor,réu,interveniente,testemunha',
-            'anexos' => 'nullable|array|max:10',
+            'anexos' => ['nullable', 'array', 'max:10', new TamanhoTotalDoEnvio],
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
             'anexos_remover' => 'nullable|array',
             'anexos_remover.*' => 'string|uuid|exists:anexos,uuid',

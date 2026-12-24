@@ -139,7 +139,7 @@ Os arquivos de `backend/deploy` são modelos. Troque `app.example.com` pelo dom�
 
 O nginx entrega `/api`, `/up` e `/storage` pelo Laravel e o restante pelo Next, que escuta só em `127.0.0.1:3000`. Assim os envios de arquivo não passam pelo Next.
 
-**Limites de envio.** Cada envio aceita até 10 anexos de 10 MB. O PHP vem com 2 MB por arquivo e 8 MB por envio, e recusaria esses anexos; o `php.ini` do modelo corrige isso. Se mudar um limite, mude também `client_max_body_size` no nginx, `proxyClientMaxBodySize` em `frontend/next.config.ts` e `frontend/src/constants/anexos.ts`.
+**Limites de envio.** Cada envio aceita até 10 anexos de 10 MB e 95 MB no total, contando a imagem da publicação. O total fica abaixo dos 100 MB por requisição que a Cloudflare aceita nos planos Free e Pro. O PHP vem com 2 MB por arquivo e 8 MB por envio, e recusaria esses anexos; o `php.ini` do modelo corrige isso. Se mudar um limite, mude também `client_max_body_size` no nginx, `proxyClientMaxBodySize` em `frontend/next.config.ts`, `frontend/src/constants/anexos.ts` e `app/Rules/TamanhoTotalDoEnvio.php`.
 
 **Variáveis do frontend.** `NEXT_PUBLIC_API_URL` e `SITE_URL` ficam em `frontend/.env.local`. Refaça o build ao mudar a primeira e reinicie o serviço ao mudar a segunda.
 

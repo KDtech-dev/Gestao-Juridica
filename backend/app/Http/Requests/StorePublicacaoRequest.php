@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\TamanhoTotalDoEnvio;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePublicacaoRequest extends FormRequest
@@ -22,7 +23,7 @@ class StorePublicacaoRequest extends FormRequest
             'conteudo' => 'nullable|string|max:1000000',
             'status' => 'required|in:rascunho,publicado,arquivado',
             'publicado_em' => 'nullable|date',
-            'anexos' => 'nullable|array|max:10',
+            'anexos' => ['nullable', 'array', 'max:10', new TamanhoTotalDoEnvio],
             'anexos.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ];
     }

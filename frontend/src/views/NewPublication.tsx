@@ -38,7 +38,12 @@ import {
   createPublicacaoSchema,
   STATUS_OPTIONS,
 } from "@/schemas/PublicationSchema";
-import { ANEXOS_POR_ENVIO, ANEXO_TAMANHO_MAXIMO } from "@/constants/anexos";
+import {
+  ANEXOS_POR_ENVIO,
+  ANEXO_TAMANHO_MAXIMO,
+  ENVIO_TAMANHO_MAXIMO,
+  somarTamanhos,
+} from "@/constants/anexos";
 import { categoriaNomeParaChave } from "@/constants/categorias";
 import {
   extractIdFromSlug,
@@ -104,6 +109,7 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
     formState: { isDirty },
   } = methods;
   const imagemCaminho = useWatch({ control, name: "imagem_caminho" });
+  const imagem = useWatch({ control, name: "imagem" });
 
   useEffect(() => {
     const loadCategorias = async () => {
@@ -174,6 +180,13 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
   };
 
   const onSubmit = async (values: CreatePublicacaoPayload) => {
+    if (
+      somarTamanhos([values.imagem, ...(values.anexos ?? [])]) >
+      ENVIO_TAMANHO_MAXIMO
+    ) {
+      toast.error(tu("fileLimits.total", { max: ENVIO_TAMANHO_MAXIMO / 1_000_000 }));
+      return;
+    }
     setSaving(true);
     try {
       const body = new FormData();
@@ -449,6 +462,8 @@ export default function PublicacaoFormView({ mode, editId }: Props) {
                       }}
                       maxSize={ANEXO_TAMANHO_MAXIMO}
                       maxFiles={ANEXOS_POR_ENVIO}
+                      maxTotalSize={ENVIO_TAMANHO_MAXIMO}
+                      otherFilesSize={imagem?.size ?? 0}
                       tipos_aceitos={[
                         "pdf",
                         "doc",

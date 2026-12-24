@@ -34,6 +34,8 @@ type props = {
   tipos_aceitos?: string[];
   maxSize?: number;
   maxFiles?: number;
+  maxTotalSize?: number;
+  otherFilesSize?: number;
   existingFileName?: string;
   existingFileUrl?: string;
   existingFiles?: ExistingFile[];
@@ -73,6 +75,8 @@ const InputSingleFile = ({
   tipos_aceitos,
   maxSize,
   maxFiles,
+  maxTotalSize,
+  otherFilesSize = 0,
   existingFileName,
   existingFileUrl,
   existingFiles,
@@ -121,7 +125,23 @@ const InputSingleFile = ({
           if (maxFiles && arquivos.length > maxFiles) {
             toast.error(tu("fileLimits.count", { max: maxFiles }));
           }
-          onFilesChange?.(arquivos.slice(0, maxFiles));
+          const permitidos = arquivos.slice(0, maxFiles);
+          if (maxTotalSize) {
+            let total = otherFilesSize;
+            const dentroDoTotal = permitidos.filter((arquivo) => {
+              if (total + arquivo.size > maxTotalSize) return false;
+              total += arquivo.size;
+              return true;
+            });
+            if (dentroDoTotal.length < permitidos.length) {
+              toast.error(
+                tu("fileLimits.total", { max: maxTotalSize / 1_000_000 }),
+              );
+            }
+            onFilesChange?.(dentroDoTotal);
+            return;
+          }
+          onFilesChange?.(permitidos);
           return;
         }
 

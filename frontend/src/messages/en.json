@@ -96,6 +96,7 @@
       "fileLimits": {
         "size": "\"{name}\" exceeds the limit of {max} MB per file.",
         "count": "Send up to {max} files at a time. To add more, save and edit later.",
+        "total": "The files in this upload exceed {max} MB in total. Save and add the others later.",
         "type": "This file is not accepted. Only these types are accepted: {types}"
       }
     },
@@ -1749,6 +1750,7 @@
     "anexos": {
       "array": "Attachments must be a list of files.",
       "max": "Send up to 10 attachments at a time.",
+      "tamanho_total": "The files in this upload exceed 95 MB in total. Send fewer files at a time.",
       "invalid": "The file cannot be larger than 5MB.",
       "arquivo": {
         "file": "Each attachment must be a valid file.",

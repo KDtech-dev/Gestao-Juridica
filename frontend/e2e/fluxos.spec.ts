@@ -254,6 +254,20 @@ test("tela avisa sobre anexo grande demais e sobre excesso de anexos", async ({ 
   await expect(page.getByTitle(/^lote-/)).toHaveCount(10);
 });
 
+test("tela avisa quando os anexos passam de 95 MB no total", async ({ page }) => {
+  test.setTimeout(45_000);
+  await usarSessao(page);
+  await preencherCaso(page, "Caso com limite total");
+  const campo = page.locator('input[type="file"]');
+  const cinco = (lote: string) =>
+    [1, 2, 3, 4, 5].map((numero) => pdfDe(`${lote}-${numero}.pdf`, 9_500_000));
+  await campo.setInputFiles(cinco("primeiro"));
+  await expect(page.getByTitle(/^primeiro-/)).toHaveCount(5);
+  await campo.setInputFiles(cinco("segundo"));
+  await expect(page.getByText(/passam de 95 MB no total/)).toBeVisible();
+  await expect(page.getByTitle(/^segundo-/)).toHaveCount(4);
+});
+
 test("robots e sitemap mostram só as páginas públicas", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /casos");

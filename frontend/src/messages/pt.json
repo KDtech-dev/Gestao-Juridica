@@ -96,6 +96,7 @@
       "fileLimits": {
         "size": "\"{name}\" passa do limite de {max} MB por arquivo.",
         "count": "Envie no máximo {max} arquivos por vez. Para adicionar mais, salve e edite depois.",
+        "total": "Os arquivos deste envio passam de {max} MB no total. Salve e adicione os demais depois.",
         "type": "Este arquivo não é aceito. São aceitos apenas os tipos: {types}"
       }
     },
@@ -1749,6 +1750,7 @@
     "anexos": {
       "array": "Os anexos devem ser uma lista de arquivos.",
       "max": "Envie no máximo 10 anexos por vez.",
+      "tamanho_total": "Os arquivos deste envio passam de 95 MB no total. Envie menos arquivos por vez.",
       "invalid": "A imagem não pode ser maior que 5MB.",
       "arquivo": {
         "file": "Cada anexo deve ser um arquivo válido.",

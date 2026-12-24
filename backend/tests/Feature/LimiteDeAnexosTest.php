@@ -41,24 +41,51 @@ class LimiteDeAnexosTest extends TestCase
     }
 
     #[DataProvider('envios')]
-    public function test_dez_anexos_no_tamanho_maximo_sao_aceitos(string $tipo, bool $edicao): void
+    public function test_dez_anexos_dentro_do_total_sao_aceitos(string $tipo, bool $edicao): void
     {
-        $this->enviar($tipo, $edicao, 10)->assertSuccessful();
+        $this->enviar($tipo, $edicao, [...array_fill(0, 9, 10240), 613])->assertSuccessful();
 
         $this->assertDatabaseCount('anexos', 10);
     }
 
     #[DataProvider('envios')]
+    public function test_envio_acima_de_95_mb_e_recusado_sem_gravar_nenhum(string $tipo, bool $edicao): void
+    {
+        $this->enviar($tipo, $edicao, [...array_fill(0, 9, 10240), 614])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.anexos.0', 'validation.anexos.tamanho_total');
+
+        $this->assertDatabaseCount('anexos', 0);
+    }
+
+    #[DataProvider('edicoes')]
+    public function test_imagem_da_publicacao_entra_no_total(bool $edicao): void
+    {
+        $imagem = UploadedFile::fake()->image('capa.jpg')->size(614);
+
+        $this->enviar('publicacao', $edicao, array_fill(0, 9, 10240), ['imagem' => $imagem])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.anexos.0', 'validation.anexos.tamanho_total');
+
+        $this->assertDatabaseCount('anexos', 0);
+    }
+
+    public static function edicoes(): array
+    {
+        return ['nova publicação' => [false], 'edição de publicação' => [true]];
+    }
+
+    #[DataProvider('envios')]
     public function test_onze_anexos_sao_recusados_sem_gravar_nenhum(string $tipo, bool $edicao): void
     {
-        $this->enviar($tipo, $edicao, 11)
+        $this->enviar($tipo, $edicao, array_fill(0, 11, 100))
             ->assertUnprocessable()
             ->assertJsonPath('errors.anexos.0', 'validation.anexos.max');
 
         $this->assertDatabaseCount('anexos', 0);
     }
 
-    private function enviar(string $tipo, bool $edicao, int $quantidade)
+    private function enviar(string $tipo, bool $edicao, array $tamanhosEmKb, array $extras = [])
     {
         $dados = $tipo === 'caso'
             ? ['titulo' => 'Caso', 'data_abertura' => '2026-01-10']
@@ -73,10 +100,11 @@ class LimiteDeAnexosTest extends TestCase
             $dados['_method'] = 'PUT';
         }
 
-        return $this->post($rota, $dados + [
+        return $this->post($rota, $dados + $extras + [
             'anexos' => array_map(
-                fn (int $numero) => UploadedFile::fake()->create("anexo-{$numero}.pdf", 10240, 'application/pdf'),
-                range(1, $quantidade),
+                fn (int $numero, int $tamanho) => UploadedFile::fake()->create("anexo-{$numero}.pdf", $tamanho, 'application/pdf'),
+                array_keys($tamanhosEmKb),
+                $tamanhosEmKb,
             ),
         ], ['Accept' => 'application/json']);
     }
